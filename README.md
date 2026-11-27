@@ -96,7 +96,7 @@ participants sont signées par le simulateur, et le jeton opérateur se règle p
 | [docs/openapi.yaml](docs/openapi.yaml) | contrat d'API (vérifié contre les contrôleurs par un test) |
 | [docs/data-model.md](docs/data-model.md) | schéma de données (Mermaid) |
 | [docs/status.md](docs/status.md) | statuts du paiement et du cycle |
-| [docs/sequence-payment.md](docs/sequence-payment.md) | séquence d'un paiement avec les cas d'échec |
+| [docs/sequence-payment.md](docs/sequence-payment.md) · [SVG](docs/sequence-payment.svg) | séquence d'un paiement avec les cas d'échec (image SVG + source Mermaid) |
 | [docs/performance.md](docs/performance.md) | mesures, méthode, diagnostic |
 | [docs/superpowers/specs](docs/superpowers/specs) · [plans](docs/superpowers/plans) | design et plan de construction |
 

@@ -1,5 +1,10 @@
 # Séquence d'un paiement, avec cas d'échec
 
+![Séquence d'un paiement, avec cas d'échec](sequence-payment.svg)
+
+Le diagramme ci-dessus (`sequence-payment.svg`) est l'image de référence. Le bloc Mermaid ci-dessous décrit la même
+séquence en texte, pour la relecture et les diffs.
+
 ```mermaid
 sequenceDiagram
     autonumber
