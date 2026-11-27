@@ -52,5 +52,61 @@ services:
     depends_on:
       blnk-server: { condition: service_healthy }
 
+  keygen:
+    build: .
+    image: switch-app:dev
+    command: ["node", "dist/tools/keygen/keygen.js"]
+    user: root
+    environment:
+      KEYS_DIR: /keys
+      DEV_KEYS_DIR: /dev-keys
+    volumes:
+      - keys:/keys
+      - ./.dev-keys:/dev-keys
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: postgres
+      KC_HOSTNAME: http://localhost:18080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports: ["18080:8080"]
+    volumes:
+      - ./infra/keycloak/realm-switch.json:/opt/keycloak/data/import/realm-switch.json:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  participant-sim:
+    image: switch-app:dev
+    command: ["node", "dist/tools/participant-sim/main.js"]
+    environment:
+      KEYS_DIR: /keys
+      KEYCLOAK_ISSUER: http://localhost:18080/realms/switch
+      KEYCLOAK_TOKEN_URL: http://keycloak:8080/realms/switch/protocol/openid-connect/token
+      SWITCH_JWKS_URL: http://switch-api:3000/.well-known/jwks.json
+    ports: ["14000:4000"]
+    volumes:
+      - keys:/keys:ro
+    depends_on:
+      keygen: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
 volumes:
   pgdata:
+  keys:

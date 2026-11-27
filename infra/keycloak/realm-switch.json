@@ -1,0 +1,371 @@
+{
+  "realm": "switch",
+  "enabled": true,
+  "displayName": "Switch de règlement (dev)",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 1800,
+  "revokeRefreshToken": true,
+  "bruteForceProtected": true,
+  "eventsEnabled": true,
+  "adminEventsEnabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "ops-viewer",
+        "description": "Back-office : ops-viewer"
+      },
+      {
+        "name": "ops-settlement",
+        "description": "Back-office : ops-settlement"
+      },
+      {
+        "name": "ops-risk",
+        "description": "Back-office : ops-risk"
+      },
+      {
+        "name": "ops-auditor",
+        "description": "Back-office : ops-auditor"
+      },
+      {
+        "name": "ops-admin",
+        "description": "Back-office : ops-admin"
+      }
+    ],
+    "client": {
+      "switch-api": [
+        {
+          "name": "payments:send"
+        },
+        {
+          "name": "payments:cancel"
+        },
+        {
+          "name": "payments:read"
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "switch-api",
+      "name": "Switch API (introspection)",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-jwt",
+      "attributes": {
+        "use.jwks.url": "true",
+        "jwks.url": "http://switch-api:3000/.well-known/jwks.json",
+        "token.endpoint.auth.signing.alg": "ES256"
+      }
+    },
+    {
+      "clientId": "alpha-pay",
+      "name": "Participant simulé alpha-pay",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-jwt",
+      "attributes": {
+        "use.jwks.url": "true",
+        "jwks.url": "http://participant-sim:4000/participants/alpha-pay/jwks",
+        "token.endpoint.auth.signing.alg": "ES256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-switch-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "switch-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "beta-mobile",
+      "name": "Participant simulé beta-mobile",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-jwt",
+      "attributes": {
+        "use.jwks.url": "true",
+        "jwks.url": "http://participant-sim:4000/participants/beta-mobile/jwks",
+        "token.endpoint.auth.signing.alg": "ES256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-switch-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "switch-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "gamma-bank",
+      "name": "Participant simulé gamma-bank",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-jwt",
+      "attributes": {
+        "use.jwks.url": "true",
+        "jwks.url": "http://participant-sim:4000/participants/gamma-bank/jwks",
+        "token.endpoint.auth.signing.alg": "ES256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-switch-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "switch-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "delta-wallet",
+      "name": "Participant simulé delta-wallet",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-jwt",
+      "attributes": {
+        "use.jwks.url": "true",
+        "jwks.url": "http://participant-sim:4000/participants/delta-wallet/jwks",
+        "token.endpoint.auth.signing.alg": "ES256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-switch-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "switch-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "backoffice",
+      "name": "Back-office (authorization code + PKCE)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:*",
+        "https://oauth.usebruno.com/callback"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-switch-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "switch-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "backoffice-e2e",
+      "name": "Back-office — tests automatisés (DEV UNIQUEMENT)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience-switch-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "switch-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-alpha-pay",
+      "enabled": true,
+      "serviceAccountClientId": "alpha-pay",
+      "clientRoles": {
+        "switch-api": [
+          "payments:send",
+          "payments:cancel",
+          "payments:read"
+        ]
+      }
+    },
+    {
+      "username": "service-account-beta-mobile",
+      "enabled": true,
+      "serviceAccountClientId": "beta-mobile",
+      "clientRoles": {
+        "switch-api": [
+          "payments:send",
+          "payments:cancel",
+          "payments:read"
+        ]
+      }
+    },
+    {
+      "username": "service-account-gamma-bank",
+      "enabled": true,
+      "serviceAccountClientId": "gamma-bank",
+      "clientRoles": {
+        "switch-api": [
+          "payments:send",
+          "payments:cancel",
+          "payments:read"
+        ]
+      }
+    },
+    {
+      "username": "service-account-delta-wallet",
+      "enabled": true,
+      "serviceAccountClientId": "delta-wallet",
+      "clientRoles": {
+        "switch-api": [
+          "payments:send",
+          "payments:cancel",
+          "payments:read"
+        ]
+      }
+    },
+    {
+      "username": "op-viewer",
+      "enabled": true,
+      "email": "op-viewer@switch.example",
+      "emailVerified": true,
+      "firstName": "Opérateur",
+      "lastName": "viewer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ops-viewer"
+      ]
+    },
+    {
+      "username": "op-settlement",
+      "enabled": true,
+      "email": "op-settlement@switch.example",
+      "emailVerified": true,
+      "firstName": "Opérateur",
+      "lastName": "settlement",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ops-settlement"
+      ]
+    },
+    {
+      "username": "op-risk",
+      "enabled": true,
+      "email": "op-risk@switch.example",
+      "emailVerified": true,
+      "firstName": "Opérateur",
+      "lastName": "risk",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ops-risk"
+      ]
+    },
+    {
+      "username": "op-auditor",
+      "enabled": true,
+      "email": "op-auditor@switch.example",
+      "emailVerified": true,
+      "firstName": "Opérateur",
+      "lastName": "auditor",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ops-auditor"
+      ]
+    },
+    {
+      "username": "op-admin",
+      "enabled": true,
+      "email": "op-admin@switch.example",
+      "emailVerified": true,
+      "firstName": "Opérateur",
+      "lastName": "admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only-password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ops-admin"
+      ]
+    }
+  ]
+}
