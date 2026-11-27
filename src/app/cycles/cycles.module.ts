@@ -11,6 +11,12 @@ import { cyclesProviders } from './cycles.provider';
 @Module({
   imports: [CqrsModule, ParticipantsModule],
   providers: cyclesProviders,
-  exports: [CYCLE_REPOSITORY, CYCLE_GATE, SETTLEMENT_FILE_STORE, ProvisionCycleService, EnsureOpenCycleService],
+  exports: [
+    CYCLE_REPOSITORY,
+    CYCLE_GATE,
+    SETTLEMENT_FILE_STORE,
+    ProvisionCycleService,
+    EnsureOpenCycleService,
+  ],
 })
 export class CyclesModule {}

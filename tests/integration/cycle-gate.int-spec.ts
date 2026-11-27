@@ -49,8 +49,12 @@ describe('PostgresCycleGate', () => {
   it('refuses a cycle whose status is not allowed', async () => {
     const c = Cycle.create('018f0000-0000-7000-8000-0000000000a2', 2);
     await repo.save(c);
-    await expect(gate.withCycle(c.id, ['OPEN'], async () => 'never')).rejects.toMatchObject({ code: 'CYCLE_CLOSED' });
-    await expect(gate.withCycle(c.id, ['OPEN'], async () => 'never')).rejects.toBeInstanceOf(DomainError);
+    await expect(
+      gate.withCycle(c.id, ['OPEN'], async () => 'never'),
+    ).rejects.toMatchObject({ code: 'CYCLE_CLOSED' });
+    await expect(
+      gate.withCycle(c.id, ['OPEN'], async () => 'never'),
+    ).rejects.toBeInstanceOf(DomainError);
   });
 
   it('follows the switch: a waiter on the OPEN cycle ends up on the new open cycle', async () => {
@@ -77,7 +81,9 @@ describe('PostgresCycleGate', () => {
     let stop = false;
     const holders = Array.from({ length: 6 }, async () => {
       while (!stop) {
-        await gate.withCycle('OPEN', ['OPEN'], async () => sleep(40)).catch(() => undefined);
+        await gate
+          .withCycle('OPEN', ['OPEN'], async () => sleep(40))
+          .catch(() => undefined);
       }
     });
     await sleep(200);

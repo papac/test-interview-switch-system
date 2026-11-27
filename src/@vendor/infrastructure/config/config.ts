@@ -51,7 +51,9 @@ export type AppConfig = {
 export const APP_CONFIG = Symbol('APP_CONFIG');
 
 /** Lit et valide la configuration ; échoue au démarrage plutôt que de tourner mal configuré. */
-export function loadConfig(env: Record<string, string | undefined> = process.env): AppConfig {
+export function loadConfig(
+  env: Record<string, string | undefined> = process.env,
+): AppConfig {
   const parsed = schema.safeParse(env);
   if (!parsed.success) {
     const fields = parsed.error.issues.map((i) => i.path.join('.')).join(', ');

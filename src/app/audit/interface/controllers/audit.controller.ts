@@ -9,7 +9,11 @@ export class AuditController {
 
   @Get()
   @OperatorAuth('ops-auditor')
-  async list(@Query('outcome') outcome?: string, @Query('actorId') actorId?: string, @Query('limit') limit?: string) {
+  async list(
+    @Query('outcome') outcome?: string,
+    @Query('actorId') actorId?: string,
+    @Query('limit') limit?: string,
+  ) {
     const items = await this.queryBus.execute(
       new ListAuditQuery(
         outcome === 'ALLOWED' || outcome === 'DENIED' ? outcome : undefined,

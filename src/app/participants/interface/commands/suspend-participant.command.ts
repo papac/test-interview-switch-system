@@ -12,8 +12,14 @@ export class SuspendParticipantCommand extends Command {
 }
 
 @CommandHandler(SuspendParticipantCommand)
-export class SuspendParticipantCommandHandler extends CommandHandlerBase<SuspendParticipantCommand, Participant> {
-  constructor(@Inject(SuspendParticipantService) private readonly service: SuspendParticipantService) {
+export class SuspendParticipantCommandHandler extends CommandHandlerBase<
+  SuspendParticipantCommand,
+  Participant
+> {
+  constructor(
+    @Inject(SuspendParticipantService)
+    private readonly service: SuspendParticipantService,
+  ) {
     super();
   }
   process(c: SuspendParticipantCommand) {

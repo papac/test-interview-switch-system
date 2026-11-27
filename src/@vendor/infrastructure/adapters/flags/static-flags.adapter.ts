@@ -7,7 +7,15 @@ export class StaticFlagsAdapter implements FeatureFlags {
   constructor(spec: string | undefined) {
     for (const part of (spec ?? '').split(';').filter(Boolean)) {
       const [flag, participants = ''] = part.split('=');
-      this.enabled.set(flag!.trim(), new Set(participants.split(',').map((p) => p.trim()).filter(Boolean)));
+      this.enabled.set(
+        flag!.trim(),
+        new Set(
+          participants
+            .split(',')
+            .map((p) => p.trim())
+            .filter(Boolean),
+        ),
+      );
     }
   }
 

@@ -6,7 +6,9 @@ describe('continueTrace', () => {
     const t = continueTrace(incoming);
     expect(t.traceId).toBe('0af7651916cd43dd8448eb211c80319c');
     expect(t.spanId).not.toBe('b7ad6b7169203331');
-    expect(t.traceparent).toMatch(/^00-0af7651916cd43dd8448eb211c80319c-[0-9a-f]{16}-01$/);
+    expect(t.traceparent).toMatch(
+      /^00-0af7651916cd43dd8448eb211c80319c-[0-9a-f]{16}-01$/,
+    );
   });
 
   it('starts a new trace when the header is missing or malformed', () => {

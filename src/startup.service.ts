@@ -1,14 +1,20 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EnsureOpenCycleService } from '@app/cycles';
-import { PARTICIPANT_DIRECTORY, ParticipantDirectory, seedParticipants } from '@app/participants';
+import {
+  PARTICIPANT_DIRECTORY,
+  ParticipantDirectory,
+  seedParticipants,
+} from '@app/participants';
 
 @Injectable()
 export class StartupService {
   private readonly logger = new Logger('startup');
 
   constructor(
-    @Inject(PARTICIPANT_DIRECTORY) private readonly participants: ParticipantDirectory,
-    @Inject(EnsureOpenCycleService) private readonly ensureOpenCycle: EnsureOpenCycleService,
+    @Inject(PARTICIPANT_DIRECTORY)
+    private readonly participants: ParticipantDirectory,
+    @Inject(EnsureOpenCycleService)
+    private readonly ensureOpenCycle: EnsureOpenCycleService,
   ) {}
 
   /** Amorce les participants fictifs et garantit un cycle ouvert (idempotent, sûr en cas de redémarrage). */

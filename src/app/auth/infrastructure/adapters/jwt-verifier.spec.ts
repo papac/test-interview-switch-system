@@ -10,21 +10,36 @@ describe('JwtVerifier', () => {
   beforeAll(async () => {
     const { publicKey, privateKey } = await generateKeyPair('RS256');
     const jwk = { ...(await exportJWK(publicKey)), kid: 'kc-1', alg: 'RS256' };
-    verifier = new JwtVerifier(createLocalJWKSet({ keys: [jwk] }), ISSUER, 'switch-api');
+    verifier = new JwtVerifier(
+      createLocalJWKSet({ keys: [jwk] }),
+      ISSUER,
+      'switch-api',
+    );
     sign = (claims, exp = '5m') =>
-      new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'kc-1' }).setIssuer(ISSUER).setIssuedAt().setExpirationTime(exp).sign(privateKey);
+      new SignJWT(claims)
+        .setProtectedHeader({ alg: 'RS256', kid: 'kc-1' })
+        .setIssuer(ISSUER)
+        .setIssuedAt()
+        .setExpirationTime(exp)
+        .sign(privateKey);
   });
 
   it('accepts a token from the realm for the switch audience', async () => {
-    const claims = await verifier.verify(await sign({ aud: ['switch-api', 'account'], azp: 'alpha-pay' }));
+    const claims = await verifier.verify(
+      await sign({ aud: ['switch-api', 'account'], azp: 'alpha-pay' }),
+    );
     expect(claims.azp).toBe('alpha-pay');
   });
 
   it('rejects a token for another audience', async () => {
-    await expect(verifier.verify(await sign({ aud: 'account' }))).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await expect(
+      verifier.verify(await sign({ aud: 'account' })),
+    ).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
   });
 
   it('rejects an expired token', async () => {
-    await expect(verifier.verify(await sign({ aud: 'switch-api' }, '-1m'))).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await expect(
+      verifier.verify(await sign({ aud: 'switch-api' }, '-1m')),
+    ).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
   });
 });

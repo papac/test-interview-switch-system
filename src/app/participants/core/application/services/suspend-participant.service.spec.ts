@@ -1,4 +1,7 @@
-import { InMemoryParticipants, participant } from '@tests/fakes/in-memory-cycles';
+import {
+  InMemoryParticipants,
+  participant,
+} from '@tests/fakes/in-memory-cycles';
 import { SuspendParticipantService } from './suspend-participant.service';
 
 describe('SuspendParticipantService', () => {
@@ -10,6 +13,8 @@ describe('SuspendParticipantService', () => {
   });
 
   it('refuses an unknown participant', async () => {
-    await expect(new SuspendParticipantService(new InMemoryParticipants([])).execute('x')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      new SuspendParticipantService(new InMemoryParticipants([])).execute('x'),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 });

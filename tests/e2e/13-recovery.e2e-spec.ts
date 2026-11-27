@@ -20,21 +20,39 @@ describe('13 — récupération après indisponibilité de Blnk', () => {
     const alpha = ParticipantClient.for('alpha-pay');
     await alpha.token();
     compose(['stop', 'blnk-server']);
-    const res = await alpha.sendPayment({ receiver: 'beta-mobile', amount: 100 });
+    const res = await alpha.sendPayment({
+      receiver: 'beta-mobile',
+      amount: 100,
+    });
     expect(res.status).toBe(202);
     expect(res.body.status).toBe('RECEIVED');
 
     compose(['start', 'blnk-server']);
     await waitForHealthy('blnk-server', `${BLNK}/health`);
-    const resolved = await waitUntil(async () => {
-      const [row] = await query(`SELECT status FROM payments WHERE id = $1`, [res.body.id]);
-      return row.status !== 'RECEIVED' ? row.status : undefined;
-    }, 60_000, 1_000);
+    const resolved = await waitUntil(
+      async () => {
+        const [row] = await query(`SELECT status FROM payments WHERE id = $1`, [
+          res.body.id,
+        ]);
+        return row.status !== 'RECEIVED' ? row.status : undefined;
+      },
+      60_000,
+      1_000,
+    );
     expect(resolved).toBe('ACCEPTED');
 
-    const ledger = await fetch(`${BLNK}/transactions/reference/pay:${res.body.id}`, { headers: { 'x-blnk-key': 'dev-blnk-key-change-me' } });
+    const ledger = await fetch(
+      `${BLNK}/transactions/reference/pay:${res.body.id}`,
+      { headers: { 'x-blnk-key': 'dev-blnk-key-change-me' } },
+    );
     expect(ledger.status).toBe(200);
-    const events = await query(`SELECT type FROM outbox_events WHERE payment_ref = $1 ORDER BY seq`, [res.body.reference]);
-    expect(events.map((e) => e.type)).toEqual(['payment.accepted', 'payment.accepted']);
+    const events = await query(
+      `SELECT type FROM outbox_events WHERE payment_ref = $1 ORDER BY seq`,
+      [res.body.reference],
+    );
+    expect(events.map((e) => e.type)).toEqual([
+      'payment.accepted',
+      'payment.accepted',
+    ]);
   });
 });

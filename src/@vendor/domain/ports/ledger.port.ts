@@ -26,7 +26,10 @@ export class LedgerUnavailableError extends Error {
 
 export interface LedgerPort {
   ensureLedger(name: string): Promise<string>;
-  createBalance(ledgerId: string, metadata: Record<string, string>): Promise<string>;
+  createBalance(
+    ledgerId: string,
+    metadata: Record<string, string>,
+  ): Promise<string>;
   transfer(t: LedgerTransfer): Promise<TransferOutcome>;
   getBalance(balanceId: string): Promise<bigint>;
   getBalanceAt(balanceId: string, at: Date): Promise<bigint>;

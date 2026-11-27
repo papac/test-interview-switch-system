@@ -8,6 +8,13 @@ async function main(): Promise<void> {
 
 main().catch((e) => {
   const err = e as Error;
-  console.error(JSON.stringify({ level: 'fatal', msg: 'notifier.start_failed', err: err?.message || String(e), stack: err?.stack }));
+  console.error(
+    JSON.stringify({
+      level: 'fatal',
+      msg: 'notifier.start_failed',
+      err: err?.message || String(e),
+      stack: err?.stack,
+    }),
+  );
   process.exit(1);
 });

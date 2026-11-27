@@ -14,7 +14,13 @@ export class NestLoggerAdapter implements LoggerPort {
     this.logger.warn(fields, msg);
   }
 
-  bindContext(fields: { payment_ref?: string; cycle?: string; participant?: string }): void {
-    for (const [k, v] of Object.entries(fields)) if (v !== undefined) setLogField(k as 'payment_ref' | 'cycle' | 'participant', v);
+  bindContext(fields: {
+    payment_ref?: string;
+    cycle?: string;
+    participant?: string;
+  }): void {
+    for (const [k, v] of Object.entries(fields))
+      if (v !== undefined)
+        setLogField(k as 'payment_ref' | 'cycle' | 'participant', v);
   }
 }

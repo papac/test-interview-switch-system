@@ -41,7 +41,12 @@ export class TypeOrmParticipantRepository implements ParticipantDirectory {
   }
 
   async listActive() {
-    return (await this.repo().find({ where: { status: 'ACTIVE' }, order: { code: 'ASC' } })).map(toDomain);
+    return (
+      await this.repo().find({
+        where: { status: 'ACTIVE' },
+        order: { code: 'ASC' },
+      })
+    ).map(toDomain);
   }
 
   async listAll() {
@@ -49,6 +54,10 @@ export class TypeOrmParticipantRepository implements ParticipantDirectory {
   }
 
   async save(p: Participant) {
-    await this.repo().save({ ...p.toProps(), blnkIdentityId: null, updatedAt: new Date() });
+    await this.repo().save({
+      ...p.toProps(),
+      blnkIdentityId: null,
+      updatedAt: new Date(),
+    });
   }
 }

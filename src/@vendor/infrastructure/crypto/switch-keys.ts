@@ -11,5 +11,9 @@ export const SWITCH_KEY = Symbol('SWITCH_KEY');
  */
 export function loadSwitchKey(path: string): SwitchKey {
   const privateJwk = JSON.parse(readFileSync(path, 'utf8')) as Jwk;
-  return { privateJwk, publicJwk: publicJwkOf(privateJwk), kid: privateJwk.kid };
+  return {
+    privateJwk,
+    publicJwk: publicJwkOf(privateJwk),
+    kid: privateJwk.kid,
+  };
 }

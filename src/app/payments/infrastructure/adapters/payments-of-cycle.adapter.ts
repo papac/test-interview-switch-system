@@ -20,15 +20,35 @@ export class PaymentsOfCycleAdapter implements PaymentsOfCycle {
   }
 
   async netPositions(cycleId: string): Promise<Map<string, bigint>> {
-    const accepted = await this.payments.listByCycle(cycleId, ['ACCEPTED', 'CLEARED', 'SETTLED']);
-    return computeNetPositions(accepted.map((p) => ({ senderId: p.senderId, receiverId: p.receiverId!, amount: p.amount })));
+    const accepted = await this.payments.listByCycle(cycleId, [
+      'ACCEPTED',
+      'CLEARED',
+      'SETTLED',
+    ]);
+    return computeNetPositions(
+      accepted.map((p) => ({
+        senderId: p.senderId,
+        receiverId: p.receiverId!,
+        amount: p.amount,
+      })),
+    );
   }
 
   markCleared(cycleId: string): Promise<number> {
-    return this.payments.markCycle(cycleId, 'ACCEPTED', 'CLEARED', this.clock.now());
+    return this.payments.markCycle(
+      cycleId,
+      'ACCEPTED',
+      'CLEARED',
+      this.clock.now(),
+    );
   }
 
   markSettled(cycleId: string): Promise<number> {
-    return this.payments.markCycle(cycleId, 'CLEARED', 'SETTLED', this.clock.now());
+    return this.payments.markCycle(
+      cycleId,
+      'CLEARED',
+      'SETTLED',
+      this.clock.now(),
+    );
   }
 }

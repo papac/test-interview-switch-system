@@ -20,7 +20,10 @@ function fakeHost() {
     },
   };
   const host = {
-    switchToHttp: () => ({ getResponse: () => response, getRequest: () => ({ url: '/v1/payments' }) }),
+    switchToHttp: () => ({
+      getResponse: () => response,
+      getRequest: () => ({ url: '/v1/payments' }),
+    }),
   } as unknown as ArgumentsHost;
   return { host, res };
 }
@@ -41,14 +44,24 @@ describe('ProblemFilter', () => {
     filter.catch(new DomainError(code, 'detail'), host);
     expect(res.statusCode).toBe(status);
     expect(res.contentType).toBe('application/problem+json');
-    expect(JSON.parse(res.body!)).toMatchObject({ status, code, detail: 'detail' });
+    expect(JSON.parse(res.body!)).toMatchObject({
+      status,
+      code,
+      detail: 'detail',
+    });
   });
 
   it('maps an unavailable ledger to 503 LEDGER_UNAVAILABLE', () => {
     const { host, res } = fakeHost();
-    filter.catch(new LedgerUnavailableError('Blnk unreachable: ECONNREFUSED'), host);
+    filter.catch(
+      new LedgerUnavailableError('Blnk unreachable: ECONNREFUSED'),
+      host,
+    );
     expect(res.statusCode).toBe(503);
-    expect(JSON.parse(res.body!)).toMatchObject({ status: 503, code: 'LEDGER_UNAVAILABLE' });
+    expect(JSON.parse(res.body!)).toMatchObject({
+      status: 503,
+      code: 'LEDGER_UNAVAILABLE',
+    });
     expect(res.body).not.toContain('ECONNREFUSED');
   });
 
@@ -56,7 +69,10 @@ describe('ProblemFilter', () => {
     const { host, res } = fakeHost();
     filter.catch(new NotFoundException(), host);
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body!)).toMatchObject({ status: 404, code: 'NOT_FOUND' });
+    expect(JSON.parse(res.body!)).toMatchObject({
+      status: 404,
+      code: 'NOT_FOUND',
+    });
   });
 
   it('hides unexpected errors behind a generic 500', () => {

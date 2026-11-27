@@ -1,8 +1,17 @@
 import { z } from 'zod';
 import { DomainError, parseAmount } from '@vendor/domain';
-import { PartyDetails, PaymentType } from '../../core/domain/entities/payment.entity';
+import {
+  PartyDetails,
+  PaymentType,
+} from '../../core/domain/entities/payment.entity';
 
-const party = z.object({ name: z.string().max(140).optional(), phone: z.string().max(32).optional(), account: z.string().max(64).optional() }).strict();
+const party = z
+  .object({
+    name: z.string().max(140).optional(),
+    phone: z.string().max(32).optional(),
+    account: z.string().max(64).optional(),
+  })
+  .strict();
 
 const schema = z
   .object({
@@ -29,8 +38,20 @@ export type InitiatePaymentDto = {
 export function parseInitiatePayment(body: unknown): InitiatePaymentDto {
   const r = schema.safeParse(body);
   if (!r.success) {
-    throw new DomainError('VALIDATION_FAILED', r.error.issues.map((i) => `${i.path.join('.') || 'body'}: ${i.message}`).join('; '));
+    throw new DomainError(
+      'VALIDATION_FAILED',
+      r.error.issues
+        .map((i) => `${i.path.join('.') || 'body'}: ${i.message}`)
+        .join('; '),
+    );
   }
   const { receiver, amount, type, externalRef, payer, payee } = r.data;
-  return { receiver, amount: parseAmount(amount), type, externalRef, payer, payee };
+  return {
+    receiver,
+    amount: parseAmount(amount),
+    type,
+    externalRef,
+    payer,
+    payee,
+  };
 }

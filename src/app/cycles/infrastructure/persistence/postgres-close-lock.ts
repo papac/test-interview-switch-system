@@ -13,12 +13,20 @@ export class PostgresCloseLock implements CloseLock {
     const qr = this.ds.createQueryRunner();
     await qr.connect();
     try {
-      const [{ locked }] = await qr.query(`SELECT pg_try_advisory_lock(hashtextextended('cycle-close', 727274)) AS locked`);
-      if (!locked) throw new DomainError('CYCLE_CLOSED', 'a cycle close is already running');
+      const [{ locked }] = await qr.query(
+        `SELECT pg_try_advisory_lock(hashtextextended('cycle-close', 727274)) AS locked`,
+      );
+      if (!locked)
+        throw new DomainError(
+          'CYCLE_CLOSED',
+          'a cycle close is already running',
+        );
       try {
         return await fn();
       } finally {
-        await qr.query(`SELECT pg_advisory_unlock(hashtextextended('cycle-close', 727274))`);
+        await qr.query(
+          `SELECT pg_advisory_unlock(hashtextextended('cycle-close', 727274))`,
+        );
       }
     } finally {
       await qr.release();

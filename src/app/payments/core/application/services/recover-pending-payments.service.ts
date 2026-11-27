@@ -18,8 +18,14 @@ export class RecoverPendingPaymentsService {
     private readonly logger: LoggerPort,
   ) {}
 
-  async execute(): Promise<{ resolved: number; stillPending: number; errors: number }> {
-    const stale = await this.payments.findStaleReceived(new Date(this.clock.now().getTime() - STALE_AFTER_MS));
+  async execute(): Promise<{
+    resolved: number;
+    stillPending: number;
+    errors: number;
+  }> {
+    const stale = await this.payments.findStaleReceived(
+      new Date(this.clock.now().getTime() - STALE_AFTER_MS),
+    );
     const result = { resolved: 0, stillPending: 0, errors: 0 };
     for (const p of stale) {
       try {
@@ -28,7 +34,10 @@ export class RecoverPendingPaymentsService {
         else result.resolved++;
       } catch (e) {
         result.errors++;
-        this.logger.warn('payment.recovery_failed', { payment_ref: p.reference, err: (e as Error).message });
+        this.logger.warn('payment.recovery_failed', {
+          payment_ref: p.reference,
+          err: (e as Error).message,
+        });
       }
     }
     if (stale.length) this.logger.info('payment.recovery_batch', result);

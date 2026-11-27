@@ -13,7 +13,10 @@ describe('07 — accès au paiement d’un autre participant', () => {
     const alpha = ParticipantClient.for('alpha-pay');
     const beta = ParticipantClient.for('beta-mobile');
     const gamma = ParticipantClient.for('gamma-bank');
-    const paid = await alpha.sendPayment({ receiver: 'beta-mobile', amount: 100 });
+    const paid = await alpha.sendPayment({
+      receiver: 'beta-mobile',
+      amount: 100,
+    });
     expect(paid.status).toBe(201);
     const id = paid.body.id;
 

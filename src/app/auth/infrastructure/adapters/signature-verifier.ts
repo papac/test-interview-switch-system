@@ -1,6 +1,13 @@
-import { canonicalString, Jwk, verifyDetached } from '@vendor/infrastructure/crypto/jws';
+import {
+  canonicalString,
+  Jwk,
+  verifyDetached,
+} from '@vendor/infrastructure/crypto/jws';
 import { Clock, DomainError } from '@vendor/domain';
-import { RequestSignatureVerifier, SignedRequestInput } from '../../core/application/ports/token.ports';
+import {
+  RequestSignatureVerifier,
+  SignedRequestInput,
+} from '../../core/application/ports/token.ports';
 
 export type JwksFetcher = (url: string) => Promise<Jwk[]>;
 
@@ -23,12 +30,28 @@ export class SignatureVerifier implements RequestSignatureVerifier {
   async verify(req: SignedRequestInput, jwksUrl: string): Promise<void> {
     const signature = header(req.headers, 'x-signature');
     const timestamp = header(req.headers, 'x-timestamp');
-    if (!signature || !/^\d+$/.test(timestamp)) throw new DomainError('INVALID_SIGNATURE', 'missing signature or timestamp');
+    if (!signature || !/^\d+$/.test(timestamp))
+      throw new DomainError(
+        'INVALID_SIGNATURE',
+        'missing signature or timestamp',
+      );
 
-    const skew = Math.abs(Math.floor(this.clock.now().getTime() / 1000) - Number(timestamp));
-    if (skew > this.windowSec) throw new DomainError('REQUEST_EXPIRED', `timestamp outside ±${this.windowSec}s`);
+    const skew = Math.abs(
+      Math.floor(this.clock.now().getTime() / 1000) - Number(timestamp),
+    );
+    if (skew > this.windowSec)
+      throw new DomainError(
+        'REQUEST_EXPIRED',
+        `timestamp outside ±${this.windowSec}s`,
+      );
 
-    const canonical = canonicalString(req.method, req.path, timestamp, header(req.headers, 'idempotency-key'), req.rawBody);
+    const canonical = canonicalString(
+      req.method,
+      req.path,
+      timestamp,
+      header(req.headers, 'idempotency-key'),
+      req.rawBody,
+    );
     if (!verifyDetached(signature, canonical, await this.fetchJwks(jwksUrl))) {
       throw new DomainError('INVALID_SIGNATURE', 'signature does not match');
     }

@@ -1,8 +1,19 @@
 import { randomUUID } from 'node:crypto';
-import { fetchParticipantToken, signRequestHeaders } from '../../tools/participant-sim/signing';
+import {
+  fetchParticipantToken,
+  signRequestHeaders,
+} from '../../tools/participant-sim/signing';
 import { API, http, ISSUER, KEYS_DIR, TOKEN_URL } from './stack';
 
-export type PaymentBody = { receiver: string; amount: number; currency?: string; type?: string; externalRef?: string; payer?: object; payee?: object };
+export type PaymentBody = {
+  receiver: string;
+  amount: number;
+  currency?: string;
+  type?: string;
+  externalRef?: string;
+  payer?: object;
+  payee?: object;
+};
 
 /** Client participant pour les tests : jeton private_key_jwt + requêtes signées, comme un vrai participant. */
 export class ParticipantClient {
@@ -13,21 +24,52 @@ export class ParticipantClient {
   }
 
   token(): Promise<string> {
-    return fetchParticipantToken(this.code, { tokenUrl: TOKEN_URL, issuer: ISSUER, keysDir: KEYS_DIR });
+    return fetchParticipantToken(this.code, {
+      tokenUrl: TOKEN_URL,
+      issuer: ISSUER,
+      keysDir: KEYS_DIR,
+    });
   }
 
   /** Prépare une requête signée réutilisable telle quelle (pour les tests de rejeu). */
-  async prepare(method: string, path: string, body?: unknown, opts: { idempotencyKey?: string; timestamp?: number } = {}) {
+  async prepare(
+    method: string,
+    path: string,
+    body?: unknown,
+    opts: { idempotencyKey?: string; timestamp?: number } = {},
+  ) {
     const raw = body === undefined ? '' : JSON.stringify(body);
     const headers = {
       authorization: `Bearer ${await this.token()}`,
-      ...signRequestHeaders(this.code, KEYS_DIR, { method, path, body: raw, idempotencyKey: opts.idempotencyKey, timestamp: opts.timestamp }),
+      ...signRequestHeaders(this.code, KEYS_DIR, {
+        method,
+        path,
+        body: raw,
+        idempotencyKey: opts.idempotencyKey,
+        timestamp: opts.timestamp,
+      }),
     };
-    return { send: () => http(method, `${API}${path}`, { headers, body: raw || undefined }), headers, raw };
+    return {
+      send: () =>
+        http(method, `${API}${path}`, { headers, body: raw || undefined }),
+      headers,
+      raw,
+    };
   }
 
-  async sendPayment(body: PaymentBody, opts: { idempotencyKey?: string; timestamp?: number } = {}) {
-    const req = await this.prepare('POST', '/v1/payments', { currency: 'XOF', type: 'TRANSFER', ...body }, { idempotencyKey: opts.idempotencyKey ?? randomUUID(), timestamp: opts.timestamp });
+  async sendPayment(
+    body: PaymentBody,
+    opts: { idempotencyKey?: string; timestamp?: number } = {},
+  ) {
+    const req = await this.prepare(
+      'POST',
+      '/v1/payments',
+      { currency: 'XOF', type: 'TRANSFER', ...body },
+      {
+        idempotencyKey: opts.idempotencyKey ?? randomUUID(),
+        timestamp: opts.timestamp,
+      },
+    );
     return req.send();
   }
 
@@ -36,7 +78,9 @@ export class ParticipantClient {
   }
 
   async get(path: string) {
-    return http('GET', `${API}${path}`, { headers: { authorization: `Bearer ${await this.token()}` } });
+    return http('GET', `${API}${path}`, {
+      headers: { authorization: `Bearer ${await this.token()}` },
+    });
   }
 
   getPayment(id: string) {

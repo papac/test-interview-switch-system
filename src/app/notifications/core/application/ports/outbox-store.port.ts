@@ -17,7 +17,12 @@ export type DueEvent = {
 export interface OutboxStore {
   claimDue(limit: number): Promise<DueEvent[]>;
   markDelivered(id: string): Promise<void>;
-  markFailed(id: string, attempts: number, nextAttemptAt: Date, error: string): Promise<void>;
+  markFailed(
+    id: string,
+    attempts: number,
+    nextAttemptAt: Date,
+    error: string,
+  ): Promise<void>;
   markDead(id: string, attempts: number, error: string): Promise<void>;
 }
 

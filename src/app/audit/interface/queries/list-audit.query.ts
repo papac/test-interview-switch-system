@@ -16,12 +16,21 @@ export class ListAuditQuery extends Query {
 }
 
 @QueryHandler(ListAuditQuery)
-export class ListAuditQueryHandler extends QueryHandlerBase<ListAuditQuery, AuditRecord[]> {
-  constructor(@Inject(ListAuditService) private readonly service: ListAuditService) {
+export class ListAuditQueryHandler extends QueryHandlerBase<
+  ListAuditQuery,
+  AuditRecord[]
+> {
+  constructor(
+    @Inject(ListAuditService) private readonly service: ListAuditService,
+  ) {
     super();
   }
 
   handle(q: ListAuditQuery): Promise<AuditRecord[]> {
-    return this.service.execute({ outcome: q.outcome, actorId: q.actorId, limit: q.limit });
+    return this.service.execute({
+      outcome: q.outcome,
+      actorId: q.actorId,
+      limit: q.limit,
+    });
   }
 }

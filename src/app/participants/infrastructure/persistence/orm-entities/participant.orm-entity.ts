@@ -11,8 +11,11 @@ export class ParticipantOrmEntity {
   @Column('text') status!: 'ACTIVE' | 'SUSPENDED';
   @Column('text', { name: 'webhook_url' }) webhookUrl!: string;
   @Column('text', { name: 'jwks_url' }) jwksUrl!: string;
-  @Column('bigint', { name: 'exposure_limit', transformer: bigintTransformer }) exposureLimit!: bigint;
+  @Column('bigint', { name: 'exposure_limit', transformer: bigintTransformer })
+  exposureLimit!: bigint;
   @Column('boolean', { name: 'onboarding_gated' }) onboardingGated!: boolean;
-  @Column('text', { name: 'blnk_identity_id', nullable: true }) blnkIdentityId!: string | null;
-  @Column('timestamptz', { name: 'updated_at', default: () => 'now()' }) updatedAt!: Date;
+  @Column('text', { name: 'blnk_identity_id', nullable: true })
+  blnkIdentityId!: string | null;
+  @Column('timestamptz', { name: 'updated_at', default: () => 'now()' })
+  updatedAt!: Date;
 }

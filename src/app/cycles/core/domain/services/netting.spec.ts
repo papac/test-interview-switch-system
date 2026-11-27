@@ -13,7 +13,14 @@ describe('multilateral netting', () => {
   });
 
   it('reports a broken zero-sum invariant', () => {
-    expect(() => assertZeroSum(new Map([['A', -10n], ['B', 9n]]))).toThrow(DomainError);
+    expect(() =>
+      assertZeroSum(
+        new Map([
+          ['A', -10n],
+          ['B', 9n],
+        ]),
+      ),
+    ).toThrow(DomainError);
   });
 
   it('includes participants with no payment at zero when asked', () => {

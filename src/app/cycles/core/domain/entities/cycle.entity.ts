@@ -1,8 +1,19 @@
 import { DomainError } from '@vendor/domain';
 
 export type CycleStatus = 'PENDING' | 'OPEN' | 'CLOSING' | 'CLOSED' | 'SETTLED';
-export type ClosingStep = 'SWITCHED' | 'ORPHANS_RESOLVED' | 'LIMITS_RELEASED' | 'RECONCILED' | 'FILE_EMITTED';
-export const CLOSING_STEPS: ClosingStep[] = ['SWITCHED', 'ORPHANS_RESOLVED', 'LIMITS_RELEASED', 'RECONCILED', 'FILE_EMITTED'];
+export type ClosingStep =
+  | 'SWITCHED'
+  | 'ORPHANS_RESOLVED'
+  | 'LIMITS_RELEASED'
+  | 'RECONCILED'
+  | 'FILE_EMITTED';
+export const CLOSING_STEPS: ClosingStep[] = [
+  'SWITCHED',
+  'ORPHANS_RESOLVED',
+  'LIMITS_RELEASED',
+  'RECONCILED',
+  'FILE_EMITTED',
+];
 
 export type CycleProps = {
   id: string;
@@ -27,14 +38,30 @@ export class Cycle {
     return new Cycle({ ...props });
   }
 
-  get id() { return this.props.id; }
-  get seq() { return this.props.seq; }
-  get status() { return this.props.status; }
-  get closingStep() { return this.props.closingStep; }
-  get openedAt() { return this.props.openedAt; }
-  get closingStartedAt() { return this.props.closingStartedAt; }
-  get closedAt() { return this.props.closedAt; }
-  get settledAt() { return this.props.settledAt; }
+  get id() {
+    return this.props.id;
+  }
+  get seq() {
+    return this.props.seq;
+  }
+  get status() {
+    return this.props.status;
+  }
+  get closingStep() {
+    return this.props.closingStep;
+  }
+  get openedAt() {
+    return this.props.openedAt;
+  }
+  get closingStartedAt() {
+    return this.props.closingStartedAt;
+  }
+  get closedAt() {
+    return this.props.closedAt;
+  }
+  get settledAt() {
+    return this.props.settledAt;
+  }
 
   open(at: Date): void {
     this.transition('PENDING', 'OPEN');
@@ -47,14 +74,21 @@ export class Cycle {
   }
 
   markStep(step: ClosingStep): void {
-    if (this.props.status !== 'CLOSING') throw new DomainError('INVALID_TRANSITION', `cannot record ${step} on a ${this.props.status} cycle`);
+    if (this.props.status !== 'CLOSING')
+      throw new DomainError(
+        'INVALID_TRANSITION',
+        `cannot record ${step} on a ${this.props.status} cycle`,
+      );
     this.props.closingStep = step;
   }
 
   /** Vrai si l'étape de clôture `step` est déjà franchie (reprise après crash). */
   hasPassed(step: ClosingStep): boolean {
     if (!this.props.closingStep) return false;
-    return CLOSING_STEPS.indexOf(this.props.closingStep) >= CLOSING_STEPS.indexOf(step);
+    return (
+      CLOSING_STEPS.indexOf(this.props.closingStep) >=
+      CLOSING_STEPS.indexOf(step)
+    );
   }
 
   close(at: Date): void {
@@ -73,7 +107,10 @@ export class Cycle {
 
   private transition(from: CycleStatus, to: CycleStatus): void {
     if (this.props.status !== from) {
-      throw new DomainError('INVALID_TRANSITION', `cycle ${this.props.seq}: ${this.props.status} → ${to} not allowed`);
+      throw new DomainError(
+        'INVALID_TRANSITION',
+        `cycle ${this.props.seq}: ${this.props.status} → ${to} not allowed`,
+      );
     }
     this.props.status = to;
   }

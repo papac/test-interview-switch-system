@@ -13,14 +13,22 @@ export const MAX_PAYMENT_AMOUNT = 5_000_000n;
  */
 export function parseAmount(raw: unknown): bigint {
   if (typeof raw !== 'number' || !Number.isSafeInteger(raw)) {
-    throw new DomainError('VALIDATION_FAILED', 'amount must be an integer', { field: 'amount' });
+    throw new DomainError('VALIDATION_FAILED', 'amount must be an integer', {
+      field: 'amount',
+    });
   }
   const amount = BigInt(raw);
   if (amount <= 0n) {
-    throw new DomainError('VALIDATION_FAILED', 'amount must be positive', { field: 'amount' });
+    throw new DomainError('VALIDATION_FAILED', 'amount must be positive', {
+      field: 'amount',
+    });
   }
   if (amount > MAX_PAYMENT_AMOUNT) {
-    throw new DomainError('VALIDATION_FAILED', `amount exceeds ${MAX_PAYMENT_AMOUNT}`, { field: 'amount' });
+    throw new DomainError(
+      'VALIDATION_FAILED',
+      `amount exceeds ${MAX_PAYMENT_AMOUNT}`,
+      { field: 'amount' },
+    );
   }
   return amount;
 }

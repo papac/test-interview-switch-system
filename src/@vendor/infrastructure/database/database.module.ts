@@ -10,7 +10,11 @@ export const DATA_SOURCE = Symbol('DATA_SOURCE');
 @Global()
 @Module({})
 export class DatabaseModule {
-  static forRoot(url: string, entities: Function[], poolSize?: number): DynamicModule {
+  static forRoot(
+    url: string,
+    entities: Function[],
+    poolSize?: number,
+  ): DynamicModule {
     return {
       module: DatabaseModule,
       providers: [
@@ -21,7 +25,11 @@ export class DatabaseModule {
             return ds.initialize();
           },
         },
-        { provide: TRANSACTION_RUNNER, useFactory: (ds: DataSource) => new TypeOrmTransactionRunner(ds), inject: [DATA_SOURCE] },
+        {
+          provide: TRANSACTION_RUNNER,
+          useFactory: (ds: DataSource) => new TypeOrmTransactionRunner(ds),
+          inject: [DATA_SOURCE],
+        },
       ],
       exports: [DATA_SOURCE, TRANSACTION_RUNNER],
     };

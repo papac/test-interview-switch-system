@@ -7,18 +7,30 @@ import { CancelPaymentService } from '../../core/application/services/cancel-pay
 import { Payment } from '../../core/domain/entities/payment.entity';
 
 export class CancelPaymentCommand extends Command {
-  constructor(readonly principal: Principal, readonly paymentId: string) {
+  constructor(
+    readonly principal: Principal,
+    readonly paymentId: string,
+  ) {
     super();
   }
 }
 
 @CommandHandler(CancelPaymentCommand)
-export class CancelPaymentCommandHandler extends CommandHandlerBase<CancelPaymentCommand, Payment> {
-  constructor(@Inject(CancelPaymentService) private readonly service: CancelPaymentService) {
+export class CancelPaymentCommandHandler extends CommandHandlerBase<
+  CancelPaymentCommand,
+  Payment
+> {
+  constructor(
+    @Inject(CancelPaymentService)
+    private readonly service: CancelPaymentService,
+  ) {
     super();
   }
 
   process(c: CancelPaymentCommand): Promise<Payment> {
-    return this.service.execute({ principal: c.principal, paymentId: c.paymentId });
+    return this.service.execute({
+      principal: c.principal,
+      paymentId: c.paymentId,
+    });
   }
 }

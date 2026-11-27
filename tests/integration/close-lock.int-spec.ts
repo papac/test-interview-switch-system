@@ -17,7 +17,9 @@ describe('PostgresCloseLock', () => {
     const held = new Promise<void>((r) => (release = r));
     const first = a.withCloseLock(() => held.then(() => 'first'));
     await new Promise((r) => setTimeout(r, 100));
-    await expect(b.withCloseLock(async () => 'second')).rejects.toMatchObject({ code: 'CYCLE_CLOSED' });
+    await expect(b.withCloseLock(async () => 'second')).rejects.toMatchObject({
+      code: 'CYCLE_CLOSED',
+    });
     release();
     expect(await first).toBe('first');
     expect(await b.withCloseLock(async () => 'again')).toBe('again');

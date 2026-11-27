@@ -11,7 +11,10 @@ export class NotificationsModule {
     return {
       module: NotificationsModule,
       imports: [CqrsModule],
-      providers: [...notificationsProviders, ...(opts.worker ? [NotifierWorker] : [])],
+      providers: [
+        ...notificationsProviders,
+        ...(opts.worker ? [NotifierWorker] : []),
+      ],
       exports: [OUTBOX],
     };
   }

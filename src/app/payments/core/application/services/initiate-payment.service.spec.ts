@@ -5,12 +5,39 @@ import { ResolvePendingPaymentService } from './resolve-pending-payment.service'
 
 async function setup() {
   const w = await paymentsWorld();
-  const resolve = new ResolvePendingPaymentService(w.payments, w.cycles, w.gate, w.ledger, w.outbox, w.participants, w.clock, w.logger);
-  const service = new InitiatePaymentService(w.payments, w.participants, w.gate, w.outbox, w.flags, resolve, w.runner, w.clock, w.logger);
-  const send = (from: string, input: Partial<Parameters<InitiatePaymentService['execute']>[0]> = {}) =>
+  const resolve = new ResolvePendingPaymentService(
+    w.payments,
+    w.cycles,
+    w.gate,
+    w.ledger,
+    w.outbox,
+    w.participants,
+    w.clock,
+    w.logger,
+  );
+  const service = new InitiatePaymentService(
+    w.payments,
+    w.participants,
+    w.gate,
+    w.outbox,
+    w.flags,
+    resolve,
+    w.runner,
+    w.clock,
+    w.logger,
+  );
+  const send = (
+    from: string,
+    input: Partial<Parameters<InitiatePaymentService['execute']>[0]> = {},
+  ) =>
     service.execute({
-      principal: principalOf(from), receiverCode: 'beta-mobile', amount: 1_000n, type: 'TRANSFER',
-      idempotencyKey: `k-${Math.random()}`, requestHash: 'h', ...input,
+      principal: principalOf(from),
+      receiverCode: 'beta-mobile',
+      amount: 1_000n,
+      type: 'TRANSFER',
+      idempotencyKey: `k-${Math.random()}`,
+      requestHash: 'h',
+      ...input,
     });
   return { w, service, send };
 }
@@ -45,15 +72,21 @@ describe('InitiatePaymentService', () => {
     expect(r.outcome).toBe('REJECTED');
     expect(r.payment.rejectionReason).toBe('EXPOSURE_LIMIT_EXCEEDED');
     expect(await w.balanceOf('alpha-pay')).toBe(1_000_000n);
-    expect(w.outbox.events.map((e) => [e.type, e.participantId])).toEqual([['payment.rejected', 'id-alpha-pay']]);
+    expect(w.outbox.events.map((e) => [e.type, e.participantId])).toEqual([
+      ['payment.rejected', 'id-alpha-pay'],
+    ]);
   });
 
   it('counts received payments in the net position (receiving restores headroom)', async () => {
     const { send } = await setup();
-    expect((await send('alpha-pay', { amount: 1_000_000n })).outcome).toBe('ACCEPTED');
+    expect((await send('alpha-pay', { amount: 1_000_000n })).outcome).toBe(
+      'ACCEPTED',
+    );
     expect((await send('alpha-pay', { amount: 1n })).outcome).toBe('REJECTED');
     await send('beta-mobile', { receiverCode: 'alpha-pay', amount: 300_000n });
-    expect((await send('alpha-pay', { amount: 300_000n })).outcome).toBe('ACCEPTED');
+    expect((await send('alpha-pay', { amount: 300_000n })).outcome).toBe(
+      'ACCEPTED',
+    );
   });
 
   it('returns 202-style PENDING and leaves RECEIVED when the ledger is unavailable', async () => {
@@ -68,22 +101,36 @@ describe('InitiatePaymentService', () => {
 
   it('replays the original result for the same idempotency key and request, without a second ledger write', async () => {
     const { w, send } = await setup();
-    const first = await send('alpha-pay', { idempotencyKey: 'same', requestHash: 'h1' });
-    const again = await send('alpha-pay', { idempotencyKey: 'same', requestHash: 'h1' });
+    const first = await send('alpha-pay', {
+      idempotencyKey: 'same',
+      requestHash: 'h1',
+    });
+    const again = await send('alpha-pay', {
+      idempotencyKey: 'same',
+      requestHash: 'h1',
+    });
     expect(again.payment.id).toBe(first.payment.id);
     expect(again.outcome).toBe(first.outcome);
-    expect(w.ledger.transfers.filter((t) => t.reference.startsWith('pay:'))).toHaveLength(1);
+    expect(
+      w.ledger.transfers.filter((t) => t.reference.startsWith('pay:')),
+    ).toHaveLength(1);
   });
 
   it('refuses the same idempotency key with a different request', async () => {
     const { send } = await setup();
     await send('alpha-pay', { idempotencyKey: 'same', requestHash: 'h1' });
-    expect(await codeOf(send('alpha-pay', { idempotencyKey: 'same', requestHash: 'h2' }))).toBe('IDEMPOTENCY_CONFLICT');
+    expect(
+      await codeOf(
+        send('alpha-pay', { idempotencyKey: 'same', requestHash: 'h2' }),
+      ),
+    ).toBe('IDEMPOTENCY_CONFLICT');
   });
 
   it('refuses a payment to oneself', async () => {
     const { send } = await setup();
-    expect(await codeOf(send('alpha-pay', { receiverCode: 'alpha-pay' }))).toBe('INVALID_RECEIVER');
+    expect(await codeOf(send('alpha-pay', { receiverCode: 'alpha-pay' }))).toBe(
+      'INVALID_RECEIVER',
+    );
   });
 
   it('records a payment to an unknown or suspended receiver as REJECTED', async () => {
@@ -92,13 +139,20 @@ describe('InitiatePaymentService', () => {
     expect(unknown).toMatchObject({ outcome: 'REJECTED' });
     expect(unknown.payment.rejectionReason).toBe('RECEIVER_UNAVAILABLE');
     (await w.participants.findByCode('gamma-bank'))!.suspend();
-    expect((await send('alpha-pay', { receiverCode: 'gamma-bank' })).payment.rejectionReason).toBe('RECEIVER_UNAVAILABLE');
+    expect(
+      (await send('alpha-pay', { receiverCode: 'gamma-bank' })).payment
+        .rejectionReason,
+    ).toBe('RECEIVER_UNAVAILABLE');
   });
 
   it('refuses a MERCHANT payment when the flag is off for the sender', async () => {
     const { send } = await setup();
-    expect((await send('alpha-pay', { type: 'MERCHANT' })).outcome).toBe('ACCEPTED');
-    expect(await codeOf(send('gamma-bank', { type: 'MERCHANT' }))).toBe('FEATURE_DISABLED');
+    expect((await send('alpha-pay', { type: 'MERCHANT' })).outcome).toBe(
+      'ACCEPTED',
+    );
+    expect(await codeOf(send('gamma-bank', { type: 'MERCHANT' }))).toBe(
+      'FEATURE_DISABLED',
+    );
   });
 
   it('refuses a participant under onboarding until its flag is on', async () => {

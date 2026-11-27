@@ -2,7 +2,12 @@ import { Logger } from '@nestjs/common';
 import { Unleash } from 'unleash-client';
 import { FeatureFlags, FlagName } from '@vendor/domain/ports';
 
-export type UnleashOptions = { url: string; token: string; appName: string; refreshIntervalMs?: number };
+export type UnleashOptions = {
+  url: string;
+  token: string;
+  appName: string;
+  refreshIntervalMs?: number;
+};
 
 /**
  * Feature flags Unleash (design §10) : l'environnement est porté par le jeton client (development / production),
@@ -25,14 +30,22 @@ export class UnleashFlagsAdapter implements FeatureFlags {
       timeout: 2_000,
     });
     this.client.on('error', (e: Error) => {
-      if (Date.now() - this.lastError > 60_000) this.logger.warn({ err: e.message }, 'flags.unleash_unavailable');
+      if (Date.now() - this.lastError > 60_000)
+        this.logger.warn({ err: e.message }, 'flags.unleash_unavailable');
       this.lastError = Date.now();
     });
     this.client.on('changed', () => this.logger.log('flags.updated'));
   }
 
   isEnabled(flag: FlagName, ctx: { participantCode: string }): boolean {
-    return this.client.isEnabled(flag, { userId: ctx.participantCode, properties: { participantId: ctx.participantCode } }, false);
+    return this.client.isEnabled(
+      flag,
+      {
+        userId: ctx.participantCode,
+        properties: { participantId: ctx.participantCode },
+      },
+      false,
+    );
   }
 
   destroy(): void {

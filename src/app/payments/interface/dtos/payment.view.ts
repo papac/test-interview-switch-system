@@ -1,8 +1,18 @@
 import { maskPii } from '@vendor/infrastructure/adapters/logger/redaction';
-import { PartyDetails, Payment } from '../../core/domain/entities/payment.entity';
+import {
+  PartyDetails,
+  Payment,
+} from '../../core/domain/entities/payment.entity';
 
 const mask = (p?: PartyDetails) =>
-  p ? Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === 'string' ? maskPii(v) : v])) : undefined;
+  p
+    ? Object.fromEntries(
+        Object.entries(p).map(([k, v]) => [
+          k,
+          typeof v === 'string' ? maskPii(v) : v,
+        ]),
+      )
+    : undefined;
 
 /** Représentation HTTP d'un paiement : montants en chaînes, données personnelles masquées. */
 export function toPaymentView(p: Payment) {

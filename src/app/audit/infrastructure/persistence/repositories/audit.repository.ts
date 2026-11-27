@@ -1,7 +1,11 @@
 import { DataSource } from 'typeorm';
 import { currentContext } from '@vendor/infrastructure/adapters/logger/context';
 import type { AuditEntry, AuditRecorder } from '@app/auth';
-import { AuditFilter, AuditReader, AuditRecord } from '../../../core/application/ports/audit-reader.port';
+import {
+  AuditFilter,
+  AuditReader,
+  AuditRecord,
+} from '../../../core/application/ports/audit-reader.port';
 
 /**
  * Écrit directement sur la DataSource (connexion du pool, autocommit) et non dans la transaction courante :
@@ -14,7 +18,15 @@ export class TypeOrmAuditRepository implements AuditRecorder, AuditReader {
   async record(e: AuditEntry): Promise<void> {
     await this.ds.query(
       `INSERT INTO audit_log (actor_type, actor_id, action, resource, outcome, reason, trace_id) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [e.actorType, e.actorId, e.action, e.resource ?? null, e.outcome, e.reason ?? null, currentContext().trace_id ?? null],
+      [
+        e.actorType,
+        e.actorId,
+        e.action,
+        e.resource ?? null,
+        e.outcome,
+        e.reason ?? null,
+        currentContext().trace_id ?? null,
+      ],
     );
   }
 

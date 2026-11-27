@@ -9,8 +9,17 @@ import { ResolvePendingPaymentService } from './core/application/services/resolv
 import { paymentsProviders } from './payments.provider';
 
 @Module({
-  imports: [CqrsModule, ParticipantsModule, CyclesModule, NotificationsModule.forRoot({ worker: false })],
+  imports: [
+    CqrsModule,
+    ParticipantsModule,
+    CyclesModule,
+    NotificationsModule.forRoot({ worker: false }),
+  ],
   providers: paymentsProviders,
-  exports: [PAYMENT_REPOSITORY, ResolvePendingPaymentService, RecoverPendingPaymentsService],
+  exports: [
+    PAYMENT_REPOSITORY,
+    ResolvePendingPaymentService,
+    RecoverPendingPaymentsService,
+  ],
 })
 export class PaymentsModule {}

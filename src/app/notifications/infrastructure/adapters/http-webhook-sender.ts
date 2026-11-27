@@ -20,9 +20,20 @@ export class HttpWebhookSender implements WebhookSender {
   send(event: DueEvent): Promise<'OK' | 'FAILED'> {
     const trace = continueTrace(event.traceContext);
     return runWithContext(
-      { trace_id: trace.traceId, span_id: trace.spanId, traceparent: trace.traceparent, payment_ref: event.paymentRef ?? undefined },
+      {
+        trace_id: trace.traceId,
+        span_id: trace.spanId,
+        traceparent: trace.traceparent,
+        payment_ref: event.paymentRef ?? undefined,
+      },
       async () => {
-        const body = JSON.stringify({ id: event.id, seq: event.seq, type: event.type, occurredAt: event.createdAt.toISOString(), data: event.payload });
+        const body = JSON.stringify({
+          id: event.id,
+          seq: event.seq,
+          type: event.type,
+          occurredAt: event.createdAt.toISOString(),
+          data: event.payload,
+        });
         const started = Date.now();
         try {
           const res = await fetch(event.targetUrl, {
@@ -38,11 +49,27 @@ export class HttpWebhookSender implements WebhookSender {
             signal: AbortSignal.timeout(this.timeoutMs),
           });
           const ok = res.status >= 200 && res.status < 300;
-          this.logger.log({ event_id: event.id, event_type: event.type, status: res.status, attempt: event.attempts + 1, duration_ms: Date.now() - started },
-            ok ? 'webhook.delivered' : 'webhook.failed');
+          this.logger.log(
+            {
+              event_id: event.id,
+              event_type: event.type,
+              status: res.status,
+              attempt: event.attempts + 1,
+              duration_ms: Date.now() - started,
+            },
+            ok ? 'webhook.delivered' : 'webhook.failed',
+          );
           return ok ? 'OK' : 'FAILED';
         } catch (e) {
-          this.logger.warn({ event_id: event.id, event_type: event.type, attempt: event.attempts + 1, err: (e as Error).name }, 'webhook.failed');
+          this.logger.warn(
+            {
+              event_id: event.id,
+              event_type: event.type,
+              attempt: event.attempts + 1,
+              err: (e as Error).name,
+            },
+            'webhook.failed',
+          );
           return 'FAILED';
         }
       },

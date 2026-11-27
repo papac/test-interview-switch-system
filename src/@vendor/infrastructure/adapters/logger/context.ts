@@ -18,7 +18,10 @@ export function runWithContext<T>(ctx: Partial<LogFields>, fn: () => T): T {
 }
 
 /** Enrichit le contexte courant (ex. : la référence du paiement dès qu'elle est connue). */
-export function setLogField<K extends keyof LogFields>(key: K, value: LogFields[K]): void {
+export function setLogField<K extends keyof LogFields>(
+  key: K,
+  value: LogFields[K],
+): void {
   const store = storage.getStore();
   if (store) store[key] = value;
 }

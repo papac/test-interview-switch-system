@@ -13,7 +13,10 @@ export class CloseCycleCommand extends Command {
 }
 
 @CommandHandler(CloseCycleCommand)
-export class CloseCycleCommandHandler extends CommandHandlerBase<CloseCycleCommand, Cycle> {
+export class CloseCycleCommandHandler extends CommandHandlerBase<
+  CloseCycleCommand,
+  Cycle
+> {
   constructor(
     @Inject(CloseCycleService) private readonly service: CloseCycleService,
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
@@ -22,8 +25,17 @@ export class CloseCycleCommandHandler extends CommandHandlerBase<CloseCycleComma
   }
 
   async process(c: CloseCycleCommand): Promise<Cycle> {
-    const cycle = await this.service.execute({ trigger: 'OPERATOR', actorId: c.actorId });
-    await this.audit.record({ actorType: 'operator', actorId: c.actorId, action: 'cycles.close', resource: cycle.id, outcome: 'ALLOWED' });
+    const cycle = await this.service.execute({
+      trigger: 'OPERATOR',
+      actorId: c.actorId,
+    });
+    await this.audit.record({
+      actorType: 'operator',
+      actorId: c.actorId,
+      action: 'cycles.close',
+      resource: cycle.id,
+      outcome: 'ALLOWED',
+    });
     return cycle;
   }
 }

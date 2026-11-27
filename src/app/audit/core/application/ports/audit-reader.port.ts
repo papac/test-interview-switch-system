@@ -10,7 +10,11 @@ export type AuditRecord = {
   traceId: string | null;
 };
 
-export type AuditFilter = { outcome?: 'ALLOWED' | 'DENIED'; actorId?: string; limit: number };
+export type AuditFilter = {
+  outcome?: 'ALLOWED' | 'DENIED';
+  actorId?: string;
+  limit: number;
+};
 
 export interface AuditReader {
   list(filter: AuditFilter): Promise<AuditRecord[]>;

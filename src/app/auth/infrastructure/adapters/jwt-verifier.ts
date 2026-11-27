@@ -1,6 +1,9 @@
 import { JWTVerifyGetKey, jwtVerify } from 'jose';
 import { DomainError } from '@vendor/domain';
-import { TokenClaims, TokenVerifier } from '../../core/application/ports/token.ports';
+import {
+  TokenClaims,
+  TokenVerifier,
+} from '../../core/application/ports/token.ports';
 
 /** Vérifie signature (JWKS du realm), émetteur, audience et expiration d'un jeton d'accès Keycloak. */
 export class JwtVerifier implements TokenVerifier {
@@ -12,10 +15,17 @@ export class JwtVerifier implements TokenVerifier {
 
   async verify(token: string): Promise<TokenClaims> {
     try {
-      const { payload } = await jwtVerify(token, this.keys, { issuer: this.issuer, audience: this.audience, clockTolerance: 5 });
+      const { payload } = await jwtVerify(token, this.keys, {
+        issuer: this.issuer,
+        audience: this.audience,
+        clockTolerance: 5,
+      });
       return payload as TokenClaims;
     } catch (e) {
-      throw new DomainError('UNAUTHENTICATED', `invalid token: ${(e as Error).name}`);
+      throw new DomainError(
+        'UNAUTHENTICATED',
+        `invalid token: ${(e as Error).name}`,
+      );
     }
   }
 }

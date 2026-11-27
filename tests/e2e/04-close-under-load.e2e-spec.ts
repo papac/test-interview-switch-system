@@ -45,22 +45,38 @@ describe('04 — clôture sous charge', () => {
     expect(responses.every((r) => [201, 202].includes(r.status))).toBe(true);
 
     const ids = responses.map((r) => r.body.id);
-    await waitUntil(async () => {
-      const [{ n }] = await query(`SELECT count(*)::int AS n FROM payments WHERE id = ANY($1) AND status = 'RECEIVED'`, [ids]);
-      return n === 0;
-    }, 15_000, 500);
+    await waitUntil(
+      async () => {
+        const [{ n }] = await query(
+          `SELECT count(*)::int AS n FROM payments WHERE id = ANY($1) AND status = 'RECEIVED'`,
+          [ids],
+        );
+        return n === 0;
+      },
+      15_000,
+      500,
+    );
 
-    const rows = await query(`SELECT id, status, cycle_id FROM payments WHERE id = ANY($1)`, [ids]);
+    const rows = await query(
+      `SELECT id, status, cycle_id FROM payments WHERE id = ANY($1)`,
+      [ids],
+    );
     expect(rows).toHaveLength(ids.length);
     const [open] = await query(`SELECT id FROM cycles WHERE status = 'OPEN'`);
     for (const r of rows) {
       if (r.status === 'CLEARED') expect(r.cycle_id).toBe(closed.body.id);
       else expect([r.status, r.cycle_id]).toEqual(['ACCEPTED', open.id]);
     }
-    expect(rows.filter((r) => r.cycle_id === closed.body.id).length).toBeGreaterThan(0);
-    expect(rows.filter((r) => r.cycle_id === open.id).length).toBeGreaterThan(0);
+    expect(
+      rows.filter((r) => r.cycle_id === closed.body.id).length,
+    ).toBeGreaterThan(0);
+    expect(rows.filter((r) => r.cycle_id === open.id).length).toBeGreaterThan(
+      0,
+    );
 
-    const file = await settlement.get(`/v1/admin/cycles/${closed.body.id}/settlement-file?format=json`);
+    const file = await settlement.get(
+      `/v1/admin/cycles/${closed.body.id}/settlement-file?format=json`,
+    );
     const expected = await query(
       `SELECT pa.code, COALESCE(SUM(CASE WHEN p.receiver_id = pa.id THEN p.amount ELSE 0 END) - SUM(CASE WHEN p.sender_id = pa.id THEN p.amount ELSE 0 END), 0)::text AS net
        FROM participants pa LEFT JOIN payments p ON p.cycle_id = $1 AND p.status = 'CLEARED' AND (p.sender_id = pa.id OR p.receiver_id = pa.id)
@@ -68,7 +84,14 @@ describe('04 — clôture sous charge', () => {
        GROUP BY pa.code ORDER BY pa.code`,
       [closed.body.id],
     );
-    expect(file.body.positions.map((p: any) => ({ code: p.participant, net: p.net }))).toEqual(expected);
-    expect(file.body.positions.reduce((s: bigint, p: any) => s + BigInt(p.net), 0n)).toBe(0n);
+    expect(
+      file.body.positions.map((p: any) => ({
+        code: p.participant,
+        net: p.net,
+      })),
+    ).toEqual(expected);
+    expect(
+      file.body.positions.reduce((s: bigint, p: any) => s + BigInt(p.net), 0n),
+    ).toBe(0n);
   });
 });

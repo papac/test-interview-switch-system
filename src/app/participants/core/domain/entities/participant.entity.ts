@@ -25,16 +25,36 @@ export class Participant {
     return new Participant({ ...props });
   }
 
-  get id() { return this.props.id; }
-  get code() { return this.props.code; }
-  get name() { return this.props.name; }
-  get type() { return this.props.type; }
-  get keycloakClientId() { return this.props.keycloakClientId; }
-  get status() { return this.props.status; }
-  get webhookUrl() { return this.props.webhookUrl; }
-  get jwksUrl() { return this.props.jwksUrl; }
-  get exposureLimit() { return this.props.exposureLimit; }
-  get onboardingGated() { return this.props.onboardingGated; }
+  get id() {
+    return this.props.id;
+  }
+  get code() {
+    return this.props.code;
+  }
+  get name() {
+    return this.props.name;
+  }
+  get type() {
+    return this.props.type;
+  }
+  get keycloakClientId() {
+    return this.props.keycloakClientId;
+  }
+  get status() {
+    return this.props.status;
+  }
+  get webhookUrl() {
+    return this.props.webhookUrl;
+  }
+  get jwksUrl() {
+    return this.props.jwksUrl;
+  }
+  get exposureLimit() {
+    return this.props.exposureLimit;
+  }
+  get onboardingGated() {
+    return this.props.onboardingGated;
+  }
 
   canSend(): boolean {
     return this.props.status === 'ACTIVE';
@@ -45,7 +65,11 @@ export class Participant {
   }
 
   changeLimit(limit: bigint): void {
-    if (limit <= 0n) throw new DomainError('VALIDATION_FAILED', 'exposure limit must be positive');
+    if (limit <= 0n)
+      throw new DomainError(
+        'VALIDATION_FAILED',
+        'exposure limit must be positive',
+      );
     this.props.exposureLimit = limit;
   }
 

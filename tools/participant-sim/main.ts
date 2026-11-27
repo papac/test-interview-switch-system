@@ -9,25 +9,43 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import express from 'express';
 import pino from 'pino';
-import { Jwk, publicJwkOf, verifyDetached } from '@vendor/infrastructure/crypto/jws';
+import {
+  Jwk,
+  publicJwkOf,
+  verifyDetached,
+} from '@vendor/infrastructure/crypto/jws';
 import { buildLoggerOptions } from '@vendor/infrastructure/adapters/logger/redaction';
 import { continueTrace } from '@vendor/infrastructure/adapters/logger/traceparent';
-import { fetchParticipantToken, loadPrivateKey, signRequestHeaders } from './signing';
+import {
+  fetchParticipantToken,
+  loadPrivateKey,
+  signRequestHeaders,
+} from './signing';
 import { WebhookInbox } from './webhook-inbox';
 
 const PARTICIPANTS = ['alpha-pay', 'beta-mobile', 'gamma-bank', 'delta-wallet'];
 const KEYS_DIR = process.env.KEYS_DIR ?? '/keys';
-const ISSUER = process.env.KEYCLOAK_ISSUER ?? 'http://localhost:18080/realms/switch';
-const TOKEN_URL = process.env.KEYCLOAK_TOKEN_URL ?? 'http://keycloak:8080/realms/switch/protocol/openid-connect/token';
-const SWITCH_JWKS_URL = process.env.SWITCH_JWKS_URL ?? 'http://switch-api:3000/.well-known/jwks.json';
+const ISSUER =
+  process.env.KEYCLOAK_ISSUER ?? 'http://localhost:18080/realms/switch';
+const TOKEN_URL =
+  process.env.KEYCLOAK_TOKEN_URL ??
+  'http://keycloak:8080/realms/switch/protocol/openid-connect/token';
+const SWITCH_JWKS_URL =
+  process.env.SWITCH_JWKS_URL ?? 'http://switch-api:3000/.well-known/jwks.json';
 const PORT = Number(process.env.PORT ?? 4000);
 
-const log = pino(buildLoggerOptions({ serviceName: 'participant-sim', appEnv: process.env.APP_ENV ?? 'development' }));
+const log = pino(
+  buildLoggerOptions({
+    serviceName: 'participant-sim',
+    appEnv: process.env.APP_ENV ?? 'development',
+  }),
+);
 const inbox = new WebhookInbox();
 let switchKeys: { keys: Jwk[]; fetchedAt: number } | undefined;
 
 async function switchJwks(force = false): Promise<Jwk[]> {
-  if (!force && switchKeys && Date.now() - switchKeys.fetchedAt < 300_000) return switchKeys.keys;
+  if (!force && switchKeys && Date.now() - switchKeys.fetchedAt < 300_000)
+    return switchKeys.keys;
   const res = await fetch(SWITCH_JWKS_URL);
   const json = (await res.json()) as { keys: Jwk[] };
   switchKeys = { keys: json.keys, fetchedAt: Date.now() };
@@ -40,7 +58,9 @@ app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.get('/participants/:code/jwks', (req, res) => {
   if (!PARTICIPANTS.includes(req.params.code)) return res.status(404).end();
-  const publicJwk = JSON.parse(readFileSync(join(KEYS_DIR, `${req.params.code}.public.jwk.json`), 'utf8'));
+  const publicJwk = JSON.parse(
+    readFileSync(join(KEYS_DIR, `${req.params.code}.public.jwk.json`), 'utf8'),
+  );
   return res.json({ keys: [publicJwk] });
 });
 
@@ -48,15 +68,37 @@ app.get('/participants/:code/jwks', (req, res) => {
 app.post('/participants/:code/prepare', express.json(), async (req, res) => {
   const code = req.params.code;
   if (!PARTICIPANTS.includes(code)) return res.status(404).end();
-  const { method = 'POST', path, body } = req.body as { method?: string; path: string; body?: unknown };
+  const {
+    method = 'POST',
+    path,
+    body,
+  } = req.body as { method?: string; path: string; body?: unknown };
   const rawBody = body === undefined ? '' : JSON.stringify(body);
-  const idempotencyKey = method.toUpperCase() === 'POST' && path === '/v1/payments' ? randomUUID() : undefined;
+  const idempotencyKey =
+    method.toUpperCase() === 'POST' && path === '/v1/payments'
+      ? randomUUID()
+      : undefined;
   try {
-    const token = await fetchParticipantToken(code, { tokenUrl: TOKEN_URL, issuer: ISSUER, keysDir: KEYS_DIR });
-    const headers = signRequestHeaders(code, KEYS_DIR, { method, path, body: rawBody, idempotencyKey });
-    return res.json({ headers: { authorization: `Bearer ${token}`, ...headers }, rawBody });
+    const token = await fetchParticipantToken(code, {
+      tokenUrl: TOKEN_URL,
+      issuer: ISSUER,
+      keysDir: KEYS_DIR,
+    });
+    const headers = signRequestHeaders(code, KEYS_DIR, {
+      method,
+      path,
+      body: rawBody,
+      idempotencyKey,
+    });
+    return res.json({
+      headers: { authorization: `Bearer ${token}`, ...headers },
+      rawBody,
+    });
   } catch (e) {
-    log.warn({ participant: code, err: (e as Error).message }, 'sim.prepare_failed');
+    log.warn(
+      { participant: code, err: (e as Error).message },
+      'sim.prepare_failed',
+    );
     return res.status(502).json({ error: (e as Error).message });
   }
 });
@@ -74,19 +116,31 @@ app.post('/webhooks/:code', express.raw({ type: '*/*' }), async (req, res) => {
   } catch {
     /* corps invalide : refusé ci-dessous */
   }
-  const ctx = { participant: code, trace_id: trace.traceId, payment_ref: event.data?.reference, event_type: event.type };
+  const ctx = {
+    participant: code,
+    trace_id: trace.traceId,
+    payment_ref: event.data?.reference,
+    event_type: event.type,
+  };
   if (!valid || !event.id) {
     log.warn(ctx, 'webhook.rejected');
     return res.status(401).end();
   }
   const fresh = inbox.receive(code, event.id, event);
-  log.info({ ...ctx, event_id: event.id, duplicate: !fresh }, 'webhook.received');
+  log.info(
+    { ...ctx, event_id: event.id, duplicate: !fresh },
+    'webhook.received',
+  );
   return res.status(204).end();
 });
 
 app.get('/inbox/:code', (req, res) => {
   const ids = inbox.eventIds(req.params.code);
-  res.json({ eventIds: ids, count: ids.length, events: inbox.events(req.params.code) });
+  res.json({
+    eventIds: ids,
+    count: ids.length,
+    events: inbox.events(req.params.code),
+  });
 });
 
 app.delete('/inbox', (_req, res) => {

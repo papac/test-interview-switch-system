@@ -18,13 +18,17 @@ export class DeliverDueEventsService {
     private readonly clock: Clock,
   ) {}
 
-  execute(batchSize = 100): Promise<{ delivered: number; failed: number; dead: number }> {
+  execute(
+    batchSize = 100,
+  ): Promise<{ delivered: number; failed: number; dead: number }> {
     return this.runner.run(async () => {
       const due = await this.store.claimDue(batchSize);
       const result = { delivered: 0, failed: 0, dead: 0 };
       for (let i = 0; i < due.length; i += PARALLELISM) {
         const slice = due.slice(i, i + PARALLELISM);
-        const outcomes = await Promise.all(slice.map((e) => this.sender.send(e).catch(() => 'FAILED' as const)));
+        const outcomes = await Promise.all(
+          slice.map((e) => this.sender.send(e).catch(() => 'FAILED' as const)),
+        );
         for (const [j, outcome] of outcomes.entries()) {
           const e = slice[j]!;
           if (outcome === 'OK') {
@@ -35,10 +39,19 @@ export class DeliverDueEventsService {
           const now = this.clock.now();
           const delay = nextAttemptDelay(e.attempts + 1, e.createdAt, now);
           if (delay === null) {
-            await this.store.markDead(e.id, e.attempts + 1, 'delivery failed for more than 24h');
+            await this.store.markDead(
+              e.id,
+              e.attempts + 1,
+              'delivery failed for more than 24h',
+            );
             result.dead++;
           } else {
-            await this.store.markFailed(e.id, e.attempts + 1, new Date(now.getTime() + delay), 'webhook delivery failed');
+            await this.store.markFailed(
+              e.id,
+              e.attempts + 1,
+              new Date(now.getTime() + delay),
+              'webhook delivery failed',
+            );
             result.failed++;
           }
         }

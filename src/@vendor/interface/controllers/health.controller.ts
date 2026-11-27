@@ -18,9 +18,18 @@ export class HealthController {
   @Get('ready')
   async ready() {
     const checks: Record<string, boolean> = {};
-    checks.postgres = await this.ds.query('SELECT 1').then(() => true, () => false);
-    checks.blnk = await fetch(`${this.cfg.blnkUrl}/health`, { signal: AbortSignal.timeout(2000) }).then((r) => r.ok, () => false);
-    if (Object.values(checks).some((ok) => !ok)) throw new HttpException({ status: 'unavailable', checks }, 503);
+    checks.postgres = await this.ds.query('SELECT 1').then(
+      () => true,
+      () => false,
+    );
+    checks.blnk = await fetch(`${this.cfg.blnkUrl}/health`, {
+      signal: AbortSignal.timeout(2000),
+    }).then(
+      (r) => r.ok,
+      () => false,
+    );
+    if (Object.values(checks).some((ok) => !ok))
+      throw new HttpException({ status: 'unavailable', checks }, 503);
     return { status: 'ok', checks };
   }
 }

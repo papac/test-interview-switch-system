@@ -7,13 +7,19 @@ import { SettleCycleService } from '../../core/application/services/settle-cycle
 import { Cycle } from '../../core/domain/entities/cycle.entity';
 
 export class SettleCycleCommand extends Command {
-  constructor(readonly cycleId: string, readonly actorId: string) {
+  constructor(
+    readonly cycleId: string,
+    readonly actorId: string,
+  ) {
     super();
   }
 }
 
 @CommandHandler(SettleCycleCommand)
-export class SettleCycleCommandHandler extends CommandHandlerBase<SettleCycleCommand, Cycle> {
+export class SettleCycleCommandHandler extends CommandHandlerBase<
+  SettleCycleCommand,
+  Cycle
+> {
   constructor(
     @Inject(SettleCycleService) private readonly service: SettleCycleService,
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
@@ -23,7 +29,13 @@ export class SettleCycleCommandHandler extends CommandHandlerBase<SettleCycleCom
 
   async process(c: SettleCycleCommand): Promise<Cycle> {
     const cycle = await this.service.execute(c.cycleId);
-    await this.audit.record({ actorType: 'operator', actorId: c.actorId, action: 'cycles.settle', resource: cycle.id, outcome: 'ALLOWED' });
+    await this.audit.record({
+      actorType: 'operator',
+      actorId: c.actorId,
+      action: 'cycles.settle',
+      resource: cycle.id,
+      outcome: 'ALLOWED',
+    });
     return cycle;
   }
 }

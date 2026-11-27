@@ -3,7 +3,10 @@ import { createDataSource } from '@vendor/infrastructure/database/data-source';
 
 /** Applique les migrations avec le rôle propriétaire (le rôle applicatif n'a pas le droit de modifier le schéma). */
 export async function runMigrations(config: AppConfig): Promise<void> {
-  const ds = createDataSource(config.migrationsDatabaseUrl, { migrations: true, poolSize: 1 });
+  const ds = createDataSource(config.migrationsDatabaseUrl, {
+    migrations: true,
+    poolSize: 1,
+  });
   await ds.initialize();
   try {
     await ds.query(`SELECT pg_advisory_lock(727274)`);

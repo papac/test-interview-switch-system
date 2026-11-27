@@ -11,6 +11,7 @@ export abstract class Command {
   public readonly correlationId: string;
 
   protected constructor(props: { correlationId?: string } = {}) {
-    this.correlationId = props.correlationId ?? currentContext().trace_id ?? randomUUID();
+    this.correlationId =
+      props.correlationId ?? currentContext().trace_id ?? randomUUID();
   }
 }

@@ -14,7 +14,15 @@ export class AdminPaymentsController {
   @Get()
   @OperatorAuth('ops-viewer', 'ops-settlement', 'ops-risk', 'ops-admin')
   async byReference(@Query('reference') reference?: string) {
-    if (!reference) throw new DomainError('VALIDATION_FAILED', 'reference query parameter is required');
-    return toPaymentView(await this.queryBus.execute<FindPaymentByReferenceQuery, Payment>(new FindPaymentByReferenceQuery(reference)));
+    if (!reference)
+      throw new DomainError(
+        'VALIDATION_FAILED',
+        'reference query parameter is required',
+      );
+    return toPaymentView(
+      await this.queryBus.execute<FindPaymentByReferenceQuery, Payment>(
+        new FindPaymentByReferenceQuery(reference),
+      ),
+    );
   }
 }

@@ -8,7 +8,10 @@ export class RecoveryWorker {
   private readonly logger = new Logger('recovery');
   private busy = false;
 
-  constructor(@Inject(RecoverPendingPaymentsService) private readonly recover: RecoverPendingPaymentsService) {}
+  constructor(
+    @Inject(RecoverPendingPaymentsService)
+    private readonly recover: RecoverPendingPaymentsService,
+  ) {}
 
   @Interval('payments-recovery', 5_000)
   async tick(): Promise<void> {
@@ -17,7 +20,10 @@ export class RecoveryWorker {
     try {
       await this.recover.execute();
     } catch (e) {
-      this.logger.error({ err: (e as Error).message }, 'payment.recovery_tick_failed');
+      this.logger.error(
+        { err: (e as Error).message },
+        'payment.recovery_tick_failed',
+      );
     } finally {
       this.busy = false;
     }

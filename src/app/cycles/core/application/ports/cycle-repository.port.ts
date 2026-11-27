@@ -20,7 +20,11 @@ export interface CycleRepository {
   save(c: Cycle): Promise<void>;
   balancesOf(cycleId: string): Promise<CycleBalance[]>;
   /** `lock: 'update'` sérialise les modifications concurrentes de la ligne (ajustements de limite). */
-  balanceOf(cycleId: string, participantId: string, lock?: 'update'): Promise<CycleBalance | null>;
+  balanceOf(
+    cycleId: string,
+    participantId: string,
+    lock?: 'update',
+  ): Promise<CycleBalance | null>;
   saveBalance(b: CycleBalance): Promise<void>;
 }
 

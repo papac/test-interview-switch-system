@@ -3,7 +3,11 @@ import { assertCanCancel, assertCanView } from './payment-access.policy';
 import { Principal } from '../entities/principal';
 
 const as = (participantId: string): Principal => ({
-  kind: 'participant', participantId, participantCode: participantId, clientId: participantId, roles: ['payments:read', 'payments:cancel'],
+  kind: 'participant',
+  participantId,
+  participantCode: participantId,
+  clientId: participantId,
+  roles: ['payments:read', 'payments:cancel'],
 });
 const payment = { senderId: 'alpha', receiverId: 'beta' };
 
@@ -30,7 +34,12 @@ describe('payment ownership rules', () => {
   });
 
   it('refuses operators on participant routes', () => {
-    const op: Principal = { kind: 'operator', userId: 'u1', username: 'op-viewer', roles: ['ops-viewer'] };
+    const op: Principal = {
+      kind: 'operator',
+      userId: 'u1',
+      username: 'op-viewer',
+      roles: ['ops-viewer'],
+    };
     expect(() => assertCanCancel(op, payment)).toThrow(DomainError);
   });
 });

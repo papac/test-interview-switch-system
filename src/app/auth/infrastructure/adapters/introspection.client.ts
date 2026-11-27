@@ -18,7 +18,10 @@ export type IntrospectionOptions = {
  * Keycloak injoignable → refus fermé (AUTH_UNAVAILABLE), jamais d'acceptation par défaut.
  */
 export class IntrospectionClient implements TokenIntrospector {
-  private readonly cache = new Map<string, { active: boolean; until: number }>();
+  private readonly cache = new Map<
+    string,
+    { active: boolean; until: number }
+  >();
 
   constructor(private readonly opts: IntrospectionOptions) {}
 
@@ -29,7 +32,14 @@ export class IntrospectionClient implements TokenIntrospector {
 
     const now = Math.floor(Date.now() / 1000);
     const assertion = signCompactJwt(
-      { iss: this.opts.clientId, sub: this.opts.clientId, aud: this.opts.issuer, jti: randomUUID(), iat: now, exp: now + 60 },
+      {
+        iss: this.opts.clientId,
+        sub: this.opts.clientId,
+        aud: this.opts.issuer,
+        jti: randomUUID(),
+        iat: now,
+        exp: now + 60,
+      },
       this.opts.privateJwk,
     );
     let active: boolean;
@@ -40,7 +50,8 @@ export class IntrospectionClient implements TokenIntrospector {
         body: new URLSearchParams({
           token,
           client_id: this.opts.clientId,
-          client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+          client_assertion_type:
+            'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
           client_assertion: assertion,
         }),
         signal: AbortSignal.timeout(this.opts.timeoutMs ?? 3000),
@@ -48,7 +59,10 @@ export class IntrospectionClient implements TokenIntrospector {
       if (!res.ok) throw new Error(`introspection HTTP ${res.status}`);
       active = ((await res.json()) as { active?: boolean }).active === true;
     } catch (e) {
-      throw new DomainError('AUTH_UNAVAILABLE', `identity provider unavailable: ${(e as Error).message}`);
+      throw new DomainError(
+        'AUTH_UNAVAILABLE',
+        `identity provider unavailable: ${(e as Error).message}`,
+      );
     }
     this.cache.set(key, { active, until: Date.now() + this.opts.cacheMs });
     if (this.cache.size > 10_000) this.evict();

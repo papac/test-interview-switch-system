@@ -1,4 +1,8 @@
-import { AuditFilter, AuditReader, AuditRecord } from '../ports/audit-reader.port';
+import {
+  AuditFilter,
+  AuditReader,
+  AuditRecord,
+} from '../ports/audit-reader.port';
 
 export class ListAuditService {
   constructor(private readonly reader: AuditReader) {}

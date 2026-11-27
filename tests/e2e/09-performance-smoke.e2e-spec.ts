@@ -12,7 +12,12 @@ describe('09 — performance (fumée)', () => {
   // aboutissent, sans erreur, avec une médiane basse. Le p99 (et le débit « complétées / durée totale », qui inclut
   // l'attente des dernières réponses) dépend de la variance de Blnk et de l'hôte : publiés dans docs/performance.md.
   it('sustains 20 signed payments per second for 15 s without error, with a median under 200 ms', async () => {
-    const r = await runBench({ scenario: 'steady', rate: 20, durationSec: 15, save: false });
+    const r = await runBench({
+      scenario: 'steady',
+      rate: 20,
+      durationSec: 15,
+      save: false,
+    });
     expect(r.requests).toBe(300);
     expect(r.errors).toBe(0);
     expect(r.latency.p50).toBeLessThan(200);

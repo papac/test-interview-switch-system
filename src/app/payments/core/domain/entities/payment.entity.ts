@@ -1,6 +1,13 @@
 import { Currency, DomainError } from '@vendor/domain';
 
-export type PaymentStatus = 'RECEIVED' | 'ACCEPTED' | 'REJECTED' | 'FAILED' | 'CANCELLED' | 'CLEARED' | 'SETTLED';
+export type PaymentStatus =
+  | 'RECEIVED'
+  | 'ACCEPTED'
+  | 'REJECTED'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'CLEARED'
+  | 'SETTLED';
 export type PaymentType = 'TRANSFER' | 'MERCHANT';
 export type PartyDetails = { name?: string; phone?: string; account?: string };
 
@@ -28,7 +35,11 @@ export type PaymentProps = {
   updatedAt: Date;
 };
 
-export type StatusTransition = { from: PaymentStatus | null; to: PaymentStatus; at: Date };
+export type StatusTransition = {
+  from: PaymentStatus | null;
+  to: PaymentStatus;
+  at: Date;
+};
 
 const ALLOWED: Record<PaymentStatus, PaymentStatus[]> = {
   RECEIVED: ['ACCEPTED', 'REJECTED', 'FAILED'],
@@ -50,7 +61,11 @@ export class Payment {
   private constructor(private props: PaymentProps) {}
 
   static receive(p: Omit<PaymentProps, 'status' | 'updatedAt'>): Payment {
-    const payment = new Payment({ ...p, status: 'RECEIVED', updatedAt: p.createdAt });
+    const payment = new Payment({
+      ...p,
+      status: 'RECEIVED',
+      updatedAt: p.createdAt,
+    });
     payment.transitions.push({ from: null, to: 'RECEIVED', at: p.createdAt });
     return payment;
   }
@@ -59,22 +74,54 @@ export class Payment {
     return new Payment({ ...props });
   }
 
-  get id() { return this.props.id; }
-  get reference() { return this.props.reference; }
-  get senderId() { return this.props.senderId; }
-  get senderCode() { return this.props.senderCode; }
-  get receiverId() { return this.props.receiverId; }
-  get receiverCode() { return this.props.receiverCode; }
-  get amount() { return this.props.amount; }
-  get currency() { return this.props.currency; }
-  get type() { return this.props.type; }
-  get status() { return this.props.status; }
-  get cycleId() { return this.props.cycleId; }
-  get idempotencyKey() { return this.props.idempotencyKey; }
-  get requestHash() { return this.props.requestHash; }
-  get rejectionReason() { return this.props.rejectionReason; }
-  get ledgerTxnId() { return this.props.ledgerTxnId; }
-  get createdAt() { return this.props.createdAt; }
+  get id() {
+    return this.props.id;
+  }
+  get reference() {
+    return this.props.reference;
+  }
+  get senderId() {
+    return this.props.senderId;
+  }
+  get senderCode() {
+    return this.props.senderCode;
+  }
+  get receiverId() {
+    return this.props.receiverId;
+  }
+  get receiverCode() {
+    return this.props.receiverCode;
+  }
+  get amount() {
+    return this.props.amount;
+  }
+  get currency() {
+    return this.props.currency;
+  }
+  get type() {
+    return this.props.type;
+  }
+  get status() {
+    return this.props.status;
+  }
+  get cycleId() {
+    return this.props.cycleId;
+  }
+  get idempotencyKey() {
+    return this.props.idempotencyKey;
+  }
+  get requestHash() {
+    return this.props.requestHash;
+  }
+  get rejectionReason() {
+    return this.props.rejectionReason;
+  }
+  get ledgerTxnId() {
+    return this.props.ledgerTxnId;
+  }
+  get createdAt() {
+    return this.props.createdAt;
+  }
 
   accept(ledgerTxnId: string | undefined, at: Date): void {
     this.move('ACCEPTED', at);
@@ -93,7 +140,8 @@ export class Payment {
 
   cancel(cancelLedgerTxnId: string | undefined, at: Date): void {
     this.move('CANCELLED', at);
-    this.props.cancelLedgerTxnId = cancelLedgerTxnId ?? this.props.cancelLedgerTxnId;
+    this.props.cancelLedgerTxnId =
+      cancelLedgerTxnId ?? this.props.cancelLedgerTxnId;
   }
 
   clear(at: Date): void {
@@ -117,7 +165,11 @@ export class Payment {
 
   private move(to: PaymentStatus, at: Date): void {
     const from = this.props.status;
-    if (!ALLOWED[from].includes(to)) throw new DomainError('INVALID_TRANSITION', `payment ${this.props.reference}: ${from} → ${to} not allowed`);
+    if (!ALLOWED[from].includes(to))
+      throw new DomainError(
+        'INVALID_TRANSITION',
+        `payment ${this.props.reference}: ${from} → ${to} not allowed`,
+      );
     this.props.status = to;
     this.props.updatedAt = at;
     this.transitions.push({ from, to, at });

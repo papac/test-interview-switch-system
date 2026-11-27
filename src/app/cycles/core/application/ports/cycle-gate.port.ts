@@ -6,8 +6,15 @@ import { Cycle, CycleStatus } from '../../domain/entities/cycle.entity';
  * Aucun paiement ne peut donc être écrit dans un cycle après sa bascule.
  */
 export interface CycleGate {
-  withCycle<T>(cycleId: string | 'OPEN', allowed: CycleStatus[], fn: (cycle: Cycle) => Promise<T>): Promise<T>;
-  withExclusiveCycle<T>(cycleId: string, fn: (cycle: Cycle) => Promise<T>): Promise<T>;
+  withCycle<T>(
+    cycleId: string | 'OPEN',
+    allowed: CycleStatus[],
+    fn: (cycle: Cycle) => Promise<T>,
+  ): Promise<T>;
+  withExclusiveCycle<T>(
+    cycleId: string,
+    fn: (cycle: Cycle) => Promise<T>,
+  ): Promise<T>;
 }
 
 export const CYCLE_GATE = Symbol('CYCLE_GATE');

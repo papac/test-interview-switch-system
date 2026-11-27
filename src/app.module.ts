@@ -3,9 +3,23 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AuditController, AuditModule } from '@app/audit';
 import { AuthModule } from '@app/auth';
-import { AdminCyclesController, AdminLimitsController, CyclesModule, PositionsController } from '@app/cycles';
-import { AdminOutboxController, EventsController, NotificationsModule } from '@app/notifications';
-import { AdminPaymentsController, PaymentsController, PaymentsModule, RecoveryWorker } from '@app/payments';
+import {
+  AdminCyclesController,
+  AdminLimitsController,
+  CyclesModule,
+  PositionsController,
+} from '@app/cycles';
+import {
+  AdminOutboxController,
+  EventsController,
+  NotificationsModule,
+} from '@app/notifications';
+import {
+  AdminPaymentsController,
+  PaymentsController,
+  PaymentsModule,
+  RecoveryWorker,
+} from '@app/payments';
 import { ParticipantOrmEntity, ParticipantsModule } from '@app/participants';
 import { AppConfig } from '@vendor/infrastructure/config/config';
 import { DatabaseModule } from '@vendor/infrastructure/database/database.module';
@@ -23,7 +37,21 @@ export type ProcessRole = 'api' | 'notifier' | 'cycles';
 export class AppModule {
   static forRoot(config: AppConfig, role: ProcessRole): DynamicModule {
     const entities = [ParticipantOrmEntity];
-    const controllers = role === 'api' ? [HealthController, JwksController, AuditController, AdminCyclesController, EventsController, AdminOutboxController, PaymentsController, AdminPaymentsController, PositionsController, AdminLimitsController] : [HealthController];
+    const controllers =
+      role === 'api'
+        ? [
+            HealthController,
+            JwksController,
+            AuditController,
+            AdminCyclesController,
+            EventsController,
+            AdminOutboxController,
+            PaymentsController,
+            AdminPaymentsController,
+            PositionsController,
+            AdminLimitsController,
+          ]
+        : [HealthController];
     return {
       module: AppModule,
       imports: [
@@ -41,7 +69,10 @@ export class AppModule {
         ClearingModule.forRoot({ scheduler: role === 'cycles' }),
       ],
       controllers,
-      providers: [StartupService, ...(role === 'cycles' ? [RecoveryWorker] : [])],
+      providers: [
+        StartupService,
+        ...(role === 'cycles' ? [RecoveryWorker] : []),
+      ],
     };
   }
 }

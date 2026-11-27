@@ -3,7 +3,9 @@ import { join } from 'node:path';
 
 const root = join(__dirname, '..', '..');
 
-function depcruise(target: string): { violations: { rule: { name: string } }[] } {
+function depcruise(target: string): {
+  violations: { rule: { name: string } }[];
+} {
   const out = execFileSync(
     join(root, 'node_modules', '.bin', 'depcruise'),
     [target, '--config', '.dependency-cruiser.cjs', '--output-type', 'json'],
@@ -18,12 +20,16 @@ describe('architecture boundaries', () => {
   });
 
   it('detects a domain file importing the ORM', () => {
-    const names = depcruise('tests/arch/fixtures').violations.map((v) => v.rule.name);
+    const names = depcruise('tests/arch/fixtures').violations.map(
+      (v) => v.rule.name,
+    );
     expect(names).toContain('domain-is-pure');
   });
 
   it('detects a feature importing another feature internals', () => {
-    const names = depcruise('tests/arch/fixtures').violations.map((v) => v.rule.name);
+    const names = depcruise('tests/arch/fixtures').violations.map(
+      (v) => v.rule.name,
+    );
     expect(names).toContain('features-via-index');
   });
 });

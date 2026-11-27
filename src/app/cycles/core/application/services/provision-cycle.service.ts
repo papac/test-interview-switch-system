@@ -26,13 +26,26 @@ export class ProvisionCycleService {
       await this.cycles.save(cycle);
     }
     const ledgerId = await this.ledger.ensureLedger(this.ledgerName);
-    const existing = new Map((await this.cycles.balancesOf(cycle.id)).map((b) => [b.participantId, b]));
+    const existing = new Map(
+      (await this.cycles.balancesOf(cycle.id)).map((b) => [b.participantId, b]),
+    );
 
     for (const p of await this.participants.listActive()) {
       let balance = existing.get(p.id);
       if (!balance) {
-        const blnkBalanceId = await this.ledger.createBalance(ledgerId, { participant: p.code, cycle: cycle.id, cycle_seq: String(cycle.seq) });
-        await this.cycles.saveBalance({ cycleId: cycle.id, participantId: p.id, participantCode: p.code, blnkBalanceId, grantedLimit: p.exposureLimit, limitAdjustments: 0 });
+        const blnkBalanceId = await this.ledger.createBalance(ledgerId, {
+          participant: p.code,
+          cycle: cycle.id,
+          cycle_seq: String(cycle.seq),
+        });
+        await this.cycles.saveBalance({
+          cycleId: cycle.id,
+          participantId: p.id,
+          participantCode: p.code,
+          blnkBalanceId,
+          grantedLimit: p.exposureLimit,
+          limitAdjustments: 0,
+        });
         // Une exécution concurrente a pu enregistrer son propre solde avant nous : l'octroi va au solde enregistré.
         balance = (await this.cycles.balanceOf(cycle.id, p.id))!;
       }
@@ -44,7 +57,8 @@ export class ProvisionCycleService {
         allowOverdraft: true,
         metadata: { kind: 'limit-grant', cycle: cycle.id, participant: p.code },
       });
-      if (out.kind === 'INSUFFICIENT_FUNDS') throw new Error('limit grant refused by ledger');
+      if (out.kind === 'INSUFFICIENT_FUNDS')
+        throw new Error('limit grant refused by ledger');
     }
     return cycle;
   }

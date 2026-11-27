@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { LedgerPort, LedgerTransfer, LedgerUnavailableError, TransferOutcome } from '@vendor/domain/ports';
+import {
+  LedgerPort,
+  LedgerTransfer,
+  LedgerUnavailableError,
+  TransferOutcome,
+} from '@vendor/domain/ports';
 
 /**
  * Ledger en mémoire fidèle aux règles observées sur Blnk : refus si le solde source deviendrait négatif
@@ -22,19 +27,25 @@ export class InMemoryLedger implements LedgerPort {
   }
 
   async transfer(t: LedgerTransfer): Promise<TransferOutcome> {
-    if (this.unavailable) throw new LedgerUnavailableError('ledger down (fake)');
+    if (this.unavailable)
+      throw new LedgerUnavailableError('ledger down (fake)');
     if (this.references.has(t.reference)) return { kind: 'DUPLICATE' };
     const source = this.balances.get(t.source) ?? 0n;
-    if (!t.allowOverdraft && source - t.amount < 0n) return { kind: 'INSUFFICIENT_FUNDS' };
+    if (!t.allowOverdraft && source - t.amount < 0n)
+      return { kind: 'INSUFFICIENT_FUNDS' };
     this.balances.set(t.source, source - t.amount);
-    this.balances.set(t.destination, (this.balances.get(t.destination) ?? 0n) + t.amount);
+    this.balances.set(
+      t.destination,
+      (this.balances.get(t.destination) ?? 0n) + t.amount,
+    );
     this.references.add(t.reference);
     this.transfers.push(t);
     return { kind: 'APPLIED', ledgerTxnId: `txn-${randomUUID()}` };
   }
 
   async getBalance(id: string): Promise<bigint> {
-    if (this.unavailable) throw new LedgerUnavailableError('ledger down (fake)');
+    if (this.unavailable)
+      throw new LedgerUnavailableError('ledger down (fake)');
     return this.balances.get(id) ?? 0n;
   }
 

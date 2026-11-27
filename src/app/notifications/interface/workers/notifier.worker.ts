@@ -1,4 +1,10 @@
-import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  OnApplicationBootstrap,
+  OnApplicationShutdown,
+} from '@nestjs/common';
 import { DeliverDueEventsService } from '../../core/application/services/deliver-due-events.service';
 
 const IDLE_MS = 200;
@@ -6,12 +12,17 @@ const ERROR_BACKOFF_MS = 1_000;
 
 /** Boucle du processus `switch-notifier` : livre l'outbox en continu, s'arrête proprement sur SIGTERM. */
 @Injectable()
-export class NotifierWorker implements OnApplicationBootstrap, OnApplicationShutdown {
+export class NotifierWorker
+  implements OnApplicationBootstrap, OnApplicationShutdown
+{
   private readonly logger = new Logger('notifier');
   private running = false;
   private loop?: Promise<void>;
 
-  constructor(@Inject(DeliverDueEventsService) private readonly deliver: DeliverDueEventsService) {}
+  constructor(
+    @Inject(DeliverDueEventsService)
+    private readonly deliver: DeliverDueEventsService,
+  ) {}
 
   onApplicationBootstrap(): void {
     this.running = true;
@@ -28,10 +39,14 @@ export class NotifierWorker implements OnApplicationBootstrap, OnApplicationShut
     while (this.running) {
       try {
         const r = await this.deliver.execute(100);
-        if (r.delivered + r.failed + r.dead > 0) this.logger.log(r, 'notifier.batch');
+        if (r.delivered + r.failed + r.dead > 0)
+          this.logger.log(r, 'notifier.batch');
         else await sleep(IDLE_MS);
       } catch (e) {
-        this.logger.error({ err: (e as Error).message }, 'notifier.batch_failed');
+        this.logger.error(
+          { err: (e as Error).message },
+          'notifier.batch_failed',
+        );
         await sleep(ERROR_BACKOFF_MS);
       }
     }

@@ -4,8 +4,19 @@ import { Payment } from './payment.entity';
 const at = new Date('2026-11-27T10:00:00Z');
 const receive = () =>
   Payment.receive({
-    id: 'p1', reference: 'PAY-20261127-000001', senderId: 'alpha', senderCode: 'alpha-pay', receiverId: 'beta', receiverCode: 'beta-mobile',
-    amount: 1000n, currency: 'XOF', type: 'TRANSFER', cycleId: 'c1', idempotencyKey: 'k1', requestHash: 'h1', createdAt: at,
+    id: 'p1',
+    reference: 'PAY-20261127-000001',
+    senderId: 'alpha',
+    senderCode: 'alpha-pay',
+    receiverId: 'beta',
+    receiverCode: 'beta-mobile',
+    amount: 1000n,
+    currency: 'XOF',
+    type: 'TRANSFER',
+    cycleId: 'c1',
+    idempotencyKey: 'k1',
+    requestHash: 'h1',
+    createdAt: at,
   });
 
 const code = (fn: () => void) => {
@@ -24,7 +35,11 @@ describe('Payment', () => {
     p.accept('txn-1', at);
     p.cancel('txn-2', at);
     expect(p.status).toBe('CANCELLED');
-    expect(p.pullTransitions().map((t) => `${t.from ?? '∅'}→${t.to}`)).toEqual(['∅→RECEIVED', 'RECEIVED→ACCEPTED', 'ACCEPTED→CANCELLED']);
+    expect(p.pullTransitions().map((t) => `${t.from ?? '∅'}→${t.to}`)).toEqual([
+      '∅→RECEIVED',
+      'RECEIVED→ACCEPTED',
+      'ACCEPTED→CANCELLED',
+    ]);
   });
 
   it('follows ACCEPTED → CLEARED → SETTLED', () => {

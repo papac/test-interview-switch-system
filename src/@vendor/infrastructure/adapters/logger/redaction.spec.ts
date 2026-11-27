@@ -1,7 +1,10 @@
 import { Writable } from 'node:stream';
 import pino from 'pino';
 import { runWithContext } from '@vendor/infrastructure/adapters/logger/context';
-import { buildLoggerOptions, maskPii } from '@vendor/infrastructure/adapters/logger/redaction';
+import {
+  buildLoggerOptions,
+  maskPii,
+} from '@vendor/infrastructure/adapters/logger/redaction';
 
 function capture(): { stream: Writable; lines: () => string } {
   let out = '';
@@ -25,25 +28,43 @@ describe('structured logs', () => {
 
   it('never writes tokens, signatures or personal data', () => {
     const { stream, lines } = capture();
-    const logger = pino(buildLoggerOptions({ serviceName: 'switch-api', appEnv: 'test' }), stream);
+    const logger = pino(
+      buildLoggerOptions({ serviceName: 'switch-api', appEnv: 'test' }),
+      stream,
+    );
     logger.info(
       {
-        req: { headers: { authorization: secrets.authorization, 'x-signature': secrets.signature } },
+        req: {
+          headers: {
+            authorization: secrets.authorization,
+            'x-signature': secrets.signature,
+          },
+        },
         payer: { name: secrets.name, phone: secrets.phone },
         payee: { account: secrets.account },
-        body: { client_assertion: secrets.signature, access_token: secrets.authorization },
+        body: {
+          client_assertion: secrets.signature,
+          access_token: secrets.authorization,
+        },
       },
       'payment.received',
     );
     const out = lines();
-    for (const value of Object.values(secrets)) expect(out).not.toContain(value);
+    for (const value of Object.values(secrets))
+      expect(out).not.toContain(value);
     expect(out).toContain('[REDACTED]');
   });
 
   it('adds service, env and the correlation context to every line', () => {
     const { stream, lines } = capture();
-    const logger = pino(buildLoggerOptions({ serviceName: 'switch-api', appEnv: 'test' }), stream);
-    runWithContext({ trace_id: 'trace-1', payment_ref: 'PAY-20261127-000001' }, () => logger.info('payment.accepted'));
+    const logger = pino(
+      buildLoggerOptions({ serviceName: 'switch-api', appEnv: 'test' }),
+      stream,
+    );
+    runWithContext(
+      { trace_id: 'trace-1', payment_ref: 'PAY-20261127-000001' },
+      () => logger.info('payment.accepted'),
+    );
     const line = JSON.parse(lines().trim());
     expect(line).toMatchObject({
       service: 'switch-api',

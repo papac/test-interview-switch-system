@@ -1,7 +1,11 @@
 import { randomBytes } from 'node:crypto';
 
 /** Contexte de trace W3C (https://www.w3.org/TR/trace-context/). */
-export type TraceContext = { traceId: string; spanId: string; traceparent: string };
+export type TraceContext = {
+  traceId: string;
+  spanId: string;
+  traceparent: string;
+};
 
 const PATTERN = /^00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/;
 

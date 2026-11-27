@@ -1,6 +1,11 @@
 import { Payment, PaymentStatus } from '../../domain/entities/payment.entity';
 
-export type PaymentFilter = { participantId: string; cycleId?: string; status?: PaymentStatus; limit: number };
+export type PaymentFilter = {
+  participantId: string;
+  cycleId?: string;
+  status?: PaymentStatus;
+  limit: number;
+};
 
 export interface PaymentRepository {
   nextReferenceSeq(): Promise<number>;
@@ -14,7 +19,12 @@ export interface PaymentRepository {
   findStaleReceived(olderThan: Date, cycleId?: string): Promise<Payment[]>;
   listByCycle(cycleId: string, statuses: PaymentStatus[]): Promise<Payment[]>;
   /** Fait passer en masse les paiements d'un cycle d'un statut à l'autre (clôture, règlement), historique compris. */
-  markCycle(cycleId: string, from: PaymentStatus, to: 'CLEARED' | 'SETTLED', at: Date): Promise<number>;
+  markCycle(
+    cycleId: string,
+    from: PaymentStatus,
+    to: 'CLEARED' | 'SETTLED',
+    at: Date,
+  ): Promise<number>;
 }
 
 export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');

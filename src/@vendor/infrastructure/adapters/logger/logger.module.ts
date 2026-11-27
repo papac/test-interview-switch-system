@@ -1,4 +1,11 @@
-import { DynamicModule, Injectable, MiddlewareConsumer, Module, NestMiddleware, NestModule } from '@nestjs/common';
+import {
+  DynamicModule,
+  Injectable,
+  MiddlewareConsumer,
+  Module,
+  NestMiddleware,
+  NestModule,
+} from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { LoggerModule as PinoLoggerModule } from 'nestjs-pino';
 import { AppConfig } from '@vendor/infrastructure/config/config';
@@ -12,7 +19,14 @@ export class CorrelationMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction): void {
     const trace = continueTrace(req.header('traceparent'));
     res.setHeader('traceparent', trace.traceparent);
-    runWithContext({ trace_id: trace.traceId, span_id: trace.spanId, traceparent: trace.traceparent }, next);
+    runWithContext(
+      {
+        trace_id: trace.traceId,
+        span_id: trace.spanId,
+        traceparent: trace.traceparent,
+      },
+      next,
+    );
   }
 }
 
@@ -24,11 +38,22 @@ export class LoggerModule implements NestModule {
       imports: [
         PinoLoggerModule.forRoot({
           pinoHttp: {
-            ...buildLoggerOptions({ serviceName: config.serviceName, appEnv: config.appEnv, level: config.logLevel }),
-            autoLogging: { ignore: (req) => (req.url ?? '').startsWith('/health') },
+            ...buildLoggerOptions({
+              serviceName: config.serviceName,
+              appEnv: config.appEnv,
+              level: config.logLevel,
+            }),
+            autoLogging: {
+              ignore: (req) => (req.url ?? '').startsWith('/health'),
+            },
             serializers: {
-              req: (req: { method: string; url: string }) => ({ method: req.method, url: req.url }),
-              res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+              req: (req: { method: string; url: string }) => ({
+                method: req.method,
+                url: req.url,
+              }),
+              res: (res: { statusCode: number }) => ({
+                statusCode: res.statusCode,
+              }),
             },
             customSuccessMessage: () => 'http.request',
             customErrorMessage: () => 'http.request',

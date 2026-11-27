@@ -30,7 +30,11 @@ export function maskPii(value: string): string {
   return '*'.repeat(value.length - 2) + value.slice(-2);
 }
 
-export function buildLoggerOptions(cfg: { serviceName: string; appEnv: string; level?: string }): LoggerOptions {
+export function buildLoggerOptions(cfg: {
+  serviceName: string;
+  appEnv: string;
+  level?: string;
+}): LoggerOptions {
   return {
     level: cfg.level ?? 'info',
     base: { service: cfg.serviceName, env: cfg.appEnv },

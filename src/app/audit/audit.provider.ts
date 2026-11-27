@@ -2,7 +2,10 @@ import { Provider } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { DATA_SOURCE } from '@vendor/infrastructure/database/database.module';
 import { AUDIT_RECORDER } from '@app/auth';
-import { AUDIT_READER, AuditReader } from './core/application/ports/audit-reader.port';
+import {
+  AUDIT_READER,
+  AuditReader,
+} from './core/application/ports/audit-reader.port';
 import { ListAuditService } from './core/application/services/list-audit.service';
 import { TypeOrmAuditRepository } from './infrastructure/persistence/repositories/audit.repository';
 import { ListAuditQueryHandler } from './interface/queries/list-audit.query';

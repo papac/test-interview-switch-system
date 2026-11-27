@@ -15,7 +15,10 @@ export class EnsureOpenCycleService {
     const open = await this.cycles.findOpen();
     if (open) return open;
     const closing = await this.cycles.findClosing();
-    if (closing) throw new Error(`cycle ${closing.seq} is CLOSING without an open successor`);
+    if (closing)
+      throw new Error(
+        `cycle ${closing.seq} is CLOSING without an open successor`,
+      );
     const cycle = await this.provision.execute();
     cycle.open(this.clock.now());
     try {

@@ -16,7 +16,14 @@ describe('BlnkLedgerAdapter', () => {
 
   async function fundedBalance(amount: bigint): Promise<string> {
     const id = await ledger.createBalance(ledgerId, { test: run });
-    await ledger.transfer({ reference: `fund-${randomUUID()}`, amount, source: `@it-limits-${run}`, destination: id, allowOverdraft: true, metadata: {} });
+    await ledger.transfer({
+      reference: `fund-${randomUUID()}`,
+      amount,
+      source: `@it-limits-${run}`,
+      destination: id,
+      allowOverdraft: true,
+      metadata: {},
+    });
     return id;
   }
 
@@ -27,7 +34,14 @@ describe('BlnkLedgerAdapter', () => {
   it('applies a transfer and reflects it in balances', async () => {
     const a = await fundedBalance(5_000n);
     const b = await ledger.createBalance(ledgerId, { test: run });
-    const out = await ledger.transfer({ reference: `t-${randomUUID()}`, amount: 1_200n, source: a, destination: b, allowOverdraft: false, metadata: { paymentId: 'p1' } });
+    const out = await ledger.transfer({
+      reference: `t-${randomUUID()}`,
+      amount: 1_200n,
+      source: a,
+      destination: b,
+      allowOverdraft: false,
+      metadata: { paymentId: 'p1' },
+    });
     expect(out.kind).toBe('APPLIED');
     expect(await ledger.getBalance(a)).toBe(3_800n);
     expect(await ledger.getBalance(b)).toBe(1_200n);
@@ -36,7 +50,14 @@ describe('BlnkLedgerAdapter', () => {
   it('reports insufficient funds without moving money', async () => {
     const a = await fundedBalance(500n);
     const b = await ledger.createBalance(ledgerId, { test: run });
-    const out = await ledger.transfer({ reference: `t-${randomUUID()}`, amount: 501n, source: a, destination: b, allowOverdraft: false, metadata: {} });
+    const out = await ledger.transfer({
+      reference: `t-${randomUUID()}`,
+      amount: 501n,
+      source: a,
+      destination: b,
+      allowOverdraft: false,
+      metadata: {},
+    });
     expect(out).toEqual({ kind: 'INSUFFICIENT_FUNDS' });
     expect(await ledger.getBalance(a)).toBe(500n);
   });
@@ -44,7 +65,14 @@ describe('BlnkLedgerAdapter', () => {
   it('reports a re-posted reference as DUPLICATE and keeps balances unchanged', async () => {
     const a = await fundedBalance(5_000n);
     const b = await ledger.createBalance(ledgerId, { test: run });
-    const t = { reference: `dup-${randomUUID()}`, amount: 1_000n, source: a, destination: b, allowOverdraft: false, metadata: {} };
+    const t = {
+      reference: `dup-${randomUUID()}`,
+      amount: 1_000n,
+      source: a,
+      destination: b,
+      allowOverdraft: false,
+      metadata: {},
+    };
     expect((await ledger.transfer(t)).kind).toBe('APPLIED');
     expect(await ledger.transfer(t)).toEqual({ kind: 'DUPLICATE' });
     expect(await ledger.getBalance(b)).toBe(1_000n);
@@ -56,16 +84,36 @@ describe('BlnkLedgerAdapter', () => {
     await new Promise((r) => setTimeout(r, 1100));
     const before = new Date();
     await new Promise((r) => setTimeout(r, 1100));
-    await ledger.transfer({ reference: `t-${randomUUID()}`, amount: 700n, source: a, destination: b, allowOverdraft: false, metadata: {} });
+    await ledger.transfer({
+      reference: `t-${randomUUID()}`,
+      amount: 700n,
+      source: a,
+      destination: b,
+      allowOverdraft: false,
+      metadata: {},
+    });
     expect(await ledger.getBalanceAt(a, before)).toBe(5_000n);
     expect(await ledger.getBalance(a)).toBe(4_300n);
   });
 
   it('throws LedgerUnavailableError when Blnk cannot be reached', async () => {
-    const down = new BlnkLedgerAdapter({ baseUrl: 'http://127.0.0.1:1', apiKey: BLNK_KEY, timeoutMs: 500 });
-    await expect(down.getBalance('bln_x')).rejects.toBeInstanceOf(LedgerUnavailableError);
+    const down = new BlnkLedgerAdapter({
+      baseUrl: 'http://127.0.0.1:1',
+      apiKey: BLNK_KEY,
+      timeoutMs: 500,
+    });
+    await expect(down.getBalance('bln_x')).rejects.toBeInstanceOf(
+      LedgerUnavailableError,
+    );
     await expect(
-      down.transfer({ reference: 'r', amount: 1n, source: 'a', destination: 'b', allowOverdraft: false, metadata: {} }),
+      down.transfer({
+        reference: 'r',
+        amount: 1n,
+        source: 'a',
+        destination: 'b',
+        allowOverdraft: false,
+        metadata: {},
+      }),
     ).rejects.toBeInstanceOf(LedgerUnavailableError);
   });
 });

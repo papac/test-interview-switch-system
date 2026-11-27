@@ -12,7 +12,8 @@ export class PositionsController {
   @Get('current')
   @ParticipantAuth('payments:read')
   current(@CurrentPrincipal() principal: Principal) {
-    if (principal.kind !== 'participant') throw new DomainError('FORBIDDEN', 'participant route');
+    if (principal.kind !== 'participant')
+      throw new DomainError('FORBIDDEN', 'participant route');
     return this.queryBus.execute(new GetPositionQuery(principal.participantId));
   }
 }

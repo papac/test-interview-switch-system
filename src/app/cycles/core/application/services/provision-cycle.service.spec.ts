@@ -1,6 +1,10 @@
 import { InMemoryLedger } from '@tests/fakes/in-memory-ledger';
 import { FixedClock } from '@vendor/domain';
-import { InMemoryCycleRepository, InMemoryParticipants, participant } from '@tests/fakes/in-memory-cycles';
+import {
+  InMemoryCycleRepository,
+  InMemoryParticipants,
+  participant,
+} from '@tests/fakes/in-memory-cycles';
 import { ProvisionCycleService } from './provision-cycle.service';
 import { EnsureOpenCycleService } from './ensure-open-cycle.service';
 
@@ -8,9 +12,19 @@ describe('ProvisionCycleService', () => {
   const setup = () => {
     const ledger = new InMemoryLedger();
     const cycles = new InMemoryCycleRepository();
-    const participants = new InMemoryParticipants([participant('alpha-pay'), participant('beta-mobile'), participant('gamma-bank')]);
+    const participants = new InMemoryParticipants([
+      participant('alpha-pay'),
+      participant('beta-mobile'),
+      participant('gamma-bank'),
+    ]);
     const clock = new FixedClock(new Date('2026-11-27T08:00:00Z'));
-    const provision = new ProvisionCycleService(cycles, participants, ledger, clock, 'switch-positions');
+    const provision = new ProvisionCycleService(
+      cycles,
+      participants,
+      ledger,
+      clock,
+      'switch-positions',
+    );
     return { ledger, cycles, participants, provision, clock };
   };
 
@@ -19,15 +33,23 @@ describe('ProvisionCycleService', () => {
     const cycle = await provision.execute();
     expect(cycle.status).toBe('PENDING');
     const balances = await cycles.balancesOf(cycle.id);
-    expect(balances.map((b) => b.participantCode).sort()).toEqual(['alpha-pay', 'beta-mobile', 'gamma-bank']);
+    expect(balances.map((b) => b.participantCode).sort()).toEqual([
+      'alpha-pay',
+      'beta-mobile',
+      'gamma-bank',
+    ]);
     for (const b of balances) {
       expect(await ledger.getBalance(b.blnkBalanceId)).toBe(1_000_000n);
       expect(b.grantedLimit).toBe(1_000_000n);
     }
     expect(ledger.references_().sort()).toEqual(
-      ['alpha-pay', 'beta-mobile', 'gamma-bank'].map((c) => `limit:${cycle.id}:${c}`).sort(),
+      ['alpha-pay', 'beta-mobile', 'gamma-bank']
+        .map((c) => `limit:${cycle.id}:${c}`)
+        .sort(),
     );
-    expect(ledger.transfers.every((t) => t.source === '@limits' && t.allowOverdraft)).toBe(true);
+    expect(
+      ledger.transfers.every((t) => t.source === '@limits' && t.allowOverdraft),
+    ).toBe(true);
   });
 
   it('is idempotent when re-run on the same pending cycle', async () => {
@@ -50,7 +72,9 @@ describe('ProvisionCycleService', () => {
       await original(b);
     };
     const cycle = await provision.execute();
-    expect((await cycles.balanceOf(cycle.id, 'id-alpha-pay'))!.blnkBalanceId).toBe('bln-winner');
+    expect(
+      (await cycles.balanceOf(cycle.id, 'id-alpha-pay'))!.blnkBalanceId,
+    ).toBe('bln-winner');
     expect(await ledger.getBalance('bln-winner')).toBe(1_000_000n);
   });
 
@@ -58,7 +82,9 @@ describe('ProvisionCycleService', () => {
     const { cycles, participants, provision } = setup();
     (await participants.findByCode('gamma-bank'))!.suspend();
     const cycle = await provision.execute();
-    expect((await cycles.balancesOf(cycle.id)).map((b) => b.participantCode).sort()).toEqual(['alpha-pay', 'beta-mobile']);
+    expect(
+      (await cycles.balancesOf(cycle.id)).map((b) => b.participantCode).sort(),
+    ).toEqual(['alpha-pay', 'beta-mobile']);
   });
 });
 
@@ -68,7 +94,11 @@ describe('EnsureOpenCycleService', () => {
     const cycles = new InMemoryCycleRepository();
     const participants = new InMemoryParticipants([participant('alpha-pay')]);
     const clock = new FixedClock(new Date('2026-11-27T08:00:00Z'));
-    const ensure = new EnsureOpenCycleService(cycles, new ProvisionCycleService(cycles, participants, ledger, clock, 'l'), clock);
+    const ensure = new EnsureOpenCycleService(
+      cycles,
+      new ProvisionCycleService(cycles, participants, ledger, clock, 'l'),
+      clock,
+    );
     const c1 = await ensure.execute();
     expect(c1.status).toBe('OPEN');
     expect(c1.seq).toBe(1);

@@ -10,9 +10,19 @@ export class EventsController {
 
   @Get()
   @ParticipantAuth('payments:read')
-  async list(@CurrentPrincipal() principal: Principal, @Query('after') after?: string, @Query('limit') limit?: string) {
+  async list(
+    @CurrentPrincipal() principal: Principal,
+    @Query('after') after?: string,
+    @Query('limit') limit?: string,
+  ) {
     if (principal.kind !== 'participant') return { items: [] };
-    const items = await this.queryBus.execute(new ListEventsQuery(principal.participantId, Number(after ?? 0) || 0, Number(limit ?? 100) || 100));
+    const items = await this.queryBus.execute(
+      new ListEventsQuery(
+        principal.participantId,
+        Number(after ?? 0) || 0,
+        Number(limit ?? 100) || 100,
+      ),
+    );
     return { items };
   }
 }
