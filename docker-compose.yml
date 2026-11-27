@@ -1,5 +1,22 @@
 name: switch
 
+x-switch-env: &switch-env
+  APP_ENV: development
+  LOG_LEVEL: info
+  DATABASE_URL: postgres://switch_app:switch_app@postgres:5432/switch
+  MIGRATIONS_DATABASE_URL: postgres://postgres:postgres@postgres:5432/switch
+  BLNK_URL: http://blnk-server:5001
+  BLNK_API_KEY: dev-blnk-key-change-me
+  KEYCLOAK_ISSUER: http://localhost:18080/realms/switch
+  KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+  SWITCH_KEY_PATH: /keys/switch.private.jwk.json
+
+x-switch-depends: &switch-depends
+  postgres: { condition: service_healthy }
+  blnk-server: { condition: service_healthy }
+  keycloak: { condition: service_healthy }
+  keygen: { condition: service_completed_successfully }
+
 x-blnk: &blnk
   image: ghcr.io/blnkfinance/blnk:0.15.6
   volumes:
@@ -106,6 +123,23 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
+
+  switch-api:
+    image: switch-app:dev
+    command: ["node", "dist/src/apps/api.main.js"]
+    environment:
+      <<: *switch-env
+      SERVICE_NAME: switch-api
+    ports: ["13000:3000"]
+    volumes:
+      - keys:/keys:ro
+    depends_on: *switch-depends
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
 
 volumes:
   pgdata:

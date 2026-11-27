@@ -11,3 +11,4 @@ export { ledgerRefs } from './application/references';
 export { ProvisionCycleUseCase } from './application/provision-cycle.use-case';
 export { EnsureOpenCycleUseCase } from './application/ensure-open-cycle.use-case';
 export { CyclesModule } from './infrastructure/cycles.module';
+export { AdminCyclesController } from './infrastructure/admin-cycles.controller';
