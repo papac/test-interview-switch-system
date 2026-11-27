@@ -1,0 +1,41 @@
+// Collecte des logs des conteneurs du switch (stdout JSON) et envoi à Loki.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "switch" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "switch"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    regex         = "switch-.*|participant-sim"
+    target_label  = "app"
+    replacement   = "switch"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    regex         = "switch-.*|participant-sim"
+    action        = "keep"
+  }
+}
+
+loki.source.docker "switch" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.switch.output
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
