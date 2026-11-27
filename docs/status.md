@@ -2,6 +2,10 @@
 
 ## Paiement
 
+![Statuts d'un paiement](status-payment.svg)
+
+Source Mermaid (même contenu, en texte) :
+
 ```mermaid
 stateDiagram-v2
     [*] --> RECEIVED : Tx1 — enregistré, rattaché au cycle ouvert
@@ -21,6 +25,10 @@ Chaque transition est historisée dans `payment_status_history` (avec `trace_id`
 dans la même transaction : `payment.accepted`, `payment.rejected` ou `payment.cancelled` pour l'émetteur et le récepteur.
 
 ## Cycle
+
+![Statuts d'un cycle](status-cycle.svg)
+
+Source Mermaid (même contenu, en texte) :
 
 ```mermaid
 stateDiagram-v2

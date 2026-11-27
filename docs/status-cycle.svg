@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="570" viewBox="0 0 1520 570" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Statuts d’un cycle de compensation</title>
+<defs><marker id="ah-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#15803d"/></marker><marker id="ah-ko" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/></marker><marker id="ah-biz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker><marker id="ah-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4f46e5"/></marker></defs>
+<style>
+.t{font-size:12.5px;fill:#0f172a}
+.c{text-anchor:middle}
+.r{text-anchor:end}
+.b{font-weight:700}
+.s{font-size:11.5px;fill:#475569}
+.i{font-style:italic}
+.m{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.title{font-size:18px;font-weight:700;fill:#0f172a}
+.box{fill:#eef2ff;stroke:#4f46e5;stroke-width:1.4}
+.box-ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.4}
+.box-ko{fill:#fee2e2;stroke:#b91c1c;stroke-width:1.4}
+.box-biz{fill:#ffedd5;stroke:#b45309;stroke-width:1.4}
+.box-off{fill:#f1f5f9;stroke:#94a3b8;stroke-width:1.4;stroke-dasharray:5 4}
+.box-plain{fill:#fff;stroke:#64748b;stroke-width:1.2}
+.box-ext{fill:#f8fafc;stroke:#64748b;stroke-width:1.2}
+.group{fill:#f8fafc;stroke:#64748b;stroke-width:1.2;stroke-dasharray:6 4}
+.group-solid{fill:#f8fafc;stroke:#64748b;stroke-width:1.3}
+.hdr{fill:#4f46e5}
+.hdr-ext{fill:#475569}
+.hdrtxt{font-size:13px;font-weight:700;fill:#fff}
+.row-alt{fill:#f8fafc}
+.note{fill:#fef9c3;stroke:#ca8a04;stroke-width:1.2}
+</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="40" y="34" class="title">Statuts d’un cycle de compensation</text>
+<circle cx="50" cy="115" r="9" fill="#0f172a"/>
+<path d="M59 115 L270 115" fill="none" stroke="#fff" stroke-width="6"/><path d="M59 115 L270 115" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<text x="160" y="91" class="t halo c ">provisionnement</text><text x="160" y="106" class="t halo c s">(soldes Blnk + octrois de limite)</text>
+<rect x="270" y="90" width="160" height="50" rx="7" class="box"/><text x="350" y="111.5" class="t c b">PENDING</text><text x="350" y="127.5" class="t c s">prochain cycle prêt</text>
+<path d="M430 115 L790 115" fill="none" stroke="#fff" stroke-width="6"/><path d="M430 115 L790 115" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah-ok)"/>
+<text x="610" y="91" class="t halo c ">premier démarrage, ou bascule</text><text x="610" y="106" class="t halo c s">(même transaction que la fermeture du précédent)</text>
+<rect x="790" y="90" width="160" height="50" rx="7" class="box-ok"/><text x="870" y="111.5" class="t c b">OPEN</text><text x="870" y="127.5" class="t c s">accepte les paiements</text>
+<rect x="40" y="220" width="1440" height="190" rx="10" class="group-solid"/>
+<text x="56" y="244" class="t b">CLOSING</text>
+<text x="132" y="244" class="t s i">closing_step enregistré après chaque étape, reprise à l’étape suivante</text>
+<path d="M870 140 L870 220" fill="none" stroke="#fff" stroke-width="6"/><path d="M870 140 L870 220" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#ah-biz)"/>
+<text x="884" y="172" class="t halo  ">bascule — verrou exclusif sur le cycle (FOR UPDATE),</text><text x="884" y="187" class="t halo  s">nouveau cycle OPEN, les paiements continuent</text>
+<circle cx="78" cy="305" r="9" fill="#0f172a"/>
+<path d="M87 305 L120 305" fill="none" stroke="#fff" stroke-width="6"/><path d="M87 305 L120 305" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<rect x="120" y="278" width="160" height="54" rx="7" class="box-plain"/><text x="200" y="301.5" class="t c b">SWITCHED</text><text x="200" y="317.5" class="t c s">cycle suivant ouvert</text>
+<path d="M280 305 L410 305" fill="none" stroke="#fff" stroke-width="6"/><path d="M280 305 L410 305" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<text x="345" y="355" class="t halo c ">paiements RECEIVED</text><text x="345" y="370" class="t halo c s">résolus</text>
+<rect x="410" y="278" width="180" height="54" rx="7" class="box-plain"/><text x="500" y="301.5" class="t c b">ORPHANS_RESOLVED</text><text x="500" y="317.5" class="t c s">plus aucun RECEIVED</text>
+<path d="M590 305 L720 305" fill="none" stroke="#fff" stroke-width="6"/><path d="M590 305 L720 305" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<text x="655" y="355" class="t halo c ">écritures</text><text x="655" y="370" class="t halo c s">limit-release</text>
+<rect x="720" y="278" width="170" height="54" rx="7" class="box-plain"/><text x="805" y="301.5" class="t c b">LIMITS_RELEASED</text><text x="805" y="317.5" class="t c s">limites reprises</text>
+<path d="M890 305 L1020 305" fill="none" stroke="#fff" stroke-width="6"/><path d="M890 305 L1020 305" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<text x="955" y="355" class="t halo c ">soldes Blnk = paiements</text><text x="955" y="370" class="t halo c s">somme des nets = 0</text>
+<rect x="1020" y="278" width="160" height="54" rx="7" class="box-plain"/><text x="1100" y="301.5" class="t c b">RECONCILED</text><text x="1100" y="317.5" class="t c s">Blnk = paiements</text>
+<path d="M1180 305 L1310 305" fill="none" stroke="#fff" stroke-width="6"/><path d="M1180 305 L1310 305" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<text x="1245" y="355" class="t halo c ">fichier JSON/CSV</text><text x="1245" y="370" class="t halo c s">(+ USDC simulé)</text>
+<rect x="1310" y="278" width="150" height="54" rx="7" class="box-plain"/><text x="1385" y="301.5" class="t c b">FILE_EMITTED</text><text x="1385" y="317.5" class="t c s">JSON · CSV · USDC</text>
+<path d="M1385 410 L1385 470" fill="none" stroke="#fff" stroke-width="6"/><path d="M1385 410 L1385 470" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah-ok)"/>
+<text x="1373" y="446" class="t halo r ">FILE_EMITTED</text>
+<rect x="1310" y="470" width="150" height="50" rx="7" class="box"/><text x="1385" y="491.5" class="t c b">CLOSED</text><text x="1385" y="507.5" class="t c s">fichier émis</text>
+<path d="M1310 495 L1090 495" fill="none" stroke="#fff" stroke-width="6"/><path d="M1310 495 L1090 495" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah-ok)"/>
+<text x="1200" y="460" class="t halo c ">confirmation de règlement</text><text x="1200" y="475" class="t halo c s">(soldes de cycle ramenés à 0)</text>
+<rect x="930" y="470" width="160" height="50" rx="7" class="box-ok"/><text x="1010" y="491.5" class="t c b">SETTLED</text><text x="1010" y="507.5" class="t c s">cycle soldé</text>
+<path d="M930 495 L881 495" fill="none" stroke="#fff" stroke-width="6"/><path d="M930 495 L881 495" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="870" cy="495" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.6"/><circle cx="870" cy="495" r="6.5" fill="#0f172a"/>
+<rect x="40" y="450" width="790" height="90" rx="5" class="note"/>
+<text x="56" y="473" class="t ">Une clôture interrompue (crash, écart de rapprochement) reprend à l’étape suivante :</text>
+<text x="56" y="491" class="t ">au démarrage de switch-cycles ou à la clôture planifiée suivante. Les écritures Blnk ont des</text>
+<text x="56" y="509" class="t ">références fixes, donc une reprise ne crée jamais de double écriture. Si le rapprochement</text>
+<text x="56" y="527" class="t ">ne tombe pas juste, le cycle reste CLOSING et aucun fichier n’est émis.</text>
+</svg>

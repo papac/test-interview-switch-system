@@ -10,6 +10,10 @@ Migration : `src/database/migrations/1764230400000-initial.ts`.
 
 ## Base du switch
 
+![Schéma de données](data-model.svg)
+
+Source Mermaid (même contenu, en texte) :
+
 ```mermaid
 erDiagram
     participants ||--o{ payments : "émet (sender_id)"

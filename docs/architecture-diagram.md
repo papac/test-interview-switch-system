@@ -1,5 +1,10 @@
 # Diagramme d'architecture
 
+![Architecture du switch](architecture.svg)
+
+<details>
+<summary>Source Mermaid (même contenu, en texte)</summary>
+
 ```mermaid
 flowchart LR
     subgraph Participants["Participants (simulés : participant-sim)"]
@@ -42,6 +47,8 @@ flowchart LR
     BL --> BLDB
     Switch -. "stdout JSON" .-> AL
 ```
+
+</details>
 
 | Bloc | Rôle |
 |---|---|

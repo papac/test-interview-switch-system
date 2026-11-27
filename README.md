@@ -91,11 +91,11 @@ participants sont signées par le simulateur, et le jeton opérateur se règle p
 
 | Document | Contenu |
 |---|---|
-| [docs/architecture-diagram.md](docs/architecture-diagram.md) | diagramme d'architecture (une page) |
+| [docs/architecture-diagram.md](docs/architecture-diagram.md) | diagramme d'architecture (une page, image SVG) |
 | [docs/architecture.md](docs/architecture.md) | document d'architecture (2 pages) : ce qui casse à 40 participants et 500 paiements/s, ce qu'on change, règlement USDC, risques |
 | [docs/openapi.yaml](docs/openapi.yaml) | contrat d'API (vérifié contre les contrôleurs par un test) |
-| [docs/data-model.md](docs/data-model.md) | schéma de données (Mermaid) |
-| [docs/status.md](docs/status.md) | statuts du paiement et du cycle |
+| [docs/data-model.md](docs/data-model.md) | schéma de données (image SVG + source Mermaid) |
+| [docs/status.md](docs/status.md) | statuts du paiement et du cycle (images SVG + source Mermaid) |
 | [docs/sequence-payment.md](docs/sequence-payment.md) · [SVG](docs/sequence-payment.svg) | séquence d'un paiement avec les cas d'échec (image SVG + source Mermaid) |
 | [docs/performance.md](docs/performance.md) | mesures, méthode, diagnostic |
 | [docs/superpowers/specs](docs/superpowers/specs) · [plans](docs/superpowers/plans) | design et plan de construction |
