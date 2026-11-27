@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Switch de règlement",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

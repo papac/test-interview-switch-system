@@ -1,0 +1,11 @@
+meta {
+  name: Annuler le paiement
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{api}}/v1/payments/{{paymentId}}/cancel
+  body: none
+  auth: none
+}

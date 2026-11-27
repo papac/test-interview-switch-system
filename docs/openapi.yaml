@@ -1,0 +1,399 @@
+openapi: 3.1.0
+info:
+  title: Switch de règlement multi-participants
+  version: 1.0.0
+  description: |
+    API du switch : les participants envoient, annulent et consultent leurs paiements ;
+    les opérateurs du back-office clôturent et règlent les cycles, gèrent les limites et consultent l'audit.
+
+    **Authentification.** Jeton d'accès Keycloak (realm `switch`), vérifié par le switch (signature JWKS + introspection,
+    cache de 5 s). Participants : client credentials authentifié par `private_key_jwt`. Opérateurs : authorization code + PKCE.
+
+    **Requêtes signées** (`POST /v1/payments`, `POST /v1/payments/{id}/cancel`) : `X-Signature` est un JWS compact
+    détaché (ES256, `kid` du participant) sur la chaîne canonique
+    `METHODE\nchemin\nX-Timestamp\nIdempotency-Key\nbase64url(sha256(corps brut))`, vérifié avec la clé publique publiée
+    par le participant. `X-Timestamp` (secondes epoch) doit être à ±60 s de l'horloge du switch.
+
+    **Montants** : entiers en XOF (pas d'unité mineure), transmis en nombre dans les requêtes et en chaîne dans les réponses.
+
+    **Erreurs** : `application/problem+json` (RFC 9457) avec un `code` stable.
+servers:
+  - url: http://localhost:13000
+    description: docker compose (dev)
+
+tags:
+  - name: Paiements
+  - name: Événements
+  - name: Positions
+  - name: Back-office
+  - name: Technique
+
+security:
+  - participant: []
+
+paths:
+  /v1/payments:
+    post:
+      tags: [Paiements]
+      summary: Envoyer un paiement (acceptation ou refus en temps réel)
+      description: |
+        201 accepté (position écrite dans Blnk), 422 refusé (paiement enregistré, motif dans `code`),
+        202 issue en attente (Blnk momentanément indisponible ; résolu par le switch, notifié par webhook).
+        Rejouer la même requête (même `Idempotency-Key`, même corps) renvoie la même réponse sans effet nouveau.
+      security: [{ participant: [payments:send] }]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/Timestamp'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentRequest' }
+            example: { receiver: beta-mobile, amount: 25000, currency: XOF, type: TRANSFER, externalRef: REM-8812 }
+      responses:
+        '201': { description: Accepté, content: { application/json: { schema: { $ref: '#/components/schemas/Payment' } } } }
+        '202': { description: En attente (RECEIVED), content: { application/json: { schema: { $ref: '#/components/schemas/Payment' } } } }
+        '422':
+          description: Refusé (EXPOSURE_LIMIT_EXCEEDED, RECEIVER_UNAVAILABLE, INVALID_RECEIVER)
+          content: { application/json: { schema: { $ref: '#/components/schemas/RejectedPayment' } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+    get:
+      tags: [Paiements]
+      summary: Lister mes paiements (émis ou reçus)
+      security: [{ participant: [payments:read] }]
+      parameters:
+        - { name: cycle, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/PaymentStatus' } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+      responses:
+        '200':
+          description: Paiements
+          content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Payment' } } } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+
+  /v1/payments/{id}:
+    get:
+      tags: [Paiements]
+      summary: Consulter un paiement (émetteur ou récepteur uniquement)
+      description: Tout autre participant reçoit 403 et la tentative est inscrite au journal d'audit.
+      security: [{ participant: [payments:read] }]
+      parameters: [{ $ref: '#/components/parameters/PaymentId' }]
+      responses:
+        '200': { description: Paiement, content: { application/json: { schema: { $ref: '#/components/schemas/Payment' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /v1/payments/{id}/cancel:
+    post:
+      tags: [Paiements]
+      summary: Annuler un paiement (émetteur, tant que son cycle est ouvert)
+      description: Écriture inverse dans Blnk. Idempotent. 409 CYCLE_CLOSED si le cycle du paiement n'est plus ouvert.
+      security: [{ participant: [payments:cancel] }]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/Timestamp'
+      responses:
+        '200': { description: Paiement annulé, content: { application/json: { schema: { $ref: '#/components/schemas/Payment' } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /v1/events:
+    get:
+      tags: [Événements]
+      summary: Rattraper les événements me concernant après un numéro de séquence
+      description: Complète les webhooks (au moins une fois, signés `X-Switch-Signature`, dédupliqués par `X-Event-Id`, ordonnés par `X-Event-Seq`).
+      security: [{ participant: [payments:read] }]
+      parameters:
+        - { name: after, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+      responses:
+        '200':
+          description: Événements triés par séquence
+          content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Event' } } } } } }
+
+  /v1/positions/current:
+    get:
+      tags: [Positions]
+      summary: Ma position dans le cycle ouvert (lue dans Blnk)
+      security: [{ participant: [payments:read] }]
+      responses:
+        '200': { description: Position, content: { application/json: { schema: { $ref: '#/components/schemas/Position' } } } }
+
+  /v1/admin/payments:
+    get:
+      tags: [Back-office]
+      summary: Retrouver un paiement par sa référence
+      security: [{ operator: [ops-viewer, ops-settlement, ops-risk, ops-admin] }]
+      parameters: [{ name: reference, in: query, required: true, schema: { type: string, example: PAY-20261127-000123 } }]
+      responses:
+        '200': { description: Paiement, content: { application/json: { schema: { $ref: '#/components/schemas/Payment' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /v1/admin/cycles:
+    get:
+      tags: [Back-office]
+      summary: Lister les cycles
+      security: [{ operator: [ops-viewer, ops-settlement, ops-risk, ops-auditor] }]
+      parameters: [{ name: limit, in: query, schema: { type: integer, default: 20 } }]
+      responses:
+        '200':
+          description: Cycles (plus récents d'abord)
+          content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Cycle' } } } } } }
+
+  /v1/admin/cycles/close:
+    post:
+      tags: [Back-office]
+      summary: Clôturer le cycle ouvert (les paiements continuent sur le nouveau cycle)
+      description: Bascule, résolution des paiements en attente, reprise des limites, rapprochement Blnk / paiements, fichier de règlement.
+      security: [{ operator: [ops-settlement] }]
+      responses:
+        '200': { description: Cycle clos, content: { application/json: { schema: { $ref: '#/components/schemas/Cycle' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /v1/admin/cycles/{id}:
+    get:
+      tags: [Back-office]
+      summary: Consulter un cycle
+      security: [{ operator: [ops-viewer, ops-settlement, ops-risk, ops-auditor] }]
+      parameters: [{ $ref: '#/components/parameters/CycleId' }]
+      responses:
+        '200': { description: Cycle, content: { application/json: { schema: { $ref: '#/components/schemas/Cycle' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /v1/admin/cycles/{id}/settle:
+    post:
+      tags: [Back-office]
+      summary: Confirmer le règlement d'un cycle clos (écritures de compensation)
+      security: [{ operator: [ops-settlement] }]
+      parameters: [{ $ref: '#/components/parameters/CycleId' }]
+      responses:
+        '200': { description: Cycle réglé, content: { application/json: { schema: { $ref: '#/components/schemas/Cycle' } } } }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /v1/admin/cycles/{id}/settlement-file:
+    get:
+      tags: [Back-office]
+      summary: Fichier de règlement du cycle
+      security: [{ operator: [ops-viewer, ops-settlement, ops-auditor] }]
+      parameters:
+        - $ref: '#/components/parameters/CycleId'
+        - { name: format, in: query, schema: { type: string, enum: [json, csv, usdc], default: json } }
+      responses:
+        '200':
+          description: Contenu du fichier ; en-tête `X-Content-Sha256`
+          headers: { X-Content-Sha256: { schema: { type: string } } }
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/SettlementFile' } }
+            text/csv: { schema: { type: string, example: "participant,net,direction\nalpha-pay,-90,PAY\n" } }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /v1/admin/participants/{code}/limit:
+    put:
+      tags: [Back-office]
+      summary: Modifier la limite d'exposition (appliquée immédiatement au cycle ouvert)
+      security: [{ operator: [ops-risk] }]
+      parameters: [{ $ref: '#/components/parameters/ParticipantCode' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [limit], properties: { limit: { type: integer, minimum: 1 } } } } }
+      responses:
+        '200': { description: Limite appliquée, content: { application/json: { schema: { type: object, properties: { participant: { type: string }, cycle: { type: integer }, limit: { type: string } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /v1/admin/participants/{code}/suspend:
+    post:
+      tags: [Back-office]
+      summary: Suspendre un participant côté switch
+      security: [{ operator: [ops-risk] }]
+      parameters: [{ $ref: '#/components/parameters/ParticipantCode' }]
+      responses:
+        '200': { description: Participant suspendu, content: { application/json: { schema: { type: object, properties: { participant: { type: string }, status: { type: string } } } } } }
+
+  /v1/admin/outbox/{id}/replay:
+    post:
+      tags: [Back-office]
+      summary: Remettre en file un événement DEAD
+      security: [{ operator: [ops-admin] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '201': { description: Événement remis en file, content: { application/json: { schema: { type: object, properties: { eventId: { type: string }, status: { type: string } } } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /v1/admin/audit:
+    get:
+      tags: [Back-office]
+      summary: Journal d'audit (accès refusés, actions opérateur)
+      security: [{ operator: [ops-auditor] }]
+      parameters:
+        - { name: outcome, in: query, schema: { type: string, enum: [ALLOWED, DENIED] } }
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 100, maximum: 500 } }
+      responses:
+        '200':
+          description: Entrées (plus récentes d'abord)
+          content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } } } } } }
+
+  /health/live:
+    get:
+      tags: [Technique]
+      security: []
+      responses: { '200': { description: Processus vivant } }
+  /health/ready:
+    get:
+      tags: [Technique]
+      security: []
+      responses: { '200': { description: Postgres et Blnk joignables }, '503': { description: Dépendance indisponible } }
+  /.well-known/jwks.json:
+    get:
+      tags: [Technique]
+      summary: Clé publique du switch (vérification des webhooks, private_key_jwt vers Keycloak)
+      security: []
+      responses: { '200': { description: JWKS } }
+
+components:
+  securitySchemes:
+    participant:
+      type: oauth2
+      description: Client credentials, authentification du client par private_key_jwt (ES256). Jeton de 5 min.
+      flows:
+        clientCredentials:
+          tokenUrl: http://localhost:18080/realms/switch/protocol/openid-connect/token
+          scopes: { payments:send: Envoyer, payments:cancel: Annuler, payments:read: Consulter }
+    operator:
+      type: oauth2
+      description: Authorization code + PKCE (client `backoffice`). Rôles realm ops-*.
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:18080/realms/switch/protocol/openid-connect/auth
+          tokenUrl: http://localhost:18080/realms/switch/protocol/openid-connect/token
+          scopes:
+            ops-viewer: Consultation
+            ops-settlement: Clôture et règlement
+            ops-risk: Limites et suspensions
+            ops-auditor: Journal d'audit
+            ops-admin: Rejeu des événements
+
+  parameters:
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+    Signature: { name: X-Signature, in: header, required: true, description: JWS compact détaché (ES256), schema: { type: string } }
+    Timestamp: { name: X-Timestamp, in: header, required: true, description: Secondes epoch, ±60 s, schema: { type: string, pattern: '^\d+$' } }
+    PaymentId: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    CycleId: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    ParticipantCode: { name: code, in: path, required: true, schema: { type: string, example: alpha-pay } }
+
+  responses:
+    Problem:
+      description: Erreur
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+
+  schemas:
+    Problem:
+      type: object
+      required: [status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          enum: [VALIDATION_FAILED, UNAUTHENTICATED, INVALID_SIGNATURE, REQUEST_EXPIRED, FORBIDDEN, FEATURE_DISABLED, NOT_FOUND,
+                 IDEMPOTENCY_CONFLICT, CYCLE_CLOSED, INVALID_TRANSITION, EXPOSURE_LIMIT_EXCEEDED, INVALID_RECEIVER,
+                 RECEIVER_UNAVAILABLE, AUTH_UNAVAILABLE, INTERNAL]
+        detail: { type: string }
+        traceId: { type: string }
+    PaymentStatus: { type: string, enum: [RECEIVED, ACCEPTED, REJECTED, FAILED, CANCELLED, CLEARED, SETTLED] }
+    Party:
+      type: object
+      additionalProperties: false
+      properties: { name: { type: string, maxLength: 140 }, phone: { type: string, maxLength: 32 }, account: { type: string, maxLength: 64 } }
+    PaymentRequest:
+      type: object
+      additionalProperties: false
+      required: [receiver, amount, currency, type]
+      properties:
+        receiver: { type: string, description: Code du participant récepteur }
+        amount: { type: integer, minimum: 1, maximum: 5000000, description: XOF }
+        currency: { type: string, const: XOF }
+        type: { type: string, enum: [TRANSFER, MERCHANT], description: MERCHANT soumis au flag payment-type.merchant }
+        externalRef: { type: string, maxLength: 64 }
+        payer: { $ref: '#/components/schemas/Party' }
+        payee: { $ref: '#/components/schemas/Party' }
+    Payment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string, example: PAY-20261127-000123 }
+        status: { $ref: '#/components/schemas/PaymentStatus' }
+        sender: { type: string }
+        receiver: { type: string }
+        amount: { type: string, example: '25000' }
+        currency: { type: string, const: XOF }
+        type: { type: string, enum: [TRANSFER, MERCHANT] }
+        cycleId: { type: string, format: uuid }
+        externalRef: { type: string }
+        rejectionReason: { type: string }
+        payer: { $ref: '#/components/schemas/Party', description: Valeurs masquées }
+        payee: { $ref: '#/components/schemas/Party', description: Valeurs masquées }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    RejectedPayment:
+      allOf:
+        - $ref: '#/components/schemas/Payment'
+        - type: object
+          properties: { code: { type: string, enum: [EXPOSURE_LIMIT_EXCEEDED, RECEIVER_UNAVAILABLE, NOT_PROVISIONED_IN_CYCLE] } }
+    Event:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        seq: { type: integer }
+        type: { type: string, enum: [payment.accepted, payment.rejected, payment.failed, payment.cancelled, cycle.closed, settlement.position, cycle.settled] }
+        occurredAt: { type: string, format: date-time }
+        data: { type: object }
+    Position:
+      type: object
+      properties:
+        cycle: { type: integer }
+        limit: { type: string, description: Limite octroyée pour le cycle }
+        net: { type: string, description: Position nette (reçus − envoyés) }
+        available: { type: string, description: Marge restante (limite + position nette) }
+    Cycle:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        seq: { type: integer }
+        status: { type: string, enum: [PENDING, OPEN, CLOSING, CLOSED, SETTLED] }
+        closingStep: { type: [string, 'null'], enum: [SWITCHED, ORPHANS_RESOLVED, LIMITS_RELEASED, RECONCILED, FILE_EMITTED, null] }
+        openedAt: { type: [string, 'null'], format: date-time }
+        closingStartedAt: { type: [string, 'null'], format: date-time }
+        closedAt: { type: [string, 'null'], format: date-time }
+        settledAt: { type: [string, 'null'], format: date-time }
+    SettlementFile:
+      type: object
+      properties:
+        cycle: { type: object, properties: { id: { type: string }, seq: { type: integer } } }
+        closedAt: { type: string, format: date-time }
+        currency: { type: string, const: XOF }
+        positions:
+          type: array
+          items: { type: object, properties: { participant: { type: string }, net: { type: string }, direction: { type: string, enum: [PAY, RECEIVE, NONE] } } }
+        totals: { type: object, properties: { pay: { type: string }, receive: { type: string } } }
+    AuditEntry:
+      type: object
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        actorType: { type: string }
+        actorId: { type: string }
+        action: { type: string }
+        resource: { type: [string, 'null'] }
+        outcome: { type: string, enum: [ALLOWED, DENIED] }
+        reason: { type: [string, 'null'] }
+        traceId: { type: [string, 'null'] }

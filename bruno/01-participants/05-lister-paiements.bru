@@ -1,0 +1,11 @@
+meta {
+  name: Lister mes paiements
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{api}}/v1/payments?limit=20
+  body: none
+  auth: none
+}

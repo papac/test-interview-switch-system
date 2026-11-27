@@ -1,0 +1,15 @@
+meta {
+  name: Consulter le paiement
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{api}}/v1/payments/{{paymentId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Changer la variable participant en gamma-bank → 403 FORBIDDEN, tentative tracée dans l'audit.
+}

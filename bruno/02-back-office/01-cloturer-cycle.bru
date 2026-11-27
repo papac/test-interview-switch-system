@@ -1,0 +1,19 @@
+meta {
+  name: Clôturer le cycle ouvert (ops-settlement)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/v1/admin/cycles/close
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.getBody()?.id) bru.setEnvVar('cycleId', res.getBody().id);
+}
+
+docs {
+  Avec operator = op-viewer → 403, et une ligne DENIED dans le journal d'audit.
+}

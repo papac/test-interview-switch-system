@@ -1,0 +1,19 @@
+meta {
+  name: 01 — Participants (requêtes signées)
+}
+
+script:pre-request {
+  // Le participant simulé (participant-sim) détient la clé privée : il fournit le jeton private_key_jwt et
+  // signe la requête (X-Signature ES256 sur méthode, chemin, horodatage, clé d'idempotence, empreinte du corps).
+  // Le corps envoyé doit être octet pour octet celui qui a été signé : on le remplace par rawBody.
+  const axios = require('axios');
+  const url = new URL(req.getUrl().replace('{{api}}', bru.getEnvVar('api')));
+  const body = req.getMethod() === 'GET' ? undefined : req.getBody() || undefined;
+  const r = await axios.post(`${bru.getEnvVar('sim')}/participants/${bru.getEnvVar('participant')}/prepare`, {
+    method: req.getMethod(),
+    path: url.pathname + url.search,
+    body,
+  });
+  for (const [k, v] of Object.entries(r.data.headers)) req.setHeader(k, v);
+  if (body !== undefined) req.setBody(r.data.rawBody);
+}
