@@ -106,6 +106,17 @@ export class TypeOrmPaymentRepository implements PaymentRepository {
     return (await this.q(`${SELECT} WHERE p.cycle_id = $1 AND p.status = ANY($2)`, [cycleId, statuses])).map(toPayment);
   }
 
+  async markCycle(cycleId: string, from: PaymentStatus, to: 'CLEARED' | 'SETTLED', at: Date): Promise<number> {
+    const traceId = currentContext().trace_id ?? null;
+    await this.q(
+      `INSERT INTO payment_status_history (payment_id, from_status, to_status, at, trace_id)
+       SELECT id, status, $3, $4, $5 FROM payments WHERE cycle_id = $1 AND status = $2`,
+      [cycleId, from, to, at, traceId],
+    );
+    const [, affected] = (await this.q(`UPDATE payments SET status = $3, updated_at = $4 WHERE cycle_id = $1 AND status = $2`, [cycleId, from, to, at])) as unknown as [unknown, number];
+    return affected;
+  }
+
   private async writeHistory(p: Payment): Promise<void> {
     const traceId = currentContext().trace_id ?? null;
     for (const t of p.pullTransitions()) {

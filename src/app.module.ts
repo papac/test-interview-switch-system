@@ -13,6 +13,7 @@ import { HealthController } from '@vendor/interface/controllers/health.controlle
 import { JwksController } from '@vendor/interface/controllers/jwks.controller';
 import { LoggerModule } from '@vendor/infrastructure/adapters/logger/logger.module';
 import { SharedInfrastructureModule } from '@vendor/infrastructure/vendor.module';
+import { ClearingModule } from './clearing.module';
 import { StartupService } from './startup.service';
 
 export type ProcessRole = 'api' | 'notifier' | 'cycles';
@@ -37,6 +38,7 @@ export class AppModule {
         CyclesModule,
         NotificationsModule.forRoot({ worker: role === 'notifier' }),
         PaymentsModule,
+        ClearingModule.forRoot({ scheduler: role === 'cycles' }),
       ],
       controllers,
       providers: [StartupService, ...(role === 'cycles' ? [RecoveryWorker] : [])],

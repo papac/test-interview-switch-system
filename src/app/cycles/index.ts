@@ -12,3 +12,12 @@ export { ProvisionCycleService } from './core/application/services/provision-cyc
 export { EnsureOpenCycleService } from './core/application/services/ensure-open-cycle.service';
 export { CyclesModule } from './cycles.module';
 export { AdminCyclesController } from './interface/controllers/admin-cycles.controller';
+export { PAYMENTS_OF_CYCLE } from './core/application/ports/payments-of-cycle.port';
+export type { PaymentsOfCycle } from './core/application/ports/payments-of-cycle.port';
+export { SETTLEMENT_FILE_STORE } from './core/application/ports/settlement-file-store.port';
+export type { SettlementFileStore, SettlementFormat } from './core/application/ports/settlement-file-store.port';
+export { CloseCycleService } from './core/application/services/close-cycle.service';
+export { SettleCycleService } from './core/application/services/settle-cycle.service';
+export { CloseCycleCommandHandler } from './interface/commands/close-cycle.command';
+export { SettleCycleCommandHandler } from './interface/commands/settle-cycle.command';
+export { CloseScheduler } from './interface/workers/close-scheduler';

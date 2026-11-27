@@ -1,5 +1,6 @@
 import { AuditEntry, AuditRecorder, Principal } from '@app/auth';
 import { Cycle, CycleGate, CycleStatus, ProvisionCycleService } from '@app/cycles';
+import { SettlementFileStore, SettlementFormat } from '@app/cycles/core/application/ports/settlement-file-store.port';
 import type { NewEvent, Outbox } from '@app/notifications';
 import { Payment, PaymentStatus } from '@app/payments/core/domain/entities/payment.entity';
 import { PaymentFilter, PaymentRepository } from '@app/payments/core/application/ports/payment-repository.port';
@@ -44,6 +45,25 @@ export class InMemoryPaymentRepository implements PaymentRepository {
   async listByCycle(cycleId: string, statuses: PaymentStatus[]) {
     return [...this.rows.values()].filter((p) => p.cycleId === cycleId && statuses.includes(p.status));
   }
+  async markCycle(cycleId: string, from: PaymentStatus, to: 'CLEARED' | 'SETTLED', at: Date) {
+    let n = 0;
+    for (const p of this.rows.values()) {
+      if (p.cycleId !== cycleId || p.status !== from) continue;
+      to === 'CLEARED' ? p.clear(at) : p.settle(at);
+      p.pullTransitions();
+      n++;
+    }
+    return n;
+  }
+}
+
+export class InMemorySettlementFiles implements SettlementFileStore {
+  private readonly files = new Map<string, { content: string; sha256: string }>();
+  async save(cycleId: string, format: SettlementFormat, content: string, sha256: string) {
+    if (!this.files.has(`${cycleId}:${format}`)) this.files.set(`${cycleId}:${format}`, { content, sha256 });
+  }
+  async find(cycleId: string, format: SettlementFormat) { return this.get(cycleId, format) ?? null; }
+  get(cycleId: string, format: SettlementFormat) { return this.files.get(`${cycleId}:${format}`); }
 }
 
 export class InMemoryOutbox implements Outbox {

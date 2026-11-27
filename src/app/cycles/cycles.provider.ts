@@ -9,7 +9,10 @@ import { CYCLE_GATE } from './core/application/ports/cycle-gate.port';
 import { CYCLE_REPOSITORY, CycleRepository } from './core/application/ports/cycle-repository.port';
 import { EnsureOpenCycleService } from './core/application/services/ensure-open-cycle.service';
 import { ProvisionCycleService } from './core/application/services/provision-cycle.service';
+import { SETTLEMENT_FILE_STORE } from './core/application/ports/settlement-file-store.port';
 import { PostgresCycleGate } from './infrastructure/persistence/postgres-cycle-gate';
+import { TypeOrmSettlementFileRepository } from './infrastructure/persistence/repositories/settlement-file.repository';
+import { GetCycleQueryHandler, GetSettlementFileQueryHandler, ListCyclesQueryHandler } from './interface/queries/cycle.queries';
 import { TypeOrmCycleRepository } from './infrastructure/persistence/repositories/cycle.repository';
 
 export const cyclesProviders: Provider[] = [
@@ -30,4 +33,8 @@ export const cyclesProviders: Provider[] = [
     useFactory: (c: CycleRepository, p: ProvisionCycleService, clock: Clock) => new EnsureOpenCycleService(c, p, clock),
     inject: [CYCLE_REPOSITORY, ProvisionCycleService, CLOCK],
   },
+  { provide: SETTLEMENT_FILE_STORE, useFactory: (ds: DataSource) => new TypeOrmSettlementFileRepository(ds), inject: [DATA_SOURCE] },
+  ListCyclesQueryHandler,
+  GetCycleQueryHandler,
+  GetSettlementFileQueryHandler,
 ];

@@ -8,3 +8,4 @@ export { PaymentsModule } from './payments.module';
 export { PaymentsController } from './interface/controllers/payments.controller';
 export { AdminPaymentsController } from './interface/controllers/admin-payments.controller';
 export { RecoveryWorker } from './interface/workers/recovery.worker';
+export { PaymentsOfCycleAdapter } from './infrastructure/adapters/payments-of-cycle.adapter';
