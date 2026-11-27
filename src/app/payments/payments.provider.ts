@@ -11,6 +11,7 @@ import { PAYMENT_REPOSITORY, PaymentRepository } from './core/application/ports/
 import { CancelPaymentService } from './core/application/services/cancel-payment.service';
 import { GetPaymentService } from './core/application/services/get-payment.service';
 import { InitiatePaymentService } from './core/application/services/initiate-payment.service';
+import { RecoverPendingPaymentsService } from './core/application/services/recover-pending-payments.service';
 import { ResolvePendingPaymentService } from './core/application/services/resolve-pending-payment.service';
 import { TypeOrmPaymentRepository } from './infrastructure/persistence/repositories/payment.repository';
 import { CancelPaymentCommandHandler } from './interface/commands/cancel-payment.command';
@@ -41,6 +42,11 @@ export const paymentsProviders: Provider[] = [
     provide: GetPaymentService,
     useFactory: (r: PaymentRepository, a: AuditRecorder) => new GetPaymentService(r, a),
     inject: [PAYMENT_REPOSITORY, AUDIT_RECORDER],
+  },
+  {
+    provide: RecoverPendingPaymentsService,
+    useFactory: (r: PaymentRepository, res: ResolvePendingPaymentService, clock: Clock, log: LoggerPort) => new RecoverPendingPaymentsService(r, res, clock, log),
+    inject: [PAYMENT_REPOSITORY, ResolvePendingPaymentService, CLOCK, LOGGER],
   },
   InitiatePaymentCommandHandler,
   CancelPaymentCommandHandler,

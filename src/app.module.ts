@@ -1,10 +1,11 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AuditController, AuditModule } from '@app/audit';
 import { AuthModule } from '@app/auth';
 import { AdminCyclesController, CyclesModule } from '@app/cycles';
 import { AdminOutboxController, EventsController, NotificationsModule } from '@app/notifications';
-import { AdminPaymentsController, PaymentsController, PaymentsModule } from '@app/payments';
+import { AdminPaymentsController, PaymentsController, PaymentsModule, RecoveryWorker } from '@app/payments';
 import { ParticipantOrmEntity, ParticipantsModule } from '@app/participants';
 import { AppConfig } from '@vendor/infrastructure/config/config';
 import { DatabaseModule } from '@vendor/infrastructure/database/database.module';
@@ -26,6 +27,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         CqrsModule.forRoot(),
+        ...(role === 'cycles' ? [ScheduleModule.forRoot()] : []),
         LoggerModule.forRoot(config),
         SharedInfrastructureModule.forRoot(config),
         DatabaseModule.forRoot(config.databaseUrl, entities),
@@ -37,7 +39,7 @@ export class AppModule {
         PaymentsModule,
       ],
       controllers,
-      providers: [StartupService],
+      providers: [StartupService, ...(role === 'cycles' ? [RecoveryWorker] : [])],
     };
   }
 }

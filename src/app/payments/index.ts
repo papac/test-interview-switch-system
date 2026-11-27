@@ -7,3 +7,4 @@ export { ResolvePendingPaymentService } from './core/application/services/resolv
 export { PaymentsModule } from './payments.module';
 export { PaymentsController } from './interface/controllers/payments.controller';
 export { AdminPaymentsController } from './interface/controllers/admin-payments.controller';
+export { RecoveryWorker } from './interface/workers/recovery.worker';
