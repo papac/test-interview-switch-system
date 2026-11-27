@@ -1,5 +1,13 @@
-import { Body, Controller, HttpCode, Param, Post, Put } from '@nestjs/common';
-import { CommandBus } from '@nestjs/cqrs';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
   AUDIT_RECORDER,
   AuditAction,
@@ -8,22 +16,50 @@ import {
   OperatorAuth,
   Principal,
 } from '@app/auth';
-import { Participant, SuspendParticipantCommand } from '@app/participants';
+import {
+  ListParticipantsQuery,
+  Participant,
+  ParticipantView,
+  SuspendParticipantCommand,
+} from '@app/participants';
 import { Inject } from '@nestjs/common';
 import { DomainError } from '@vendor/domain';
+import { AllPositionsView } from '../../core/application/services/get-position.service';
 import { AdjustLimitCommand } from '../commands/adjust-limit.command';
+import { ListPositionsQuery } from '../queries/get-position.query';
 
 /**
- * Gestion du risque (ops-risk) : changer la limite d'un participant (prise en
- * compte tout de suite dans le cycle ouvert) et le suspendre. Ce contrôleur est
- * ici plutôt que dans participants, car auth dépend déjà de participants.
+ * Participants côté back-office : les lister et voir le solde de chacun
+ * (tous les opérateurs), changer une limite (prise en compte tout de suite dans
+ * le cycle ouvert) et suspendre (ops-risk). Ce contrôleur est ici plutôt que
+ * dans participants, car auth dépend déjà de participants.
  */
 @Controller('v1/admin/participants')
 export class AdminLimitsController {
   constructor(
     private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
   ) {}
+
+  @Get()
+  @OperatorAuth('ops-viewer', 'ops-settlement', 'ops-risk', 'ops-auditor')
+  async list() {
+    const items = await this.queryBus.execute<
+      ListParticipantsQuery,
+      ParticipantView[]
+    >(new ListParticipantsQuery());
+    return { items };
+  }
+
+  /** Solde de chaque participant dans le cycle ouvert, lu dans Blnk. */
+  @Get('positions')
+  @OperatorAuth('ops-viewer', 'ops-settlement', 'ops-risk', 'ops-auditor')
+  positions() {
+    return this.queryBus.execute<ListPositionsQuery, AllPositionsView>(
+      new ListPositionsQuery(),
+    );
+  }
 
   @Put(':code/limit')
   @OperatorAuth('ops-risk')

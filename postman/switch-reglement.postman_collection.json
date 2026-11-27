@@ -437,6 +437,52 @@
           ]
         },
         {
+          "name": "Lister les participants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/participants"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Solde de chaque participant (cycle ouvert)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/participants/positions",
+            "description": "available = solde Blnk du cycle ; net = available − limit ; totalNet vaut toujours 0."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "pm.test('la somme des positions nettes vaut 0', () => {",
+                  "  pm.expect(pm.response.json().totalNet).to.eql('0');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Journal d’audit — refus (ops-auditor)",
           "request": {
             "method": "GET",

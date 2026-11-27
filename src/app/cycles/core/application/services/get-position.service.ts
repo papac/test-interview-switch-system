@@ -9,6 +9,13 @@ export type PositionView = {
   available: string;
 };
 
+export type AllPositionsView = {
+  cycle: number;
+  items: ({ participant: string } & Omit<PositionView, 'cycle'>)[];
+  /** Somme des positions nettes : toujours 0 (ce que l'un reçoit, un autre l'a envoyé). */
+  totalNet: string;
+};
+
 /**
  * Position d'un participant dans le cycle ouvert, lue dans Blnk (le switch ne
  * garde aucun solde). Disponible = solde du cycle ; position nette = disponible
@@ -35,6 +42,35 @@ export class GetPositionService {
       limit: balance.grantedLimit.toString(),
       net: (available - balance.grantedLimit).toString(),
       available: available.toString(),
+    };
+  }
+
+  /** Solde de chaque participant dans le cycle ouvert (back-office). */
+  async all(): Promise<AllPositionsView> {
+    const cycle = await this.cycles.findOpen();
+    if (!cycle) throw new DomainError('CYCLE_CLOSED', 'no open cycle');
+    const balances = await this.cycles.balancesOf(cycle.id);
+    const items = await Promise.all(
+      balances.map(async (b) => {
+        const available = await this.ledger.getBalance(b.blnkBalanceId);
+        return {
+          participant: b.participantCode,
+          limit: b.grantedLimit,
+          net: available - b.grantedLimit,
+          available,
+        };
+      }),
+    );
+    items.sort((a, b) => a.participant.localeCompare(b.participant));
+    return {
+      cycle: cycle.seq,
+      items: items.map((i) => ({
+        participant: i.participant,
+        limit: i.limit.toString(),
+        net: i.net.toString(),
+        available: i.available.toString(),
+      })),
+      totalNet: items.reduce((sum, i) => sum + i.net, 0n).toString(),
     };
   }
 }

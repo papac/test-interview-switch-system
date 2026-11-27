@@ -11,4 +11,6 @@ export { GetParticipantService } from './core/application/services/get-participa
 export { ParticipantsModule } from './participants.module';
 export { ParticipantOrmEntity } from './infrastructure/persistence/orm-entities/participant.orm-entity';
 export { seedParticipants, DEFAULT_EXPOSURE_LIMIT } from '@src/database/seeds';
+export { ListParticipantsQuery } from './interface/queries/list-participants.query';
+export type { ParticipantView } from './core/application/services/list-participants.service';
 export { SuspendParticipantCommand } from './interface/commands/suspend-participant.command';

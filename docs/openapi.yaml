@@ -195,6 +195,61 @@ paths:
             text/csv: { schema: { type: string, example: "participant,net,direction\nalpha-pay,-90,PAY\n" } }
         '404': { $ref: '#/components/responses/Problem' }
 
+  /v1/admin/participants:
+    get:
+      tags: [Back-office]
+      summary: Liste des participants (suspendus compris), triés par code
+      security: [{ operator: [ops-viewer, ops-settlement, ops-risk, ops-auditor] }]
+      responses:
+        '200':
+          description: Participants
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string, example: alpha-pay }
+                        name: { type: string }
+                        type: { type: string, enum: [FINTECH, MMO, BANK] }
+                        status: { type: string, enum: [ACTIVE, SUSPENDED] }
+                        exposureLimit: { type: string, description: Limite configurée (XOF), example: '1000000' }
+                        onboardingGated: { type: boolean }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /v1/admin/participants/positions:
+    get:
+      tags: [Back-office]
+      summary: Solde de chaque participant dans le cycle ouvert (lu dans Blnk)
+      description: available = solde Blnk du cycle ; net = available − limit ; la somme des net vaut toujours 0.
+      security: [{ operator: [ops-viewer, ops-settlement, ops-risk, ops-auditor] }]
+      responses:
+        '200':
+          description: Positions du cycle ouvert
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cycle: { type: integer }
+                  totalNet: { type: string, example: '0' }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        participant: { type: string, example: alpha-pay }
+                        limit: { type: string, example: '1000000' }
+                        net: { type: string, example: '-300000' }
+                        available: { type: string, example: '700000' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+
   /v1/admin/participants/{code}/limit:
     put:
       tags: [Back-office]

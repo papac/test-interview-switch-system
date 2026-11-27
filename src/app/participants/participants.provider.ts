@@ -5,8 +5,10 @@ import {
   PARTICIPANT_DIRECTORY,
   ParticipantDirectory,
 } from './core/application/ports/participant-directory.port';
+import { ListParticipantsService } from './core/application/services/list-participants.service';
 import { SuspendParticipantService } from './core/application/services/suspend-participant.service';
 import { SuspendParticipantCommandHandler } from './interface/commands/suspend-participant.command';
+import { ListParticipantsQueryHandler } from './interface/queries/list-participants.query';
 import { TypeOrmParticipantRepository } from './infrastructure/persistence/repositories/participant.repository';
 
 export const participantDirectoryProvider: Provider = {
@@ -22,5 +24,11 @@ export const participantsProviders: Provider[] = [
     useFactory: (d: ParticipantDirectory) => new SuspendParticipantService(d),
     inject: [PARTICIPANT_DIRECTORY],
   },
+  {
+    provide: ListParticipantsService,
+    useFactory: (d: ParticipantDirectory) => new ListParticipantsService(d),
+    inject: [PARTICIPANT_DIRECTORY],
+  },
   SuspendParticipantCommandHandler,
+  ListParticipantsQueryHandler,
 ];

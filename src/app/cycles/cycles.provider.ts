@@ -14,7 +14,10 @@ import {
 import { AdjustLimitService } from './core/application/services/adjust-limit.service';
 import { GetPositionService } from './core/application/services/get-position.service';
 import { AdjustLimitCommandHandler } from './interface/commands/adjust-limit.command';
-import { GetPositionQueryHandler } from './interface/queries/get-position.query';
+import {
+  GetPositionQueryHandler,
+  ListPositionsQueryHandler,
+} from './interface/queries/get-position.query';
 import { PARTICIPANT_DIRECTORY, ParticipantDirectory } from '@app/participants';
 import {
   CYCLE_GATE,
@@ -104,4 +107,5 @@ export const cyclesProviders: Provider[] = [
   },
   AdjustLimitCommandHandler,
   GetPositionQueryHandler,
+  ListPositionsQueryHandler,
 ];

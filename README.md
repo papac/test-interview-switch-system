@@ -174,10 +174,11 @@ complète passent. Le test dépend de la charge de la machine.
   traçabilité dans Loki et la récupération après une panne de Blnk.
 - **Collection Bruno** : exécutée dans la pile par `make bruno` (CLI officielle `@usebruno/cli` dans un conteneur).
   Les 15 requêtes passent ; avec l'opérateur par défaut (`op-settlement`), les trois actions réservées à `op-risk`
-  et `op-auditor` renvoient 403, comme attendu.
+  et `op-auditor` renvoient 403, comme attendu. Les deux requêtes ajoutées ensuite (liste des participants, solde
+  de chaque participant) ont été lancées seules et renvoient 200.
 - **Collection Postman** : non lancée dans Postman. Ses scripts (signature des participants, jeton opérateur, tests
   de statut) ont été rejoués contre la pile locale avec un objet `pm` simulé : paiement signé accepté (201),
-  consultation, position et liste des cycles en 200.
+  consultation, position, liste des cycles, liste des participants et soldes en 200.
 
 ## Limites et écarts assumés
 
