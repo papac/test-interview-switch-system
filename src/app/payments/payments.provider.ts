@@ -8,6 +8,8 @@ import { Clock, CLOCK } from '@vendor/domain';
 import { FEATURE_FLAGS, FeatureFlags, LEDGER, LedgerPort, LOGGER, LoggerPort, TRANSACTION_RUNNER, TransactionRunner } from '@vendor/domain/ports';
 import { DATA_SOURCE } from '@vendor/infrastructure/database/database.module';
 import { PAYMENT_REPOSITORY, PaymentRepository } from './core/application/ports/payment-repository.port';
+import { POSITION_LOCK, PositionLock } from './core/application/ports/position-lock.port';
+import { PostgresPositionLock } from './infrastructure/persistence/postgres-position-lock';
 import { CancelPaymentService } from './core/application/services/cancel-payment.service';
 import { GetPaymentService } from './core/application/services/get-payment.service';
 import { InitiatePaymentService } from './core/application/services/initiate-payment.service';
@@ -20,11 +22,12 @@ import { FindPaymentByReferenceQueryHandler, GetPaymentQueryHandler, ListPayment
 
 export const paymentsProviders: Provider[] = [
   { provide: PAYMENT_REPOSITORY, useFactory: (ds: DataSource) => new TypeOrmPaymentRepository(ds), inject: [DATA_SOURCE] },
+  { provide: POSITION_LOCK, useFactory: (ds: DataSource) => new PostgresPositionLock(ds), inject: [DATA_SOURCE] },
   {
     provide: ResolvePendingPaymentService,
-    useFactory: (r: PaymentRepository, c: CycleRepository, g: CycleGate, l: LedgerPort, o: Outbox, p: ParticipantDirectory, clock: Clock, log: LoggerPort) =>
-      new ResolvePendingPaymentService(r, c, g, l, o, p, clock, log),
-    inject: [PAYMENT_REPOSITORY, CYCLE_REPOSITORY, CYCLE_GATE, LEDGER, OUTBOX, PARTICIPANT_DIRECTORY, CLOCK, LOGGER],
+    useFactory: (r: PaymentRepository, c: CycleRepository, g: CycleGate, l: LedgerPort, o: Outbox, p: ParticipantDirectory, clock: Clock, log: LoggerPort, lock: PositionLock) =>
+      new ResolvePendingPaymentService(r, c, g, l, o, p, clock, log, lock),
+    inject: [PAYMENT_REPOSITORY, CYCLE_REPOSITORY, CYCLE_GATE, LEDGER, OUTBOX, PARTICIPANT_DIRECTORY, CLOCK, LOGGER, POSITION_LOCK],
   },
   {
     provide: InitiatePaymentService,

@@ -5,6 +5,7 @@ import { LedgerPort, LedgerUnavailableError, LoggerPort } from '@vendor/domain/p
 import type { ParticipantDirectory } from '@app/participants';
 import { Payment } from '../../domain/entities/payment.entity';
 import { PaymentRepository } from '../ports/payment-repository.port';
+import { NO_POSITION_LOCK, PositionLock } from '../ports/position-lock.port';
 import { paymentEvent } from './payment-events';
 
 /**
@@ -23,6 +24,7 @@ export class ResolvePendingPaymentService {
     private readonly participants: ParticipantDirectory,
     private readonly clock: Clock,
     private readonly logger: LoggerPort,
+    private readonly positionLock: PositionLock = NO_POSITION_LOCK,
   ) {}
 
   async execute(paymentId: string, allowed: CycleStatus[]): Promise<Payment> {
@@ -43,14 +45,14 @@ export class ResolvePendingPaymentService {
           await this.outbox.enqueue([paymentEvent('payment.rejected', p, p.senderId)]);
           return p;
         }
-        const out = await this.ledger.transfer({
+        const out = await this.positionLock.withLock([p.senderId, p.receiverId!], () => this.ledger.transfer({
           reference: `pay:${p.id}`,
           amount: p.amount,
           source: source.blnkBalanceId,
           destination: destination.blnkBalanceId,
           allowOverdraft: false,
           metadata: { kind: 'payment', paymentId: p.id, reference: p.reference, cycle: cycle.id },
-        });
+        }));
         if (out.kind === 'INSUFFICIENT_FUNDS') {
           p.reject('EXPOSURE_LIMIT_EXCEEDED', now);
           await this.payments.save(p);

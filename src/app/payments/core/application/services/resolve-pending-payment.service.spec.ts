@@ -54,6 +54,35 @@ describe('ResolvePendingPaymentService (re-post)', () => {
   });
 });
 
+describe('ResolvePendingPaymentService (position lock)', () => {
+  it('holds the participants lock only around the ledger write', async () => {
+    const w = await paymentsWorld();
+    const calls: string[] = [];
+    const lock = {
+      withLock: async <T>(ids: string[], fn: () => Promise<T>) => {
+        calls.push(`lock:${[...ids].sort().join(',')}`);
+        const r = await fn();
+        calls.push('unlock');
+        return r;
+      },
+    };
+    const ledger = Object.assign(Object.create(w.ledger), {
+      transfer: async (t: any) => {
+        calls.push(`transfer:${t.reference.split(':')[0]}`);
+        return w.ledger.transfer(t);
+      },
+    });
+    const resolve = new ResolvePendingPaymentService(w.payments, w.cycles, w.gate, ledger, w.outbox, w.participants, w.clock, w.logger, lock);
+    const p = Payment.receive({
+      id: 'p-lock', reference: 'PAY-lock', senderId: 'id-gamma-bank', senderCode: 'gamma-bank', receiverId: 'id-alpha-pay', receiverCode: 'alpha-pay',
+      amount: 10n, currency: 'XOF', type: 'TRANSFER', cycleId: w.cycle.id, idempotencyKey: 'lock', requestHash: 'h', createdAt: w.clock.now(),
+    });
+    await w.payments.insert(p);
+    await resolve.execute(p.id, ['OPEN']);
+    expect(calls).toEqual(['lock:id-alpha-pay,id-gamma-bank', 'transfer:pay', 'unlock']);
+  });
+});
+
 describe('RecoverPendingPaymentsService', () => {
   it('resolves RECEIVED payments older than 10 seconds of open cycles and skips recent ones', async () => {
     const { w, resolve, received } = await setup();
