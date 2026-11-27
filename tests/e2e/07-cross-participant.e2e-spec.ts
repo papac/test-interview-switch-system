@@ -3,8 +3,10 @@
  */
 import { closeDb, query } from '../support/db';
 import { ParticipantClient } from '../support/participant-client';
+import { freshCycle } from '../support/cycle';
 
 describe('07 — accès au paiement d’un autre participant', () => {
+  beforeAll(freshCycle);
   afterAll(closeDb);
 
   it('lets only the parties read, only the sender cancel, and audits the refusals', async () => {

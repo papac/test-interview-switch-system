@@ -5,10 +5,12 @@
 import { closeDb, query } from '../support/db';
 import { ParticipantClient } from '../support/participant-client';
 import { compose, waitForHealthy, waitUntil } from '../support/stack';
+import { freshCycle } from '../support/cycle';
 
 const BLNK = process.env.BLNK_URL ?? 'http://localhost:15001';
 
 describe('13 — récupération après indisponibilité de Blnk', () => {
+  beforeAll(freshCycle);
   afterAll(async () => {
     compose(['start', 'blnk-server']);
     await closeDb();

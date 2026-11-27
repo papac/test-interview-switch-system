@@ -6,8 +6,10 @@ import { closeDb, query } from '../support/db';
 import { blnkBalance, blnkBalanceAt } from '../support/ledger';
 import { OperatorClient } from '../support/operator-client';
 import { ParticipantClient } from '../support/participant-client';
+import { freshCycle } from '../support/cycle';
 
 describe('05 — Blnk = fichier de règlement', () => {
+  beforeAll(freshCycle);
   afterAll(closeDb);
 
   it('matches every Blnk cycle balance with the settlement file, then settles to zero', async () => {

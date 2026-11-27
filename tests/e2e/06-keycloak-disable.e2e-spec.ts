@@ -5,6 +5,7 @@
 import { clearTokenCache } from '../../tools/participant-sim/signing';
 import { ParticipantClient } from '../support/participant-client';
 import { containerStartedAt, KEYCLOAK, waitUntil } from '../support/stack';
+import { freshCycle } from '../support/cycle';
 
 async function adminToken(): Promise<string> {
   const res = await fetch(`${KEYCLOAK}/realms/master/protocol/openid-connect/token`, {
@@ -24,6 +25,7 @@ async function setClientEnabled(clientId: string, enabled: boolean): Promise<voi
 }
 
 describe('06 — participant désactivé dans Keycloak', () => {
+  beforeAll(freshCycle);
   afterAll(async () => {
     await setClientEnabled('gamma-bank', true);
     clearTokenCache();

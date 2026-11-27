@@ -3,6 +3,7 @@
  */
 import { ParticipantClient } from '../support/participant-client';
 import { containerStartedAt, waitUntil } from '../support/stack';
+import { freshCycle } from '../support/cycle';
 
 const UNLEASH = process.env.UNLEASH_URL ?? 'http://localhost:14242';
 const ADMIN = '*:*.dev-unleash-admin-token';
@@ -10,6 +11,7 @@ const toggle = (state: 'on' | 'off') =>
   fetch(`${UNLEASH}/api/admin/projects/default/features/payment-type.merchant/environments/development/${state}`, { method: 'POST', headers: { authorization: ADMIN } });
 
 describe('10 — feature flag en direct', () => {
+  beforeAll(freshCycle);
   afterAll(async () => {
     await toggle('on');
   });

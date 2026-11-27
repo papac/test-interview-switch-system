@@ -5,8 +5,10 @@
 import { randomUUID } from 'node:crypto';
 import { closeDb, query } from '../support/db';
 import { ParticipantClient } from '../support/participant-client';
+import { freshCycle } from '../support/cycle';
 
 describe('02 — rejeu et falsification', () => {
+  beforeAll(freshCycle);
   const alpha = ParticipantClient.for('alpha-pay');
   afterAll(closeDb);
 

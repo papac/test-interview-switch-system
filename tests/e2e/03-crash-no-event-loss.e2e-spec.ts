@@ -16,8 +16,11 @@ describe('03 — arrêt brutal sans perte d’événement', () => {
   it('delivers every recorded event after SIGKILL of the API and of the notifier', async () => {
     const clients = CODES.map((c) => ParticipantClient.for(c));
     await Promise.all(clients.map((c) => c.token()));
+    // Point de départ propre : l'outbox est vidée avant d'effacer la boîte du simulateur,
+    // et la fenêtre observée commence à l'horloge de la base (pas celle de l'hôte).
+    await waitUntil(async () => (await query(`SELECT count(*)::int AS n FROM outbox_events WHERE status = 'PENDING'`))[0].n === 0, 30_000, 500);
     await http('DELETE', `${SIM}/inbox`);
-    const since = new Date(Date.now() - 1000);
+    const [{ since }] = await query(`SELECT now() AS since`);
 
     let stop = false;
     let i = 0;
