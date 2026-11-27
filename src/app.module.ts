@@ -4,6 +4,7 @@ import { AuditController, AuditModule } from '@app/audit';
 import { AuthModule } from '@app/auth';
 import { AdminCyclesController, CyclesModule } from '@app/cycles';
 import { AdminOutboxController, EventsController, NotificationsModule } from '@app/notifications';
+import { AdminPaymentsController, PaymentsController, PaymentsModule } from '@app/payments';
 import { ParticipantOrmEntity, ParticipantsModule } from '@app/participants';
 import { AppConfig } from '@vendor/infrastructure/config/config';
 import { DatabaseModule } from '@vendor/infrastructure/database/database.module';
@@ -20,7 +21,7 @@ export type ProcessRole = 'api' | 'notifier' | 'cycles';
 export class AppModule {
   static forRoot(config: AppConfig, role: ProcessRole): DynamicModule {
     const entities = [ParticipantOrmEntity];
-    const controllers = role === 'api' ? [HealthController, JwksController, AuditController, AdminCyclesController, EventsController, AdminOutboxController] : [HealthController];
+    const controllers = role === 'api' ? [HealthController, JwksController, AuditController, AdminCyclesController, EventsController, AdminOutboxController, PaymentsController, AdminPaymentsController] : [HealthController];
     return {
       module: AppModule,
       imports: [
@@ -33,6 +34,7 @@ export class AppModule {
         ParticipantsModule,
         CyclesModule,
         NotificationsModule.forRoot({ worker: role === 'notifier' }),
+        PaymentsModule,
       ],
       controllers,
       providers: [StartupService],

@@ -10,6 +10,7 @@ x-switch-env: &switch-env
   KEYCLOAK_ISSUER: http://localhost:18080/realms/switch
   KEYCLOAK_INTERNAL_URL: http://keycloak:8080
   SWITCH_KEY_PATH: /keys/switch.private.jwk.json
+  FLAGS_STATIC: payment-type.merchant=alpha-pay,beta-mobile;participant.onboarding=delta-wallet;settlement.usdc=gamma-bank
 
 x-switch-depends: &switch-depends
   postgres: { condition: service_healthy }

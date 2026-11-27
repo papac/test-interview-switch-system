@@ -1,6 +1,8 @@
 import { DynamicModule, Global, Module } from '@nestjs/common';
 import { CLOCK, SystemClock } from '@vendor/domain';
-import { LEDGER } from '@vendor/domain/ports';
+import { FEATURE_FLAGS, LEDGER, LOGGER } from '@vendor/domain/ports';
+import { StaticFlagsAdapter } from '@vendor/infrastructure/adapters/flags/static-flags.adapter';
+import { NestLoggerAdapter } from '@vendor/infrastructure/adapters/logger/logger.adapter';
 import { APP_CONFIG, AppConfig } from '@vendor/infrastructure/config/config';
 import { loadSwitchKey, SWITCH_KEY } from '@vendor/infrastructure/crypto/switch-keys';
 import { BlnkLedgerAdapter } from '@vendor/infrastructure/adapters/ledger/blnk-ledger.adapter';
@@ -17,8 +19,10 @@ export class SharedInfrastructureModule {
         { provide: CLOCK, useClass: SystemClock },
         { provide: LEDGER, useFactory: () => new BlnkLedgerAdapter({ baseUrl: config.blnkUrl, apiKey: config.blnkApiKey }) },
         { provide: SWITCH_KEY, useFactory: () => loadSwitchKey(config.switchKeyPath) },
+        { provide: LOGGER, useClass: NestLoggerAdapter },
+        { provide: FEATURE_FLAGS, useFactory: () => new StaticFlagsAdapter(config.flagsStatic) },
       ],
-      exports: [APP_CONFIG, CLOCK, LEDGER, SWITCH_KEY],
+      exports: [APP_CONFIG, CLOCK, LEDGER, SWITCH_KEY, LOGGER, FEATURE_FLAGS],
     };
   }
 }
