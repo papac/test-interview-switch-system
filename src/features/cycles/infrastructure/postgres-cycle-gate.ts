@@ -1,0 +1,52 @@
+import { DataSource } from 'typeorm';
+import { currentManager } from '../../../shared/infrastructure/database/transaction-runner';
+import { DomainError } from '../../../shared/kernel';
+import { TransactionRunner } from '../../../shared/ports';
+import { CycleGate } from '../application/cycle-gate.port';
+import { Cycle, CycleStatus } from '../domain/cycle';
+import { toCycle } from './typeorm-cycle.repository';
+
+/**
+ * Verrou de cycle sur la ligne `cycles` (entorse assumée, ADR-001) : FOR SHARE pour les écritures de paiement,
+ * FOR UPDATE pour la bascule de clôture. La transaction reste ouverte pendant l'appel à Blnk, ce qui garantit
+ * qu'aucun paiement n'est écrit dans un cycle après sa bascule.
+ */
+export class PostgresCycleGate implements CycleGate {
+  constructor(
+    private readonly ds: DataSource,
+    private readonly runner: TransactionRunner,
+  ) {}
+
+  withCycle<T>(cycleId: string | 'OPEN', allowed: CycleStatus[], fn: (cycle: Cycle) => Promise<T>): Promise<T> {
+    return this.runner.run(async () => {
+      const cycle = await this.lockShared(cycleId);
+      if (!cycle || !allowed.includes(cycle.status)) {
+        throw new DomainError('CYCLE_CLOSED', cycle ? `cycle ${cycle.seq} is ${cycle.status}` : 'no open cycle');
+      }
+      return fn(cycle);
+    });
+  }
+
+  withExclusiveCycle<T>(cycleId: string, fn: (cycle: Cycle) => Promise<T>): Promise<T> {
+    return this.runner.run(async () => {
+      const rows = await currentManager(this.ds).query(`SELECT * FROM cycles WHERE id = $1 FOR UPDATE`, [cycleId]);
+      if (!rows[0]) throw new DomainError('NOT_FOUND', `cycle ${cycleId} not found`);
+      return fn(toCycle(rows[0]));
+    });
+  }
+
+  private async lockShared(cycleId: string | 'OPEN'): Promise<Cycle | null> {
+    const m = currentManager(this.ds);
+    if (cycleId !== 'OPEN') {
+      const rows = await m.query(`SELECT * FROM cycles WHERE id = $1 FOR SHARE`, [cycleId]);
+      return rows[0] ? toCycle(rows[0]) : null;
+    }
+    // Pendant une bascule, la ligne attendue cesse d'être OPEN au moment où le verrou est obtenu :
+    // on relit pour trouver le nouveau cycle ouvert (nouvel instantané en READ COMMITTED).
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const rows = await m.query(`SELECT * FROM cycles WHERE status = 'OPEN' LIMIT 1 FOR SHARE`);
+      if (rows[0]) return toCycle(rows[0]);
+    }
+    return null;
+  }
+}

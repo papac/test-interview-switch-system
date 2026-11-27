@@ -1,0 +1,50 @@
+import { Clock, newId } from '../../../shared/kernel';
+import { LedgerPort } from '../../../shared/ports';
+import type { ParticipantDirectory } from '../../participants';
+import { Cycle } from '../domain/cycle';
+import { CycleRepository } from './cycle-repository.port';
+import { ledgerRefs } from './references';
+
+/**
+ * Prépare le cycle suivant (PENDING) : un solde Blnk par participant actif, crédité de sa limite
+ * d'exposition par une écriture d'octroi depuis @limits (ligne de crédit, ADR-002).
+ * Reprenable : la ligne cycle_balances est enregistrée avant l'octroi, et l'octroi a une référence fixe.
+ */
+export class ProvisionCycleUseCase {
+  constructor(
+    private readonly cycles: CycleRepository,
+    private readonly participants: ParticipantDirectory,
+    private readonly ledger: LedgerPort,
+    private readonly clock: Clock,
+    private readonly ledgerName: string,
+  ) {}
+
+  async execute(): Promise<Cycle> {
+    let cycle = await this.cycles.findPending();
+    if (!cycle) {
+      cycle = Cycle.create(newId(), await this.cycles.nextSeq());
+      await this.cycles.save(cycle);
+    }
+    const ledgerId = await this.ledger.ensureLedger(this.ledgerName);
+    const existing = new Map((await this.cycles.balancesOf(cycle.id)).map((b) => [b.participantId, b]));
+
+    for (const p of await this.participants.listActive()) {
+      let balance = existing.get(p.id);
+      if (!balance) {
+        const blnkBalanceId = await this.ledger.createBalance(ledgerId, { participant: p.code, cycle: cycle.id, cycle_seq: String(cycle.seq) });
+        balance = { cycleId: cycle.id, participantId: p.id, participantCode: p.code, blnkBalanceId, grantedLimit: p.exposureLimit, limitAdjustments: 0 };
+        await this.cycles.saveBalance(balance);
+      }
+      const out = await this.ledger.transfer({
+        reference: ledgerRefs.limitGrant(cycle.id, p.code),
+        amount: balance.grantedLimit,
+        source: ledgerRefs.LIMITS_ACCOUNT,
+        destination: balance.blnkBalanceId,
+        allowOverdraft: true,
+        metadata: { kind: 'limit-grant', cycle: cycle.id, participant: p.code },
+      });
+      if (out.kind === 'INSUFFICIENT_FUNDS') throw new Error('limit grant refused by ledger');
+    }
+    return cycle;
+  }
+}
