@@ -10,13 +10,15 @@ x-switch-env: &switch-env
   KEYCLOAK_ISSUER: http://localhost:18080/realms/switch
   KEYCLOAK_INTERNAL_URL: http://keycloak:8080
   SWITCH_KEY_PATH: /keys/switch.private.jwk.json
-  FLAGS_STATIC: payment-type.merchant=alpha-pay,beta-mobile;participant.onboarding=delta-wallet;settlement.usdc=gamma-bank
+  UNLEASH_URL: http://unleash:4242/api
+  UNLEASH_TOKEN: default:development.dev-unleash-client-token
 
 x-switch-depends: &switch-depends
   postgres: { condition: service_healthy }
   blnk-server: { condition: service_healthy }
   keycloak: { condition: service_healthy }
   keygen: { condition: service_completed_successfully }
+  flags-init: { condition: service_completed_successfully }
 
 x-blnk: &blnk
   image: ghcr.io/blnkfinance/blnk:0.15.6
@@ -124,6 +126,33 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
+
+  unleash:
+    image: unleashorg/unleash-server:6
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/unleash
+      DATABASE_SSL: "false"
+      INIT_ADMIN_API_TOKENS: "*:*.dev-unleash-admin-token"
+      INIT_CLIENT_API_TOKENS: "default:development.dev-unleash-client-token,default:production.dev-unleash-client-token-prod"
+      LOG_LEVEL: warn
+    ports: ["14242:4242"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4242/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  flags-init:
+    image: switch-app:dev
+    command: ["node", "dist/tools/flags-init/init-flags.js"]
+    environment:
+      UNLEASH_URL: http://unleash:4242
+      UNLEASH_ADMIN_TOKEN: "*:*.dev-unleash-admin-token"
+    depends_on:
+      keygen: { condition: service_completed_successfully }
+      unleash: { condition: service_healthy }
 
   switch-api:
     image: switch-app:dev
