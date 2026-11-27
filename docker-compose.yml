@@ -241,6 +241,17 @@ services:
     depends_on:
       loki: { condition: service_healthy }
 
+  # Collection Bruno exécutée dans la pile : docker compose --profile tools run --rm bruno
+  bruno:
+    build: ./infra/bruno
+    image: switch-bruno:dev
+    profiles: ["tools"]
+    volumes:
+      - ./bruno:/collection
+    depends_on:
+      switch-api: { condition: service_healthy }
+      participant-sim: { condition: service_healthy }
+
 volumes:
   pgdata:
   keys:

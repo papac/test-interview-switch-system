@@ -73,6 +73,8 @@ Chaque vérification annoncée est couverte par un test automatisé, rejouable a
 Les collections **Bruno** (`bruno/`, environnement `local`) et **Postman**
 (`postman/switch-reglement.postman_collection.json`, à importer) rejouent ces parcours à la main. Les requêtes des
 participants sont signées par le simulateur, et le jeton opérateur se règle par la variable `operator`.
+La collection Bruno s'exécute aussi dans la pile, sans rien installer : `make bruno`
+(soit `docker compose --profile tools run --rm --build bruno`, environnement `docker`).
 
 ## Choix et architecture
 
@@ -170,10 +172,12 @@ complète passent. Le test dépend de la charge de la machine.
   Blnk (doublons, fonds insuffisants, soldes historiques), jeton Keycloak `private_key_jwt`.
 - **Bout en bout** : les 9 vérifications ci-dessus, plus les feature flags en direct, les positions et limites, la
   traçabilité dans Loki et la récupération après une panne de Blnk.
-- **Collections d'API** : ni Bruno ni Postman n'ont été lancés dans mon environnement. Pour Postman, les scripts
-  (signature des participants, jeton opérateur, tests de statut) ont été rejoués contre la pile locale avec un
-  objet `pm` simulé : paiement signé accepté (201), consultation, position et liste des cycles en 200. Les mêmes
-  parcours sont couverts par les tests e2e, qui utilisent le même code de signature.
+- **Collection Bruno** : exécutée dans la pile par `make bruno` (CLI officielle `@usebruno/cli` dans un conteneur).
+  Les 15 requêtes passent ; avec l'opérateur par défaut (`op-settlement`), les trois actions réservées à `op-risk`
+  et `op-auditor` renvoient 403, comme attendu.
+- **Collection Postman** : non lancée dans Postman. Ses scripts (signature des participants, jeton opérateur, tests
+  de statut) ont été rejoués contre la pile locale avec un objet `pm` simulé : paiement signé accepté (201),
+  consultation, position et liste des cycles en 200.
 
 ## Limites et écarts assumés
 
@@ -194,7 +198,7 @@ complète passent. Le test dépend de la charge de la machine.
 - **Ajout d'un participant en cours de cycle** : non construit. Les participants sont amorcés au démarrage, et
   `delta-wallet` illustre l'onboarding piloté par flag.
 - **Pas de réactivation** d'un participant suspendu côté switch : il faut la base ou Keycloak.
-- **Bruno et Postman** : les collections n'ont pas été exécutées dans leurs outils respectifs (voir plus haut).
+- **Postman** : la collection n'a pas été exécutée dans Postman lui-même (voir plus haut).
 
 ## Ce qui manque, et comment le faire
 

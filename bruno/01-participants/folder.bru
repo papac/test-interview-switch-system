@@ -7,7 +7,8 @@ script:pre-request {
   // signe la requête (X-Signature ES256 sur méthode, chemin, horodatage, clé d'idempotence, empreinte du corps).
   // Le corps envoyé doit être octet pour octet celui qui a été signé : on le remplace par rawBody.
   const axios = require('axios');
-  const url = new URL(req.getUrl().replace('{{api}}', bru.getEnvVar('api')));
+  // Toutes les variables de l'URL ({{api}}, {{paymentId}}…) sont remplacées : le chemin signé doit être le chemin envoyé.
+  const url = new URL(req.getUrl().replace(/\{\{(\w+)\}\}/g, (_, name) => bru.getEnvVar(name) ?? ''));
   const body = req.getMethod() === 'GET' ? undefined : req.getBody() || undefined;
   const r = await axios.post(`${bru.getEnvVar('sim')}/participants/${bru.getEnvVar('participant')}/prepare`, {
     method: req.getMethod(),
