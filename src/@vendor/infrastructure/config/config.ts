@@ -50,7 +50,10 @@ export type AppConfig = {
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
 
-/** Lit et valide la configuration ; échoue au démarrage plutôt que de tourner mal configuré. */
+/**
+ * Lit et vérifie la configuration. Si elle est fausse, le processus s'arrête au
+ * démarrage au lieu de mal fonctionner.
+ */
 export function loadConfig(
   env: Record<string, string | undefined> = process.env,
 ): AppConfig {

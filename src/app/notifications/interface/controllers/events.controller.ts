@@ -3,7 +3,10 @@ import { QueryBus } from '@nestjs/cqrs';
 import { CurrentPrincipal, ParticipantAuth, Principal } from '@app/auth';
 import { ListEventsQuery } from '../queries/list-events.query';
 
-/** Rattrapage des événements d'un participant (complément des webhooks, garantie « aucune perte »). */
+/**
+ * Permet à un participant de récupérer les événements qu'il a manqués, en plus
+ * des webhooks : aucun événement n'est perdu.
+ */
 @Controller('v1/events')
 export class EventsController {
   constructor(private readonly queryBus: QueryBus) {}

@@ -1,6 +1,9 @@
 import { createApp } from './bootstrap';
 
-/** Processus switch-cycles : récupération des paiements en attente et clôtures planifiées (pas d'API publique). */
+/**
+ * Processus switch-cycles : relance les paiements restés en attente et clôture
+ * les cycles à heure fixe. Pas d'API publique.
+ */
 async function main(): Promise<void> {
   const { app, config } = await createApp('cycles');
   await app.listen(config.port, '0.0.0.0');

@@ -3,7 +3,10 @@ import { Principal } from '../entities/principal';
 
 type Owned = { senderId: string; receiverId: string | null };
 
-/** Un participant ne voit que les paiements dont il est émetteur ou récepteur. */
+/**
+ * Un participant ne voit que les paiements dont il est l'émetteur ou le
+ * récepteur.
+ */
 export function assertCanView(principal: Principal, payment: Owned): void {
   if (principal.kind !== 'participant')
     throw new DomainError('FORBIDDEN', 'participant route');

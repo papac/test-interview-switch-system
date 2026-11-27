@@ -3,7 +3,9 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { AUDIT_RECORDER } from '@app/auth';
 import { auditProviders } from './audit.provider';
 
-/** Global : le guard d'autorisation de n'importe quelle fonctionnalité trace ses refus ici. */
+/**
+ * Module global : le guard de n'importe quelle fonctionnalité y note ses refus.
+ */
 @Global()
 @Module({
   imports: [CqrsModule],

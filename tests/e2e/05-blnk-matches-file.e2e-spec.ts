@@ -1,6 +1,7 @@
 /**
- * Vérification jury n°5 : les positions tenues dans Blnk correspondent exactement au fichier de règlement du cycle.
- * Puis les écritures de compensation ramènent chaque position à zéro.
+ * Contrôle n°5 du jury : les positions dans Blnk correspondent exactement au
+ * fichier de règlement du cycle. Ensuite, les écritures de règlement ramènent
+ * chaque position à zéro.
  */
 import { closeDb, query } from '../support/db';
 import { blnkBalance, blnkBalanceAt } from '../support/ledger';

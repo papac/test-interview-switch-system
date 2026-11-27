@@ -6,8 +6,10 @@ import { DueEvent } from '../../core/application/ports/outbox-store.port';
 import { WebhookSender } from '../../core/application/ports/webhook-sender.port';
 
 /**
- * Livraison d'un événement au participant : JSON signé par la clé du switch (JWS détaché, X-Switch-Signature),
- * identifiant et séquence pour la déduplication et l'ordre côté récepteur, trace W3C prolongée.
+ * Envoie un événement au participant : JSON signé avec la clé du switch
+ * (en-tête X-Switch-Signature). L'identifiant et le numéro de séquence
+ * permettent au participant d'ignorer les doublons et de garder l'ordre. La
+ * trace W3C est transmise.
  */
 export class HttpWebhookSender implements WebhookSender {
   private readonly logger = new Logger('notifier');

@@ -41,7 +41,10 @@ export class PaymentsController {
     private readonly queryBus: QueryBus,
   ) {}
 
-  /** Accepté → 201, refusé → 422 (paiement + motif), issue en attente (Blnk indisponible) → 202. */
+  /**
+   * Accepté → 201, refusé → 422 (avec le motif), en attente parce que Blnk ne
+   * répond pas → 202.
+   */
   @Post()
   @ParticipantAuth('payments:send')
   @SignedRequest()

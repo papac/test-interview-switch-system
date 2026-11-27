@@ -1,5 +1,6 @@
 /**
- * Vérification jury n°3 : le service est arrêté brutalement en plein traitement → aucun événement n'est perdu au redémarrage.
+ * Contrôle n°3 du jury : le service est arrêté brutalement en plein travail →
+ * aucun événement n'est perdu au redémarrage.
  */
 import { closeDb, query } from '../support/db';
 import { ParticipantClient } from '../support/participant-client';
@@ -24,8 +25,9 @@ describe('03 — arrêt brutal sans perte d’événement', () => {
   it('delivers every recorded event after SIGKILL of the API and of the notifier', async () => {
     const clients = CODES.map((c) => ParticipantClient.for(c));
     await Promise.all(clients.map((c) => c.token()));
-    // Point de départ propre : l'outbox est vidée avant d'effacer la boîte du simulateur,
-    // et la fenêtre observée commence à l'horloge de la base (pas celle de l'hôte).
+    // On part d'un état propre : on vide l'outbox avant d'effacer la boîte du
+    // simulateur, et la période observée commence à l'heure de la base (pas
+    // celle de la machine).
     await waitUntil(
       async () =>
         (

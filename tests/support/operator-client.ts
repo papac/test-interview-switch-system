@@ -1,6 +1,9 @@
 import { API, http, TOKEN_URL } from './stack';
 
-/** Client back-office pour les tests (client Keycloak `backoffice-e2e`, dev uniquement). */
+/**
+ * Client back-office pour les tests (client Keycloak `backoffice-e2e`, réservé
+ * au développement).
+ */
 export class OperatorClient {
   private constructor(
     readonly username: string,

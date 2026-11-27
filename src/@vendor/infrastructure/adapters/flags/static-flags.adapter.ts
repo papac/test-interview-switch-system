@@ -1,6 +1,9 @@
 import { FeatureFlags, FlagName } from '@vendor/domain/ports';
 
-/** Flags fixés par configuration (`flag=p1,p2;flag2=p3`) : repli quand Unleash n'est pas configuré. */
+/**
+ * Feature flags lus dans la configuration (`flag=p1,p2;flag2=p3`). Utilisé
+ * quand Unleash n'est pas configuré.
+ */
 export class StaticFlagsAdapter implements FeatureFlags {
   private readonly enabled = new Map<string, Set<string>>();
 

@@ -13,7 +13,9 @@ import { runWithContext } from '@vendor/infrastructure/adapters/logger/context';
 import { buildLoggerOptions } from '@vendor/infrastructure/adapters/logger/redaction';
 import { continueTrace } from '@vendor/infrastructure/adapters/logger/traceparent';
 
-/** Ouvre le contexte de corrélation de chaque requête HTTP (trace W3C propagée). */
+/**
+ * Ouvre un contexte de log pour chaque requête HTTP, avec la trace W3C reçue.
+ */
 @Injectable()
 export class CorrelationMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction): void {

@@ -3,7 +3,7 @@ import { Cycle } from '../../domain/entities/cycle.entity';
 import { CycleRepository } from '../ports/cycle-repository.port';
 import { ProvisionCycleService } from './provision-cycle.service';
 
-/** Au démarrage : garantit qu'un cycle est ouvert aux paiements. */
+/** Au démarrage : s'assure qu'un cycle est ouvert aux paiements. */
 export class EnsureOpenCycleService {
   constructor(
     private readonly cycles: CycleRepository,

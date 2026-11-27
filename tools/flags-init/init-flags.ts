@@ -1,9 +1,10 @@
 /**
- * Crée de façon idempotente les feature flags du switch dans Unleash (API admin) :
+ * Crée dans Unleash les feature flags du switch, s'ils n'existent pas déjà :
  *   payment-type.merchant  → alpha-pay, beta-mobile   (nouveau type de paiement)
  *   participant.onboarding → delta-wallet              (nouveau participant)
  *   settlement.usdc        → gamma-bank                (règlement en USDC, simulé)
- * Activés en `development` avec ciblage par participant (contrainte userId IN …) ; désactivés en `production`.
+ * Actifs en `development` pour ces participants seulement ; désactivés en
+ * `production`.
  */
 const URL = process.env.UNLEASH_URL ?? 'http://unleash:4242';
 const TOKEN = process.env.UNLEASH_ADMIN_TOKEN ?? '*:*.dev-unleash-admin-token';

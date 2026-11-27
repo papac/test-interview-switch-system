@@ -9,7 +9,10 @@ import {
   TOKEN_VERIFIER,
 } from './interface/guards/auth.guard';
 
-/** Global : toute route décorée par @ParticipantAuth / @OperatorAuth peut instancier le guard. */
+/**
+ * Module global : toute route marquée @ParticipantAuth ou @OperatorAuth peut
+ * utiliser le guard.
+ */
 @Global()
 @Module({
   imports: [ParticipantsModule],

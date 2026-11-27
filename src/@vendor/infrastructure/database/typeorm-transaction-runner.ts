@@ -4,7 +4,10 @@ import { TransactionRunner } from '@vendor/domain/ports';
 
 const storage = new AsyncLocalStorage<EntityManager>();
 
-/** Manager de la transaction en cours dans ce contexte asynchrone, sinon le manager hors transaction. */
+/**
+ * Renvoie le manager de la transaction en cours, ou le manager normal s'il n'y
+ * a pas de transaction.
+ */
 export function currentManager(ds: DataSource): EntityManager {
   return storage.getStore() ?? ds.manager;
 }

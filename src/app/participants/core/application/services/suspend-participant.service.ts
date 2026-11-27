@@ -3,8 +3,9 @@ import { Participant } from '../../domain/entities/participant.entity';
 import { ParticipantDirectory } from '../ports/participant-directory.port';
 
 /**
- * Suspension côté switch (complément de la désactivation dans Keycloak) : le participant ne peut plus envoyer
- * ni annuler ; ses paiements acceptés restent dans le cycle et il figure au fichier de règlement.
+ * Suspend un participant côté switch (en plus de sa désactivation dans
+ * Keycloak). Il ne peut plus envoyer ni annuler. Ses paiements déjà acceptés
+ * restent dans le cycle et apparaissent dans le fichier de règlement.
  */
 export class SuspendParticipantService {
   constructor(private readonly participants: ParticipantDirectory) {}

@@ -27,6 +27,7 @@ export const auditProviders: Provider[] = [
   { provide: AUDIT_RECORDER, useExisting: TypeOrmAuditRepository },
   { provide: AUDIT_READER, useExisting: TypeOrmAuditRepository },
   listAuditServiceProvider,
-  // Les gestionnaires CQRS sont des providers de classe : le bus les découvre par leurs métadonnées.
+  // Les gestionnaires CQRS sont déclarés comme classes : le bus les trouve
+  // grâce à leurs décorateurs.
   ListAuditQueryHandler,
 ];

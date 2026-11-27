@@ -1,6 +1,9 @@
 import { Query } from './query.base';
 
-/** Gestionnaire de requête : délègue la lecture au service applicatif ou à un modèle de lecture. */
+/**
+ * Base des gestionnaires de lecture : ils passent la demande au service qui lit
+ * les données.
+ */
 export abstract class QueryHandlerBase<Q extends Query = Query, R = unknown> {
   abstract handle(query: Q): Promise<R>;
 

@@ -1,7 +1,8 @@
 /**
- * Génère les clés ES256 de développement (switch + participants simulés) au premier démarrage.
- * Aucune clé n'est commitée : elles vivent dans le volume Docker `keys` et sont copiées dans ./.dev-keys
- * pour les tests et la collection Bruno. Idempotent : une clé existante n'est jamais remplacée.
+ * Génère au premier démarrage les clés ES256 de développement (switch et
+ * participants simulés). Aucune clé n'est commitée : elles sont dans le volume
+ * Docker `keys`, et copiées dans ./.dev-keys pour les tests et les collections
+ * Bruno et Postman. Une clé existante n'est jamais remplacée.
  */
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';

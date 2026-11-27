@@ -7,7 +7,10 @@ export type AuditEntry = {
   reason?: string;
 };
 
-/** Journal d'audit en ajout seul : refus d'accès et actions opérateur (design §9). */
+/**
+ * Journal d'audit, où l'on ne fait qu'ajouter : refus d'accès et actions des
+ * opérateurs.
+ */
 export interface AuditRecorder {
   record(entry: AuditEntry): Promise<void>;
 }

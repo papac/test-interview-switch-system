@@ -39,9 +39,9 @@ export const SIGNATURE_VERIFIER = Symbol('SIGNATURE_VERIFIER');
 export const AUTH_AUDIENCE = Symbol('AUTH_AUDIENCE');
 
 /**
- * Chaîne d'authentification et d'autorisation (design §9) :
- * jeton signé valide → toujours actif chez Keycloak → identité (participant ou opérateur) → rôles → signature.
- * Tout refus d'autorisation est tracé dans le journal d'audit.
+ * Contrôles d'accès, dans l'ordre : jeton valide, toujours actif dans Keycloak,
+ * identité (participant ou opérateur), rôles, puis signature de la requête.
+ * Chaque refus est noté dans le journal d'audit.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {

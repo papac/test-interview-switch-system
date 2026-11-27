@@ -1,4 +1,4 @@
-// Surface publique de la fonctionnalité Notifications.
+// Ce que la fonctionnalité Notifications expose aux autres modules.
 export { OUTBOX } from './core/application/ports/outbox.port';
 export type { Outbox } from './core/application/ports/outbox.port';
 export type {

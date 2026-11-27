@@ -14,7 +14,10 @@ const mask = (p?: PartyDetails) =>
       )
     : undefined;
 
-/** Représentation HTTP d'un paiement : montants en chaînes, données personnelles masquées. */
+/**
+ * Paiement tel que renvoyé par l'API : montants en texte, données personnelles
+ * masquées.
+ */
 export function toPaymentView(p: Payment) {
   const props = p.toProps();
   return {

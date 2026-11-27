@@ -6,7 +6,10 @@ import { TypeOrmTransactionRunner } from '@vendor/infrastructure/database/typeor
 
 export const DATA_SOURCE = Symbol('DATA_SOURCE');
 
-/** Fournit la DataSource TypeORM (rôle applicatif) et le runner transactionnel à toutes les fonctionnalités. */
+/**
+ * Fournit la connexion à la base et l'outil de transaction à toutes les
+ * fonctionnalités.
+ */
 @Global()
 @Module({})
 export class DatabaseModule {

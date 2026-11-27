@@ -7,7 +7,10 @@ const pool = new Pool({
   max: 4,
 });
 
-/** Lecture directe de la base du switch pour les assertions de bout en bout. */
+/**
+ * Lit directement la base du switch pour vérifier les résultats des tests de
+ * bout en bout.
+ */
 export async function query<T = any>(
   sql: string,
   params: unknown[] = [],

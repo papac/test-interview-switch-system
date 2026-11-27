@@ -6,7 +6,10 @@ import {
   PaymentRepository,
 } from '../ports/payment-repository.port';
 
-/** Consultation par un participant : émetteur ou récepteur uniquement ; tout autre accès est refusé et audité. */
+/**
+ * Un participant ne peut consulter un paiement que s'il en est l'émetteur ou le
+ * récepteur. Tout autre accès est refusé et noté dans l'audit.
+ */
 export class GetPaymentService {
   constructor(
     private readonly payments: PaymentRepository,

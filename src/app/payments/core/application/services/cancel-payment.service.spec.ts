@@ -153,7 +153,7 @@ describe('CancelPaymentService', () => {
   it('allows a cancellation that pushes the receiver beyond its own limit, and reports it', async () => {
     const { w, cancel, pay } = await setup();
     const p = await pay(400_000n);
-    // beta dépense ce qu'il a reçu : sa position nette repasse à -1 000 000
+    // beta dépense ce qu'il a reçu : sa position nette revient à -1 000 000.
     const resolve = new ResolvePendingPaymentService(
       w.payments,
       w.cycles,

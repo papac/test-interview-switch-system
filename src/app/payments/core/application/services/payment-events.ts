@@ -1,7 +1,10 @@
 import type { EventType, NewEvent } from '@app/notifications';
 import { Payment } from '../../domain/entities/payment.entity';
 
-/** Données publiées aux participants : aucune donnée personnelle (payer/payee restent dans le switch). */
+/**
+ * Données envoyées aux participants : aucune donnée personnelle (payer et payee
+ * restent dans le switch).
+ */
 export function paymentEvent(
   type: EventType,
   p: Payment,

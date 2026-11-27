@@ -1,4 +1,4 @@
-// Surface publique de la fonctionnalité Participants.
+// Ce que la fonctionnalité Participants expose aux autres modules.
 export { Participant } from './core/domain/entities/participant.entity';
 export type {
   ParticipantProps,

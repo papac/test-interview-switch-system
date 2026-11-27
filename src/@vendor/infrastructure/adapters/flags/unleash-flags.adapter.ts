@@ -10,9 +10,11 @@ export type UnleashOptions = {
 };
 
 /**
- * Feature flags Unleash (design §10) : l'environnement est porté par le jeton client (development / production),
- * le ciblage par participant par une contrainte sur `userId` (= code participant).
- * Rafraîchissement toutes les 5 s ; Unleash injoignable → dernière configuration connue, sinon tout désactivé.
+ * Feature flags lus dans Unleash. L'environnement (development ou production)
+ * dépend du jeton client utilisé. Le ciblage par participant passe par
+ * `userId`, qui vaut le code du participant. Les flags sont relus toutes les 5
+ * s. Si Unleash ne répond pas, on garde la dernière configuration connue ; sans
+ * configuration, tout est désactivé.
  */
 export class UnleashFlagsAdapter implements FeatureFlags {
   private readonly logger = new Logger('flags');

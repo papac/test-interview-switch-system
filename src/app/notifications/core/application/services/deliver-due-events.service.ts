@@ -7,8 +7,9 @@ import { WebhookSender } from '../ports/webhook-sender.port';
 const PARALLELISM = 10;
 
 /**
- * Livre un lot d'événements dus. Les lignes restent verrouillées jusqu'au commit : si le processus est tué
- * en plein envoi, la transaction est annulée et les événements seront relivrés (au moins une fois).
+ * Envoie un lot d'événements à livrer. Les lignes restent verrouillées jusqu'au
+ * commit : si le processus est tué en plein envoi, la transaction est annulée
+ * et les événements seront envoyés à nouveau (au moins une fois).
  */
 export class DeliverDueEventsService {
   constructor(

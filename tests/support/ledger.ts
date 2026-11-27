@@ -1,7 +1,10 @@
 const BLNK = process.env.BLNK_URL ?? 'http://localhost:15001';
 const KEY = process.env.BLNK_API_KEY ?? 'dev-blnk-key-change-me';
 
-/** Lecture directe de Blnk pour les assertions de bout en bout. */
+/**
+ * Lit directement dans Blnk pour vérifier les résultats des tests de bout en
+ * bout.
+ */
 export async function blnkBalance(balanceId: string): Promise<bigint> {
   const res = await fetch(`${BLNK}/balances/${balanceId}`, {
     headers: { 'x-blnk-key': KEY },

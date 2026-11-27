@@ -127,7 +127,10 @@ export class InMemoryOutbox implements Outbox {
   }
 }
 
-/** Verrou de cycle sans base : vérifie seulement le statut autorisé. */
+/**
+ * Verrou de cycle sans base de données : vérifie seulement que le statut est
+ * autorisé.
+ */
 export class FakeCycleGate implements CycleGate {
   constructor(private readonly cycles: InMemoryCycleRepository) {}
   async withCycle<T>(
@@ -190,7 +193,10 @@ export function principalOf(code: string): Principal {
   };
 }
 
-/** Monde de test : 3 participants (+ delta-wallet soumis au flag d'onboarding), un cycle ouvert, limites de 1 000 000. */
+/**
+ * Données de test : 3 participants (plus delta-wallet, soumis au flag
+ * d'onboarding), un cycle ouvert, limites de 1 000 000.
+ */
 export async function paymentsWorld() {
   const clock = new FixedClock(new Date('2026-11-27T10:00:00Z'));
   const ledger = new InMemoryLedger();
@@ -231,7 +237,10 @@ export async function paymentsWorld() {
   };
 }
 
-/** Verrou de clôture en mémoire : une seule clôture à la fois, refus immédiat sinon. */
+/**
+ * Verrou de clôture en mémoire : une seule clôture à la fois, les autres sont
+ * refusées tout de suite.
+ */
 export class InMemoryCloseLock {
   private held = false;
   async withCloseLock<T>(fn: () => Promise<T>): Promise<T> {

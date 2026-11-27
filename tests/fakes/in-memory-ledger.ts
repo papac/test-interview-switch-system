@@ -7,8 +7,9 @@ import {
 } from '@vendor/domain/ports';
 
 /**
- * Ledger en mémoire fidèle aux règles observées sur Blnk : refus si le solde source deviendrait négatif
- * sans `allowOverdraft`, référence unique (DUPLICATE), indicateurs "@x" créés à la volée.
+ * Ledger en mémoire qui suit les mêmes règles que Blnk : refuse un débit qui
+ * rendrait le solde négatif (sauf `allowOverdraft`), refuse une référence déjà
+ * utilisée (DUPLICATE), et crée à la volée les comptes "@x".
  */
 export class InMemoryLedger implements LedgerPort {
   readonly balances = new Map<string, bigint>();

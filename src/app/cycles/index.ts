@@ -1,4 +1,4 @@
-// Surface publique de la fonctionnalité Cycles.
+// Ce que la fonctionnalité Cycles expose aux autres modules.
 export { Cycle } from './core/domain/entities/cycle.entity';
 export type {
   CycleStatus,

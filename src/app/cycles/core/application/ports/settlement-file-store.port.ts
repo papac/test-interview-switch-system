@@ -1,7 +1,7 @@
 export type SettlementFormat = 'JSON' | 'CSV' | 'USDC_INSTRUCTION';
 
 export interface SettlementFileStore {
-  /** Idempotent : un fichier déjà émis pour (cycle, format) n'est jamais remplacé. */
+  /** Un fichier déjà émis pour un cycle et un format n'est jamais remplacé. */
   save(
     cycleId: string,
     format: SettlementFormat,

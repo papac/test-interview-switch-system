@@ -25,10 +25,15 @@ import {
 const ORPHAN_WAIT_MS = 60_000;
 
 /**
- * Clôture d'un cycle pendant que les paiements continuent d'arriver (design §8.3).
- * Machine à états reprenable : chaque étape est idempotente et `closing_step` est enregistré après chacune.
- *   bascule (N → CLOSING, N+1 → OPEN, sous verrou exclusif) → orphelins → reprise des limites
- *   → rapprochement Blnk / paiements (bloquant) → fichier de règlement, CLOSED, CLEARED, événements.
+ * Clôture un cycle pendant que les paiements continuent d'arriver. Chaque étape
+ * peut être rejouée sans rien écrire en double, et `closing_step` est
+ * enregistré après chacune :
+ * 1. bascule : le cycle passe en CLOSING et le suivant s'ouvre (verrou
+ *    exclusif) ;
+ * 2. on termine les paiements restés en attente ;
+ * 3. on reprend les limites accordées ;
+ * 4. on vérifie que Blnk correspond aux paiements (arrêt sinon) ;
+ * 5. fichier de règlement, cycle CLOSED, paiements CLEARED, événements.
  */
 export class CloseCycleService {
   constructor(
@@ -49,8 +54,10 @@ export class CloseCycleService {
   ) {}
 
   /**
-   * Une seule clôture à la fois (verrou de clôture). Un cycle resté CLOSING (processus tué, étape en échec) est repris,
-   * que la demande vienne d'un opérateur ou du planificateur : jamais de cycle bloqué jusqu'à la prochaine échéance.
+   * Une seule clôture à la fois. Si un cycle est resté en CLOSING (processus
+   * tué, étape en échec), on le termine d'abord, que la demande vienne d'un
+   * opérateur ou du planificateur. Un cycle ne reste donc jamais bloqué jusqu'à
+   * la clôture suivante.
    */
   execute(input: {
     trigger: 'SCHEDULE' | 'OPERATOR';
@@ -96,7 +103,10 @@ export class CloseCycleService {
     return this.resume((await this.cycles.findById(open.id))!);
   }
 
-  /** Au démarrage du processus de cycles : reprend une clôture interrompue, sans jamais en lancer une nouvelle. */
+  /**
+   * Au démarrage de switch-cycles : termine une clôture interrompue, sans
+   * jamais en commencer une nouvelle.
+   */
   resumeIfClosing(): Promise<Cycle | null> {
     return this.closeLock.withCloseLock(async () => {
       const closing = await this.cycles.findClosing();
@@ -104,7 +114,9 @@ export class CloseCycleService {
     });
   }
 
-  /** Reprend une clôture interrompue à l'étape suivant la dernière enregistrée. */
+  /**
+   * Reprend une clôture interrompue juste après la dernière étape enregistrée.
+   */
   async resume(cycle: Cycle): Promise<Cycle> {
     this.logger.bindContext({ cycle: String(cycle.seq) });
     const balances = await this.cycles.balancesOf(cycle.id);
@@ -215,7 +227,10 @@ export class CloseCycleService {
     this.logger.info('cycle.step', { step });
   }
 
-  /** Après reprise des limites, le solde de cycle Blnk de chaque participant est exactement sa position nette. */
+  /**
+   * Après la reprise des limites, le solde Blnk de chaque participant doit être
+   * égal à sa position nette.
+   */
   private async ledgerPositions(
     balances: CycleBalance[],
   ): Promise<Map<string, bigint>> {

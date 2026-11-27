@@ -8,9 +8,10 @@ import {
 } from '../../../core/application/ports/audit-reader.port';
 
 /**
- * Écrit directement sur la DataSource (connexion du pool, autocommit) et non dans la transaction courante :
- * un refus doit rester tracé même si la requête qui l'a provoqué échoue ou est annulée.
- * Le rôle applicatif n'a que INSERT/SELECT sur audit_log (migration initiale).
+ * Écrit directement avec une connexion du pool, en dehors de la transaction en
+ * cours : un refus doit rester noté même si la requête qui l'a causé échoue ou
+ * est annulée. Le rôle de l'application peut seulement ajouter et lire dans
+ * audit_log (voir la migration initiale).
  */
 export class TypeOrmAuditRepository implements AuditRecorder, AuditReader {
   constructor(private readonly ds: DataSource) {}

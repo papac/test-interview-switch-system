@@ -6,9 +6,11 @@ import { CycleRepository } from '../ports/cycle-repository.port';
 import { ledgerRefs } from '../../domain/ledger-references';
 
 /**
- * Prépare le cycle suivant (PENDING) : un solde Blnk par participant actif, crédité de sa limite
- * d'exposition par une écriture d'octroi depuis @limits (ligne de crédit, ADR-002).
- * Reprenable : la ligne cycle_balances est enregistrée avant l'octroi, et l'octroi a une référence fixe.
+ * Prépare le cycle suivant (PENDING). Pour chaque participant actif : un solde
+ * dans Blnk, crédité de sa limite par une écriture depuis @limits (ligne de
+ * crédit, voir ADR-002). Peut reprendre après une panne : la ligne
+ * cycle_balances est enregistrée avant l'écriture, et l'écriture a une
+ * référence fixe.
  */
 export class ProvisionCycleService {
   constructor(
@@ -46,7 +48,8 @@ export class ProvisionCycleService {
           grantedLimit: p.exposureLimit,
           limitAdjustments: 0,
         });
-        // Une exécution concurrente a pu enregistrer son propre solde avant nous : l'octroi va au solde enregistré.
+        // Un autre appel en parallèle a pu enregistrer son solde avant nous :
+        // on crédite le solde qui a été enregistré.
         balance = (await this.cycles.balanceOf(cycle.id, p.id))!;
       }
       const out = await this.ledger.transfer({

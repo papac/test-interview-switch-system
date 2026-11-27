@@ -7,8 +7,9 @@ const direction = (net: bigint) =>
   net < 0n ? 'PAY' : net > 0n ? 'RECEIVE' : 'NONE';
 
 /**
- * Fichier de règlement d'un cycle : ce que chaque participant doit (PAY) ou reçoit (RECEIVE).
- * Montants en chaînes entières (XOF), participants triés : le contenu, donc son SHA-256, est déterministe.
+ * Fichier de règlement d'un cycle : ce que chaque participant doit payer (PAY)
+ * ou recevoir (RECEIVE). Montants en texte (XOF entiers) et participants triés
+ * : pour un même cycle, le contenu, et donc son SHA-256, est toujours le même.
  */
 export function buildSettlementFile(
   cycle: CycleRef,
@@ -46,7 +47,10 @@ export function buildSettlementFile(
   return { json, csv, sha256: createHash('sha256').update(json).digest('hex') };
 }
 
-/** Instruction de règlement USDC simulée (flag `settlement.usdc`) : conversion au taux figé de la clôture. */
+/**
+ * Instruction de règlement en USDC, simulée (flag `settlement.usdc`) :
+ * conversion au taux fixé à la clôture.
+ */
 export function buildUsdcInstruction(
   cycle: Omit<CycleRef, 'closedAt'> & Partial<Pick<CycleRef, 'closedAt'>>,
   positions: NetPosition[],

@@ -8,9 +8,10 @@ import { PaymentRepository } from '../ports/payment-repository.port';
 import { paymentEvent } from './payment-events';
 
 /**
- * Annulation par l'émetteur tant que le cycle du paiement est ouvert (design §8.2) : écriture inverse
- * `cancel:{id}` dans Blnk. Le droit d'annuler prime : l'écriture est passée même si elle pousse le récepteur
- * au-delà de sa limite (ADR-002), ce qui est signalé dans les logs.
+ * Annulation par l'émetteur, possible tant que le cycle du paiement est ouvert.
+ * On passe l'écriture inverse `cancel:{id}` dans Blnk. L'annulation passe
+ * toujours, même si elle met le récepteur au-delà de sa limite (voir ADR-002) ;
+ * dans ce cas, on le note dans les logs.
  */
 export class CancelPaymentService {
   constructor(
@@ -94,7 +95,8 @@ export class CancelPaymentService {
         return p;
       },
     );
-    // Contrôle informatif, hors transaction : un échec de lecture ne doit pas annuler une écriture déjà faite dans Blnk.
+    // Simple contrôle pour les logs, hors transaction : s'il échoue, il ne doit
+    // pas annuler l'écriture déjà faite dans Blnk.
     if (receiverBalanceId) {
       try {
         if ((await this.ledger.getBalance(receiverBalanceId)) < 0n) {

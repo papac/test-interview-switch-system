@@ -39,7 +39,10 @@ const FORMATS: Record<
 const operatorId = (p: Principal) =>
   p.kind === 'operator' ? p.userId : 'unknown';
 
-/** Back-office des cycles : clôture et règlement (ops-settlement), consultation (ops-viewer). */
+/**
+ * Back-office des cycles : clôturer et confirmer le règlement (ops-settlement),
+ * consulter (ops-viewer).
+ */
 @Controller('v1/admin/cycles')
 export class AdminCyclesController {
   constructor(

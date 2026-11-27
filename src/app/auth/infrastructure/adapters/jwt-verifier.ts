@@ -5,7 +5,10 @@ import {
   TokenVerifier,
 } from '../../core/application/ports/token.ports';
 
-/** Vérifie signature (JWKS du realm), émetteur, audience et expiration d'un jeton d'accès Keycloak. */
+/**
+ * Vérifie un jeton d'accès Keycloak : signature (clés du realm), émetteur,
+ * audience et date d'expiration.
+ */
 export class JwtVerifier implements TokenVerifier {
   constructor(
     private readonly keys: JWTVerifyGetKey,

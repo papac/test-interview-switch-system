@@ -6,7 +6,10 @@ import { Payment } from '../../core/domain/entities/payment.entity';
 import { toPaymentView } from '../dtos/payment.view';
 import { FindPaymentByReferenceQuery } from '../queries/payment.queries';
 
-/** Support et opérations : retrouver un paiement par sa référence (puis ses logs dans Grafana). */
+/**
+ * Pour le support : retrouver un paiement par sa référence, puis ses logs dans
+ * Grafana.
+ */
 @Controller('v1/admin/payments')
 export class AdminPaymentsController {
   constructor(private readonly queryBus: QueryBus) {}

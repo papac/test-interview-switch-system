@@ -1,5 +1,6 @@
 /**
- * Vérification jury n°7 : un participant tente de consulter ou d'annuler le paiement d'un autre → refus.
+ * Contrôle n°7 du jury : un participant essaie de consulter ou d'annuler le
+ * paiement d'un autre → refus.
  */
 import { closeDb, query } from '../support/db';
 import { ParticipantClient } from '../support/participant-client';

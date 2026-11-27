@@ -34,7 +34,10 @@ export type InitiatePaymentDto = {
   payee?: PartyDetails;
 };
 
-/** Valide le corps d'une demande de paiement ; tout écart → 400 VALIDATION_FAILED. */
+/**
+ * Vérifie le corps d'une demande de paiement. En cas d'erreur : 400
+ * VALIDATION_FAILED.
+ */
 export function parseInitiatePayment(body: unknown): InitiatePaymentDto {
   const r = schema.safeParse(body);
   if (!r.success) {

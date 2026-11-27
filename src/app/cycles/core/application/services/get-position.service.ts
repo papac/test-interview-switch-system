@@ -10,8 +10,9 @@ export type PositionView = {
 };
 
 /**
- * Position d'un participant dans le cycle ouvert, lue dans Blnk (le switch ne tient aucun solde) :
- * disponible = solde de cycle ; position nette = disponible − limite octroyée.
+ * Position d'un participant dans le cycle ouvert, lue dans Blnk (le switch ne
+ * garde aucun solde). Disponible = solde du cycle ; position nette = disponible
+ * − limite accordée.
  */
 export class GetPositionService {
   constructor(

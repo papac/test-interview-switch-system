@@ -44,7 +44,10 @@ type Problem = {
   traceId?: string;
 };
 
-/** Convertit toute erreur en `application/problem+json` (RFC 9457) avec un `code` stable. */
+/**
+ * Transforme toute erreur en réponse JSON standard (RFC 9457), avec un `code`
+ * stable que les participants peuvent tester.
+ */
 @Catch()
 export class ProblemFilter implements ExceptionFilter {
   private readonly logger = new Logger('http');

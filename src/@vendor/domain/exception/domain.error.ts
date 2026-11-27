@@ -1,4 +1,7 @@
-/** Codes d'erreur stables exposés aux participants (problem+json) et utilisés dans le domaine. */
+/**
+ * Codes d'erreur stables, renvoyés aux participants et utilisés dans le
+ * domaine.
+ */
 export type ErrorCode =
   | 'EXPOSURE_LIMIT_EXCEEDED'
   | 'IDEMPOTENCY_CONFLICT'

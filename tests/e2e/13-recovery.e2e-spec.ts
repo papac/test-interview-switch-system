@@ -1,6 +1,6 @@
 /**
- * Review Focus n°1 : Blnk indisponible pendant un paiement → 202 RECEIVED, jamais de double écriture,
- * puis le processus switch-cycles résout le paiement dès que Blnk revient.
+ * Blnk ne répond pas pendant un paiement → 202 RECEIVED, jamais de double
+ * écriture, puis switch-cycles termine le paiement dès que Blnk revient.
  */
 import { closeDb, query } from '../support/db';
 import { ParticipantClient } from '../support/participant-client';

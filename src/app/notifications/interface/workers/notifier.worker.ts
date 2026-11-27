@@ -10,7 +10,10 @@ import { DeliverDueEventsService } from '../../core/application/services/deliver
 const IDLE_MS = 200;
 const ERROR_BACKOFF_MS = 1_000;
 
-/** Boucle du processus `switch-notifier` : livre l'outbox en continu, s'arrête proprement sur SIGTERM. */
+/**
+ * Boucle du processus switch-notifier : envoie les événements en continu et
+ * s'arrête proprement sur SIGTERM.
+ */
 @Injectable()
 export class NotifierWorker
   implements OnApplicationBootstrap, OnApplicationShutdown

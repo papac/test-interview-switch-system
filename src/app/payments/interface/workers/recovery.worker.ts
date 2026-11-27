@@ -2,7 +2,10 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { RecoverPendingPaymentsService } from '../../core/application/services/recover-pending-payments.service';
 
-/** Processus switch-cycles : toutes les 5 s, résout les paiements restés RECEIVED. */
+/**
+ * Processus switch-cycles : toutes les 5 s, termine les paiements restés
+ * RECEIVED.
+ */
 @Injectable()
 export class RecoveryWorker {
   private readonly logger = new Logger('recovery');

@@ -17,9 +17,10 @@ export type BlnkOptions = {
 type BlnkResponse = { status: number; body: any };
 
 /**
- * Adaptateur Blnk (design §6). Toutes les écritures sont synchrones (`skip_queue: true`) :
- * Blnk décide sous son verrou de solde et renvoie l'issue dans la réponse HTTP.
- * Réponses observées sur 0.15.6 : 201 APPLIED, 400 TXN_INSUFFICIENT_FUNDS, 409 TXN_DUPLICATE_REFERENCE.
+ * Accès à Blnk. Toutes les écritures sont synchrones (`skip_queue: true`) :
+ * Blnk décide tout de suite et donne le résultat dans la réponse HTTP. Réponses
+ * constatées avec Blnk 0.15.6 : 201 APPLIED, 400 TXN_INSUFFICIENT_FUNDS, 409
+ * TXN_DUPLICATE_REFERENCE.
  */
 export class BlnkLedgerAdapter implements LedgerPort {
   private readonly logger = new Logger('ledger');

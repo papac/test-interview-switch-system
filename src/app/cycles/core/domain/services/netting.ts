@@ -7,8 +7,9 @@ export type NettablePayment = {
 };
 
 /**
- * Compensation multilatérale : position nette = reçus − envoyés, par participant.
- * `participants` force la présence (à zéro) de ceux qui n'ont aucun paiement.
+ * Compensation : position nette d'un participant = ce qu'il a reçu − ce qu'il a
+ * envoyé. Les participants donnés dans `participants` apparaissent même sans
+ * paiement (position à zéro).
  */
 export function computeNetPositions(
   payments: NettablePayment[],
@@ -22,7 +23,10 @@ export function computeNetPositions(
   return positions;
 }
 
-/** Invariant d'une chambre de compensation fermée : la somme des positions nettes est nulle. */
+/**
+ * Contrôle : la somme des positions nettes de tous les participants vaut
+ * toujours zéro.
+ */
 export function assertZeroSum(positions: Map<string, bigint>): void {
   let sum = 0n;
   for (const v of positions.values()) sum += v;

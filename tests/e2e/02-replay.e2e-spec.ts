@@ -1,6 +1,7 @@
 /**
- * Vérification jury n°2 : une requête valide rejouée n'a aucun effet nouveau.
- * Et personne ne peut falsifier (corps modifié) ni rejouer hors fenêtre (horodatage expiré).
+ * Contrôle n°2 du jury : une requête valide envoyée deux fois n'a aucun effet
+ * la deuxième fois. Personne ne peut non plus modifier le corps, ni renvoyer
+ * une requête trop ancienne (horodatage expiré).
  */
 import { randomUUID } from 'node:crypto';
 import { closeDb, query } from '../support/db';

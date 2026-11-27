@@ -1,8 +1,9 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * Schéma initial (design §7). Aucun solde n'est stocké ici : les positions vivent dans Blnk.
- * `cycle_balances.granted_limit` est le paramètre de limite du cycle, miroir de l'écriture d'octroi Blnk.
+ * Schéma initial. Aucun solde n'est stocké ici : les positions sont dans Blnk.
+ * `cycle_balances.granted_limit` est la limite accordée pour le cycle, copie de
+ * l'écriture faite dans Blnk.
  */
 export class Initial1764230400000 implements MigrationInterface {
   name = 'Initial1764230400000';
@@ -135,7 +136,8 @@ export class Initial1764230400000 implements MigrationInterface {
       CREATE INDEX audit_log_at ON audit_log (at);
     `);
 
-    // Rôle applicatif : le journal d'audit est en ajout seul (INSERT/SELECT, jamais UPDATE/DELETE).
+    // Le rôle de l'application peut seulement ajouter et lire le journal
+    // d'audit, jamais le modifier ni le supprimer.
     await q.query(`
       DO $$ BEGIN
         IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'switch_app') THEN

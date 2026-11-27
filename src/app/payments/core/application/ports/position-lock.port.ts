@@ -1,11 +1,15 @@
 /**
- * Sérialise, dans la transaction courante, les écritures ledger qui touchent les mêmes participants.
- * Mesuré (docs/performance.md) : quand deux transactions se disputent un solde, Blnk attend son propre verrou
- * avec un délai de reprise (~1 s) ; faire la queue avant Blnk ramène chaque écriture à son coût réel (~6 ms).
- * Blnk reste seul juge de la limite : ce verrou ne lit aucun solde.
+ * Fait passer une par une les écritures Blnk qui touchent les mêmes
+ * participants. Mesuré (docs/performance.md) : quand deux écritures visent le
+ * même solde, Blnk fait attendre la seconde environ 1 s. En faisant la queue
+ * avant Blnk, chaque écriture ne coûte que son vrai temps (~6 ms). Ce verrou ne
+ * lit aucun solde : c'est toujours Blnk qui décide de la limite.
  */
 export interface PositionLock {
-  /** Exécute `fn` (l'écriture ledger seule) en exclusion mutuelle sur ces participants, puis libère aussitôt. */
+  /**
+   * Exécute `fn` (l'écriture Blnk seule) en tenant le verrou de ces
+   * participants, puis le libère aussitôt.
+   */
   withLock<T>(participantIds: string[], fn: () => Promise<T>): Promise<T>;
 }
 

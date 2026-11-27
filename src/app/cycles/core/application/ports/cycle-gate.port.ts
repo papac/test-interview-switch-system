@@ -1,9 +1,10 @@
 import { Cycle, CycleStatus } from '../../domain/entities/cycle.entity';
 
 /**
- * Verrou de cycle (design §8.1, §8.3). Les paiements et annulations tiennent un verrou partagé sur la ligne
- * du cycle pendant leur écriture ; la bascule de clôture prend un verrou exclusif et attend leur fin.
- * Aucun paiement ne peut donc être écrit dans un cycle après sa bascule.
+ * Verrou sur le cycle. Les paiements et les annulations prennent un verrou
+ * partagé sur la ligne du cycle pendant leur écriture. La bascule de clôture
+ * prend un verrou exclusif et attend qu'ils aient fini. Ainsi, aucun paiement
+ * ne peut entrer dans un cycle après sa bascule.
  */
 export interface CycleGate {
   withCycle<T>(

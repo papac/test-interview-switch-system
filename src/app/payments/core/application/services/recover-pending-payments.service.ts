@@ -6,9 +6,10 @@ import { ResolvePendingPaymentService } from './resolve-pending-payment.service'
 const STALE_AFTER_MS = 10_000;
 
 /**
- * Récupération des paiements restés RECEIVED (Blnk indisponible, processus tué entre Blnk et le commit) :
- * re-post avec la même référence sous le verrou du cycle ouvert (design §8.4). Les paiements d'un cycle
- * en clôture sont résolus par la clôture elle-même (étape ORPHANS_RESOLVED).
+ * Reprend les paiements restés RECEIVED (Blnk ne répondait pas, ou le processus
+ * a été tué entre Blnk et l'enregistrement). On renvoie l'écriture avec la même
+ * référence, sous le verrou du cycle ouvert. Les paiements d'un cycle en
+ * clôture sont repris par la clôture elle-même (étape ORPHANS_RESOLVED).
  */
 export class RecoverPendingPaymentsService {
   constructor(

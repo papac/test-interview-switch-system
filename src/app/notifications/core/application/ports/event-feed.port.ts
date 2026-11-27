@@ -1,6 +1,9 @@
 import { EventEnvelope } from '../../domain/entities/outbox-event';
 
-/** Rattrapage : un participant relit tout événement qui le concerne après un numéro de séquence. */
+/**
+ * Un participant peut relire tous ses événements après un numéro de séquence
+ * donné.
+ */
 export interface EventFeed {
   listForParticipant(
     participantId: string,

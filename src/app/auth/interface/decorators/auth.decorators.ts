@@ -18,7 +18,10 @@ import {
   SIGNED_REQUEST,
 } from './auth-metadata';
 
-/** Route réservée aux participants (machine à machine) détenant tous les rôles listés. */
+/**
+ * Route réservée aux participants (appels serveur à serveur) qui ont tous les
+ * rôles listés.
+ */
 export const ParticipantAuth = (...roles: ParticipantRole[]) =>
   applyDecorators(
     SetMetadata(AUTH_REQUIREMENT, {
@@ -28,7 +31,10 @@ export const ParticipantAuth = (...roles: ParticipantRole[]) =>
     UseGuards(AuthGuard),
   );
 
-/** Route réservée aux opérateurs du back-office détenant l'un des rôles listés. */
+/**
+ * Route réservée aux opérateurs du back-office qui ont au moins un des rôles
+ * listés.
+ */
 export const OperatorAuth = (...roles: OperatorRole[]) =>
   applyDecorators(
     SetMetadata(AUTH_REQUIREMENT, {
@@ -38,10 +44,13 @@ export const OperatorAuth = (...roles: OperatorRole[]) =>
     UseGuards(AuthGuard),
   );
 
-/** Exige une requête signée par la clé du participant (intégrité + anti-rejeu). */
+/**
+ * Exige une requête signée avec la clé du participant (contenu non modifié, pas
+ * de rejeu).
+ */
 export const SignedRequest = () => SetMetadata(SIGNED_REQUEST, true);
 
-/** Nom d'action utilisé dans le journal d'audit. */
+/** Nom de l'action écrit dans le journal d'audit. */
 export const AuditAction = (action: string) =>
   SetMetadata(AUDIT_ACTION, action);
 

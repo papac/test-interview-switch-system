@@ -14,7 +14,7 @@ export type NewEvent = {
   paymentRef?: string;
 };
 
-/** Corps envoyé au participant (webhook) et renvoyé par GET /v1/events. */
+/** Contenu envoyé au participant par webhook, et renvoyé par GET /v1/events. */
 export type EventEnvelope = {
   id: string;
   seq: number;

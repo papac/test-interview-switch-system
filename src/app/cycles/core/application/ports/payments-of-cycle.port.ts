@@ -1,11 +1,18 @@
 /**
- * Ce dont la clôture a besoin des paiements d'un cycle. Port détenu par cycles, implémenté par payments :
- * cycles ne dépend jamais de payments (la racine de composition câble l'adaptateur).
+ * Ce que la clôture doit savoir des paiements d'un cycle. Le module cycles
+ * définit cette interface et le module payments la remplit : cycles ne dépend
+ * donc jamais de payments.
  */
 export interface PaymentsOfCycle {
-  /** Résout les paiements encore RECEIVED du cycle (cycle OPEN ou CLOSING) ; renvoie le nombre restant. */
+  /**
+   * Termine les paiements encore RECEIVED du cycle (ouvert ou en clôture) et
+   * renvoie combien il en reste.
+   */
   resolvePending(cycleId: string): Promise<number>;
-  /** Positions nettes calculées depuis les paiements acceptés (hors annulés), par participant. */
+  /**
+   * Position nette de chaque participant, calculée à partir des paiements
+   * acceptés (sans les annulés).
+   */
   netPositions(cycleId: string): Promise<Map<string, bigint>>;
   markCleared(cycleId: string): Promise<number>;
   markSettled(cycleId: string): Promise<number>;

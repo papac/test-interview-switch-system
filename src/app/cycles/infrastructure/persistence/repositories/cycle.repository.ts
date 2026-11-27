@@ -42,7 +42,7 @@ const toBalance = (r: any): CycleBalance => ({
   limitAdjustments: Number(r.limit_adjustments),
 });
 
-/** Requêtes SQL explicites via le manager TypeORM de la transaction courante. */
+/** Requêtes SQL écrites à la main, exécutées dans la transaction en cours. */
 export class TypeOrmCycleRepository implements CycleRepository {
   constructor(private readonly ds: DataSource) {}
 

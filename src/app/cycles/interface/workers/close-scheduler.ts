@@ -9,7 +9,10 @@ import { CronJob } from 'cron';
 import { APP_CONFIG, AppConfig } from '@vendor/infrastructure/config/config';
 import { CloseCycleService } from '../../core/application/services/close-cycle.service';
 
-/** Processus switch-cycles : reprend une clôture interrompue au démarrage, puis clôture selon CYCLE_CLOSE_CRON (UTC). */
+/**
+ * Processus switch-cycles : au démarrage, termine une clôture interrompue, puis
+ * clôture selon CYCLE_CLOSE_CRON (heure UTC).
+ */
 @Injectable()
 export class CloseScheduler implements OnApplicationBootstrap {
   private readonly logger = new Logger('cycles');
@@ -29,7 +32,8 @@ export class CloseScheduler implements OnApplicationBootstrap {
           'cycle.close_resumed',
         );
     } catch (e) {
-      // CYCLE_CLOSED : une autre instance tient le verrou de clôture et s'en occupe.
+      // CYCLE_CLOSED : une autre instance a déjà le verrou de clôture et s'en
+      // charge.
       this.logger.warn(
         { err: (e as Error).message },
         'cycle.close_resume_skipped',

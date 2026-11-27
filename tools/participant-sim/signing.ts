@@ -1,6 +1,7 @@
 /**
- * Côté participant (simulé) : obtention du jeton Keycloak par `private_key_jwt` et signature des requêtes.
- * Partagé par le simulateur, les tests de bout en bout et le banc de charge.
+ * Côté participant simulé : obtenir le jeton Keycloak avec `private_key_jwt` et
+ * signer les requêtes. Utilisé par le simulateur, les tests de bout en bout et
+ * le banc de charge.
  */
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -50,7 +51,10 @@ export function clientAssertion(
   );
 }
 
-/** Jeton d'accès du participant (client credentials), mis en cache jusqu'à 30 s avant son expiration. */
+/**
+ * Jeton d'accès du participant (client credentials), gardé en cache jusqu'à 30
+ * s avant son expiration.
+ */
 export async function fetchParticipantToken(
   code: string,
   opts: TokenOptions,
@@ -94,7 +98,10 @@ export function clearTokenCache(): void {
   tokenCache.clear();
 }
 
-/** En-têtes d'une requête signée : X-Timestamp (secondes epoch), Idempotency-Key, X-Signature (JWS détaché). */
+/**
+ * En-têtes d'une requête signée : X-Timestamp (secondes depuis 1970),
+ * Idempotency-Key et X-Signature.
+ */
 export function signRequestHeaders(
   code: string,
   keysDir: string,

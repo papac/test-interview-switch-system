@@ -51,7 +51,10 @@ export class TypeOrmPaymentRepository implements PaymentRepository {
     return Number(row!.n);
   }
 
-  /** ON CONFLICT DO NOTHING attend la fin d'une insertion concurrente de la même clé avant de conclure au conflit. */
+  /**
+   * Avec ON CONFLICT DO NOTHING, Postgres attend la fin d'une insertion en
+   * cours avec la même clé avant de conclure au conflit.
+   */
   async insert(p: Payment): Promise<'INSERTED' | 'CONFLICT'> {
     const x = p.toProps();
     const rows = await this.q(

@@ -16,7 +16,7 @@ export const OPERATOR_ROLES: OperatorRole[] = [
   'ops-admin',
 ];
 
-/** Identité vérifiée de l'appelant, construite à partir du jeton Keycloak. */
+/** Identité vérifiée de l'appelant, tirée du jeton Keycloak. */
 export type Principal =
   | {
       kind: 'participant';

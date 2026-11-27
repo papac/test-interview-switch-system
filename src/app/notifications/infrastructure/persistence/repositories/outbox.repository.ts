@@ -17,10 +17,11 @@ import {
 } from '../../../core/domain/entities/outbox-event';
 
 /**
- * Outbox transactionnelle sur Postgres.
- * Séquence par participant : `participant_event_seq` est verrouillée par l'UPDATE jusqu'au commit, donc l'ordre
- * des numéros suit l'ordre des commits (un lecteur du flux ne « saute » jamais un événement encore invisible).
- * Les verrous sont pris par participant trié, pour éviter les interblocages entre A→B et B→A.
+ * Outbox stockée dans Postgres, avec une séquence par participant. La ligne
+ * `participant_event_seq` reste verrouillée jusqu'au commit, donc les numéros
+ * suivent l'ordre des commits : un lecteur ne saute jamais un événement pas
+ * encore visible. Les verrous sont pris dans l'ordre des participants, pour
+ * éviter que deux transactions A→B et B→A s'attendent mutuellement.
  */
 export class TypeOrmOutboxRepository implements Outbox, OutboxStore, EventFeed {
   constructor(private readonly ds: DataSource) {}
@@ -130,7 +131,8 @@ export class TypeOrmOutboxRepository implements Outbox, OutboxStore, EventFeed {
   }
 
   async replay(eventId: string): Promise<boolean> {
-    // Pour un UPDATE, le driver TypeORM/pg renvoie [lignes, nombre affecté].
+    // Pour un UPDATE, le driver pg renvoie [lignes, nombre de lignes
+    // modifiées].
     const [, affected] = (await this.q(
       `UPDATE outbox_events SET status = 'PENDING', attempts = 0, next_attempt_at = now() WHERE id = $1 AND status = 'DEAD'`,
       [eventId],

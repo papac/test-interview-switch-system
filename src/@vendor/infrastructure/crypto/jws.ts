@@ -9,10 +9,11 @@ import {
 } from 'node:crypto';
 
 /**
- * Primitives de signature ES256 (JWS compact, charge détachée — RFC 7515 annexe F).
- * Utilisées pour : la signature des requêtes des participants (vérifiée par le switch),
- * les assertions client `private_key_jwt` vers Keycloak, et la signature des webhooks du switch.
- * Implémentation synchrone (node:crypto) : utilisable dans les hooks synchrones du banc de charge.
+ * Fonctions de signature ES256 (JWS à contenu détaché, RFC 7515 annexe F).
+ * Trois usages : vérifier les requêtes signées des participants, créer les
+ * assertions `private_key_jwt` envoyées à Keycloak, et signer les webhooks du
+ * switch. Le code est synchrone (node:crypto) pour servir aussi dans le banc de
+ * charge.
  */
 export type Jwk = JsonWebKey & { kid: string; alg?: string };
 
@@ -23,7 +24,10 @@ export function sha256b64url(data: Buffer | string): string {
   return createHash('sha256').update(data).digest('base64url');
 }
 
-/** Chaîne signée par le participant : méthode, chemin, horodatage, clé d'idempotence et empreinte du corps. */
+/**
+ * Texte signé par le participant : méthode, chemin, horodatage, clé
+ * d'idempotence et empreinte du corps.
+ */
 export function canonicalString(
   method: string,
   path: string,
@@ -75,7 +79,10 @@ export function signDetached(payload: string, privateJwk: Jwk): string {
   return `${h}..${signInput(`${h}.${b64url(payload)}`, privateJwk)}`;
 }
 
-/** Vrai si `jws` signe `payload` avec l'une des clés publiques fournies (sélection par `kid`). */
+/**
+ * Vrai si `jws` est une signature valide de `payload` par l'une des clés
+ * publiques données (choisie par son `kid`).
+ */
 export function verifyDetached(
   jws: string,
   payload: string,
@@ -127,7 +134,10 @@ export function verifyCompactJwt(
   }
 }
 
-/** Partie publique d'une clé privée JWK (pour publier un JWKS). */
+/**
+ * Garde seulement la partie publique d'une clé privée JWK, pour pouvoir la
+ * publier.
+ */
 export function publicJwkOf(privateJwk: Jwk): Jwk {
   const { kty, crv, x, y, kid } = privateJwk;
   return { kty, crv, x, y, kid, alg: 'ES256', use: 'sig' } as Jwk;

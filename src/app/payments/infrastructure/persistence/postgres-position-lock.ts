@@ -6,9 +6,10 @@ import {
 import { PositionLock } from '../../core/application/ports/position-lock.port';
 
 /**
- * Verrous consultatifs Postgres de session (pg_advisory_lock), pris dans l'ordre des identifiants (pas
- * d'interblocage) sur la connexion de la transaction courante, et libérés dès la fin de l'écriture ledger :
- * la section sérialisée se limite au temps de service de Blnk. Connexion perdue (crash) → verrous libérés par Postgres.
+ * Verrous Postgres (pg_advisory_lock) pris sur la connexion de la transaction
+ * en cours. Ils sont pris dans l'ordre des identifiants, pour éviter que deux
+ * paiements s'attendent mutuellement, et libérés dès que l'écriture Blnk est
+ * finie. Si la connexion est perdue (crash), Postgres libère les verrous.
  */
 export class PostgresPositionLock implements PositionLock {
   constructor(private readonly ds: DataSource) {}

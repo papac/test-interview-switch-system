@@ -1,5 +1,6 @@
-// Fixture volontairement fautive : un fichier de domaine qui dépend de l'ORM.
-// Le test d'architecture vérifie que dependency-cruiser la détecte (démonstration en restitution).
+// Fichier volontairement fautif : du code de domaine qui dépend de l'ORM. Le
+// test d'architecture vérifie que dependency-cruiser le détecte (montré pendant
+// la démo).
 import { Entity } from 'typeorm';
 
 export const forbidden = Entity;

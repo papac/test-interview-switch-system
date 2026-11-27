@@ -32,7 +32,10 @@ import { StartupService } from './startup.service';
 
 export type ProcessRole = 'api' | 'notifier' | 'cycles';
 
-/** Racine de composition : assemble les fonctionnalités selon le processus (API, notifier, cycles). */
+/**
+ * Module racine. Choisit les fonctionnalités à charger selon le processus lancé
+ * : API, notifier ou cycles.
+ */
 @Module({})
 export class AppModule {
   static forRoot(config: AppConfig, role: ProcessRole): DynamicModule {

@@ -14,8 +14,9 @@ import { DomainError } from '@vendor/domain';
 import { AdjustLimitCommand } from '../commands/adjust-limit.command';
 
 /**
- * Gestion du risque (ops-risk) : limite d'exposition d'un participant (appliquée immédiatement au cycle ouvert)
- * et suspension côté switch. Placé ici et non dans participants : auth dépend déjà de participants.
+ * Gestion du risque (ops-risk) : changer la limite d'un participant (prise en
+ * compte tout de suite dans le cycle ouvert) et le suspendre. Ce contrôleur est
+ * ici plutôt que dans participants, car auth dépend déjà de participants.
  */
 @Controller('v1/admin/participants')
 export class AdminLimitsController {

@@ -1,6 +1,7 @@
 /**
- * Port vers le ledger (Blnk). Vocabulaire comptable neutre : soldes et transferts.
- * `source` / `destination` : identifiant de solde ou indicateur interne ("@limits").
+ * Ce que le switch attend du ledger (Blnk) : des soldes et des transferts.
+ * `source` et `destination` sont un identifiant de solde ou un compte interne
+ * comme "@limits".
  */
 export interface LedgerTransfer {
   reference: string;
@@ -16,7 +17,10 @@ export type TransferOutcome =
   | { kind: 'INSUFFICIENT_FUNDS' }
   | { kind: 'DUPLICATE' };
 
-/** Le ledger n'a pas répondu de façon exploitable (timeout, 5xx, réseau) : l'issue est inconnue. */
+/**
+ * Le ledger n'a pas donné de réponse claire (timeout, erreur 5xx, réseau) : on
+ * ne sait pas si l'écriture a eu lieu.
+ */
 export class LedgerUnavailableError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options);

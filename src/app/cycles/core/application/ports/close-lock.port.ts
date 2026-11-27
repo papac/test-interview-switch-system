@@ -1,6 +1,7 @@
 /**
- * Exclusion mutuelle des clôtures, tous processus confondus (API : clôture opérateur ; switch-cycles : cron et
- * reprise au démarrage). Une clôture déjà en cours → refus immédiat (409 CYCLE_CLOSED), jamais d'attente.
+ * Empêche deux clôtures en même temps, quel que soit le processus qui les lance
+ * (opérateur via l'API, ou switch-cycles). Si une clôture est déjà en cours, on
+ * refuse tout de suite (409 CYCLE_CLOSED) au lieu d'attendre.
  */
 export interface CloseLock {
   withCloseLock<T>(fn: () => Promise<T>): Promise<T>;

@@ -3,8 +3,9 @@ const MAX_DELAY_MS = 3_600_000;
 const GIVE_UP_AFTER_MS = 24 * 3_600_000;
 
 /**
- * Délai avant la prochaine tentative de livraison : exponentiel (1 s, 2 s, 4 s…) plafonné à 1 h.
- * `null` quand l'événement échoue depuis plus de 24 h : il passe DEAD et un opérateur peut le rejouer.
+ * Délai avant le prochain essai d'envoi : il double à chaque fois (1 s, 2 s, 4
+ * s…) sans dépasser 1 h. Renvoie `null` quand l'événement échoue depuis plus de
+ * 24 h : il passe DEAD et un opérateur peut le relancer.
  */
 export function nextAttemptDelay(
   attempts: number,

@@ -1,7 +1,7 @@
 /**
- * Exécute `fn` dans une transaction de base de données.
- * La transaction courante est portée par le contexte asynchrone : les repositories l'utilisent
- * sans qu'on la passe en paramètre, et un appel imbriqué rejoint la transaction existante.
+ * Exécute `fn` dans une transaction de base de données. La transaction en cours
+ * suit l'appel automatiquement : les repositories l'utilisent sans la recevoir
+ * en paramètre, et un appel imbriqué réutilise la même transaction.
  */
 export interface TransactionRunner {
   run<T>(fn: () => Promise<T>): Promise<T>;

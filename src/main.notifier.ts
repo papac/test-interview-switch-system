@@ -1,6 +1,9 @@
 import { createApp } from './bootstrap';
 
-/** Processus switch-notifier : livre l'outbox par webhooks signés (pas d'API publique, santé sur PORT). */
+/**
+ * Processus switch-notifier : envoie les événements en attente aux participants
+ * par webhook. Pas d'API publique, seulement un point de santé.
+ */
 async function main(): Promise<void> {
   const { app, config } = await createApp('notifier');
   await app.listen(config.port, '0.0.0.0');

@@ -1,6 +1,6 @@
 /**
- * Vérification jury n°8 : un opérateur du back-office sans le bon rôle tente une action réservée →
- * refus, et la tentative est tracée.
+ * Contrôle n°8 du jury : un opérateur sans le bon rôle tente une action
+ * réservée → refus, et la tentative est notée dans l'audit.
  */
 import { closeDb, query } from '../support/db';
 import { OperatorClient } from '../support/operator-client';

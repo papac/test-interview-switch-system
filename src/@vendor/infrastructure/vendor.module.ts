@@ -11,7 +11,10 @@ import {
 } from '@vendor/infrastructure/crypto/switch-keys';
 import { BlnkLedgerAdapter } from '@vendor/infrastructure/adapters/ledger/blnk-ledger.adapter';
 
-/** Adaptateurs partagés par toutes les fonctionnalités : configuration, horloge, ledger, clé du switch. */
+/**
+ * Services communs à toutes les fonctionnalités : configuration, horloge,
+ * ledger et clé du switch.
+ */
 @Global()
 @Module({})
 export class SharedInfrastructureModule {

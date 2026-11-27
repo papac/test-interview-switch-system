@@ -1,5 +1,6 @@
 /**
- * Positions lues dans Blnk et limite d'exposition modifiée en direct par un opérateur ops-risk.
+ * Positions lues dans Blnk, et limite modifiée en direct par un opérateur
+ * ops-risk.
  */
 import { OperatorClient } from '../support/operator-client';
 import { ParticipantClient } from '../support/participant-client';

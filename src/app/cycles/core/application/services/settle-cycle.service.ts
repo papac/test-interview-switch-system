@@ -11,9 +11,10 @@ import { CycleRepository } from '../ports/cycle-repository.port';
 import { PaymentsOfCycle } from '../ports/payments-of-cycle.port';
 
 /**
- * Écritures de compensation (design §8.3, étape 6), déclenchées quand l'agent de règlement confirme
- * l'échange réel des fonds (simulé par un opérateur ops-settlement) : chaque solde de cycle revient à zéro
- * contre le compte de règlement du cycle, qui revient lui-même à zéro. Rejouable : un solde déjà à zéro est ignoré.
+ * Écritures de règlement, lancées quand l'argent a réellement été échangé (ici,
+ * confirmé par un opérateur ops-settlement). Chaque solde de cycle revient à
+ * zéro contre le compte de règlement du cycle, qui revient lui aussi à zéro.
+ * Peut être relancé : un solde déjà à zéro est ignoré.
  */
 export class SettleCycleService {
   constructor(

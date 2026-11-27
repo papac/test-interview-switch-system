@@ -17,7 +17,10 @@ export class StartupService {
     private readonly ensureOpenCycle: EnsureOpenCycleService,
   ) {}
 
-  /** Amorce les participants fictifs et garantit un cycle ouvert (idempotent, sûr en cas de redémarrage). */
+  /**
+   * Crée les participants de démo s'ils manquent et s'assure qu'un cycle est
+   * ouvert. Peut être relancé sans risque.
+   */
   async bootstrapApi(): Promise<void> {
     const created = await seedParticipants(this.participants);
     const cycle = await this.ensureOpenCycle.execute();

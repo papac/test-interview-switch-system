@@ -13,9 +13,11 @@ export type IntrospectionOptions = {
 };
 
 /**
- * Introspection RFC 7662 auprès de Keycloak, authentifiée par `private_key_jwt` (aucun secret partagé).
- * Résultat mis en cache 5 s par jeton : un accès désactivé est refusé au plus 5 s plus tard.
- * Keycloak injoignable → refus fermé (AUTH_UNAVAILABLE), jamais d'acceptation par défaut.
+ * Demande à Keycloak si un jeton est toujours actif (introspection, RFC 7662).
+ * Le switch s'authentifie avec `private_key_jwt`, donc sans secret partagé. La
+ * réponse est gardée 5 s par jeton : un accès coupé est refusé au plus 5 s
+ * après. Si Keycloak ne répond pas, on refuse (AUTH_UNAVAILABLE) : on n'accepte
+ * jamais par défaut.
  */
 export class IntrospectionClient implements TokenIntrospector {
   private readonly cache = new Map<

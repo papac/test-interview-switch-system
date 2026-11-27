@@ -1,6 +1,6 @@
 /**
- * Vérification jury n°4 : un cycle est clôturé pendant que des paiements arrivent →
- * positions justes, et aucun paiement ne se perd entre deux cycles.
+ * Contrôle n°4 du jury : on clôture un cycle pendant que des paiements arrivent
+ * → les positions sont justes et aucun paiement ne se perd entre deux cycles.
  */
 import { freshCycle } from '../support/cycle';
 import { closeDb, query } from '../support/db';
@@ -34,7 +34,8 @@ describe('04 — clôture sous charge', () => {
       closed = await settlement.post('/v1/admin/cycles/close');
       await sleep(10_000);
     } finally {
-      // Toujours arrêter la charge : un échec ne doit pas polluer les tests suivants.
+      // On arrête toujours la charge : un échec ne doit pas gêner les tests
+      // suivants.
       clearInterval(loop);
     }
     const responses = await Promise.all(sent);

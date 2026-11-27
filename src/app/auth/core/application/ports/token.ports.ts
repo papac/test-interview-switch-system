@@ -1,4 +1,4 @@
-/** Revendications utiles d'un jeton Keycloak vérifié. */
+/** Informations utiles d'un jeton Keycloak vérifié. */
 export type TokenClaims = {
   sub?: string;
   azp?: string;
@@ -12,7 +12,10 @@ export interface TokenVerifier {
   verify(token: string): Promise<TokenClaims>;
 }
 
-/** Vérifie auprès du fournisseur d'identité que le jeton est toujours actif (révocation sans redémarrage). */
+/**
+ * Demande à Keycloak si le jeton est toujours actif, pour couper un accès sans
+ * redémarrer le switch.
+ */
 export interface TokenIntrospector {
   isActive(token: string): Promise<boolean>;
 }

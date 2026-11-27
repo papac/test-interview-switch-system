@@ -26,7 +26,7 @@ export type CycleProps = {
   settledAt?: Date;
 };
 
-/** Cycle de compensation : PENDING → OPEN → CLOSING → CLOSED → SETTLED (design §15). */
+/** Cycle de compensation : PENDING → OPEN → CLOSING → CLOSED → SETTLED. */
 export class Cycle {
   private constructor(private props: CycleProps) {}
 
@@ -82,7 +82,10 @@ export class Cycle {
     this.props.closingStep = step;
   }
 
-  /** Vrai si l'étape de clôture `step` est déjà franchie (reprise après crash). */
+  /**
+   * Vrai si l'étape de clôture `step` est déjà faite (utile pour reprendre
+   * après un crash).
+   */
   hasPassed(step: ClosingStep): boolean {
     if (!this.props.closingStep) return false;
     return (

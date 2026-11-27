@@ -3,8 +3,9 @@ import { DomainError } from '@vendor/domain';
 import { CloseLock } from '../../core/application/ports/close-lock.port';
 
 /**
- * Verrou consultatif Postgres de session sur une connexion dédiée, tenu pendant toute la clôture
- * (les étapes ouvrent leurs propres transactions sur d'autres connexions). Processus tué → connexion fermée → verrou libéré.
+ * Verrou Postgres (pg_advisory_lock) gardé sur une connexion à part pendant
+ * toute la clôture, car chaque étape ouvre ses propres transactions. Si le
+ * processus meurt, la connexion se ferme et Postgres libère le verrou.
  */
 export class PostgresCloseLock implements CloseLock {
   constructor(private readonly ds: DataSource) {}

@@ -18,7 +18,10 @@ export class ReplayEventCommand extends Command {
   }
 }
 
-/** Remet en file un événement DEAD (après correction côté participant). Action opérateur auditée. */
+/**
+ * Remet en file un événement DEAD, une fois le problème corrigé chez le
+ * participant. Action d'opérateur, notée dans l'audit.
+ */
 @CommandHandler(ReplayEventCommand)
 export class ReplayEventCommandHandler extends CommandHandlerBase<
   ReplayEventCommand,

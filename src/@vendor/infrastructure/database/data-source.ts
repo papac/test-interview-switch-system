@@ -4,8 +4,9 @@ import { Initial1764230400000 } from '@src/database/migrations/1764230400000-ini
 export const MIGRATIONS = [Initial1764230400000];
 
 /**
- * Le schéma est piloté uniquement par migrations SQL explicites (`synchronize: false`).
- * Les entités sont fournies par la racine de composition : le code partagé ne connaît aucune fonctionnalité.
+ * Le schéma de la base ne change que par des migrations SQL écrites à la main
+ * (`synchronize: false`). La liste des entités vient du module racine : ce code
+ * commun ne connaît aucune fonctionnalité.
  */
 export function createDataSource(
   url: string,

@@ -6,10 +6,12 @@ import { CycleGate } from '../ports/cycle-gate.port';
 import { CycleRepository } from '../ports/cycle-repository.port';
 
 /**
- * Changement de limite d'exposition en cours de cycle : écriture d'ajustement dans Blnk (jamais une mise à jour
- * silencieuse), sous le verrou partagé du cycle ouvert. La nouvelle limite devient aussi celle des cycles suivants.
- * Une baisse sous l'exposition actuelle rend le solde de cycle négatif : tout paiement sortant est refusé
- * jusqu'à ce que des paiements reçus ramènent la position dans la limite.
+ * Change la limite d'un participant pendant le cycle. Le changement passe par
+ * une écriture dans Blnk (jamais une simple mise à jour), sous le verrou
+ * partagé du cycle ouvert. La nouvelle limite vaut aussi pour les cycles
+ * suivants. Si on baisse la limite sous ce que le participant doit déjà, son
+ * solde devient négatif : ses paiements sortants sont refusés jusqu'à ce que
+ * des paiements reçus le ramènent dans la limite.
  */
 export class AdjustLimitService {
   constructor(
@@ -52,8 +54,9 @@ export class AdjustLimitService {
                 participant: p.code,
               },
             });
-            // Sous verrou de ligne, une référence déjà utilisée ne peut venir que d'une tentative précédente dont
-            // l'issue était inconnue (Blnk a appliqué, la transaction locale a échoué) : l'écriture existe, on l'enregistre.
+            // La ligne est verrouillée, donc une référence déjà utilisée vient
+            // forcément d'une tentative précédente : Blnk a écrit, mais notre
+            // transaction a échoué. L'écriture existe déjà, on l'enregistre.
             if (out.kind === 'INSUFFICIENT_FUNDS')
               throw new Error('limit adjustment refused by ledger');
             if (out.kind === 'DUPLICATE')

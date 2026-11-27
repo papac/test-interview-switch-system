@@ -1,8 +1,14 @@
-/** Boîte de réception des webhooks d'un participant simulé : déduplication par identifiant d'événement. */
+/**
+ * Boîte de réception des webhooks d'un participant simulé. Elle ignore les
+ * événements déjà reçus (même identifiant).
+ */
 export class WebhookInbox {
   private readonly byParticipant = new Map<string, Map<string, unknown>>();
 
-  /** Renvoie vrai si l'événement est nouveau, faux si c'est une redélivrance (au moins une fois). */
+  /**
+   * Vrai si l'événement est nouveau, faux s'il a déjà été reçu (envoi en
+   * double).
+   */
   receive(participant: string, eventId: string, event: unknown): boolean {
     let events = this.byParticipant.get(participant);
     if (!events) {

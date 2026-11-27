@@ -8,7 +8,10 @@ export const TEST_DB_APP_URL =
   process.env.TEST_DATABASE_APP_URL ??
   'postgres://switch_app:switch_app@localhost:15432/switch_test';
 
-/** Recrée le schéma de la base de test jetable `switch_test` et applique les migrations (rôle propriétaire). */
+/**
+ * Recrée le schéma de la base de test `switch_test` et applique les migrations
+ * (rôle propriétaire).
+ */
 export async function freshSchema(): Promise<void> {
   if (!TEST_DB_OWNER_URL.endsWith('/switch_test'))
     throw new Error('freshSchema ne s’exécute que sur switch_test');

@@ -1,13 +1,14 @@
 /**
- * Spike : valide l'approche A du design (§4) directement contre Blnk, sans le switch.
- * Blnk doit refuser de façon synchrone (skip_queue) tout débit qui rendrait un solde négatif,
- * même sous 200 requêtes concurrentes sur le même solde.
- *
- * Réponses observées sur Blnk 0.15.6 (fixent le mapping de l'adaptateur, Task 5) :
- *  - succès                : 201, status "APPLIED"
- *  - fonds insuffisants    : 400, error_detail.code = "TXN_INSUFFICIENT_FUNDS"
- *  - référence déjà utilisée : 409, error_detail.code = "TXN_DUPLICATE_REFERENCE"
- *  - `description` est obligatoire.
+ * Test exploratoire : vérifie directement sur Blnk, sans le switch, que
+ * l'approche choisie tient. Blnk doit refuser tout de suite (skip_queue) un
+ * débit qui rendrait un solde négatif, même avec 200 requêtes simultanées sur
+ * le même solde.
+ * Réponses constatées avec Blnk 0.15.6 (elles ont servi à écrire l'adaptateur)
+ * :
+ *   - succès                  : 201, status "APPLIED"
+ *   - fonds insuffisants      : 400, error_detail.code = "TXN_INSUFFICIENT_FUNDS"
+ *   - référence déjà utilisée : 409, error_detail.code = "TXN_DUPLICATE_REFERENCE"
+ *   - `description` est obligatoire.
  */
 import { randomUUID } from 'node:crypto';
 

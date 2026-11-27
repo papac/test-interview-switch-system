@@ -4,7 +4,7 @@ import { CurrentPrincipal, ParticipantAuth, Principal } from '@app/auth';
 import { DomainError } from '@vendor/domain';
 import { GetPositionQuery } from '../queries/get-position.query';
 
-/** Position du participant appelant dans le cycle ouvert (lue dans Blnk). */
+/** Position du participant appelant dans le cycle ouvert, lue dans Blnk. */
 @Controller('v1/positions')
 export class PositionsController {
   constructor(private readonly queryBus: QueryBus) {}

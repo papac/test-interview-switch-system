@@ -207,7 +207,8 @@ describe('CloseCycleService', () => {
     await pay('alpha-pay', 'beta-mobile', 100n);
     const first = await close.execute({ trigger: 'OPERATOR' });
     const writes = w.ledger.transfers.length;
-    // simule un crash après LIMITS_RELEASED : le cycle est remis en CLOSING à cette étape
+    // On simule un crash après LIMITS_RELEASED : le cycle revient en CLOSING à
+    // cette étape.
     const c = (await w.cycles.findById(first.id))!;
     await w.cycles.save(
       Cycle.restore({

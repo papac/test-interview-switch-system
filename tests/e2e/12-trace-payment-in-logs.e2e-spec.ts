@@ -1,6 +1,6 @@
 /**
- * Restitution : retrouver un paiement dans les logs à partir de sa référence, à travers tous les services,
- * sans donnée sensible.
+ * Démonstration : retrouver un paiement dans les logs de tous les services à
+ * partir de sa référence, sans donnée sensible.
  */
 import { freshCycle } from '../support/cycle';
 import { ParticipantClient } from '../support/participant-client';

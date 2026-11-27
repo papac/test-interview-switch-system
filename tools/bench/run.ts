@@ -1,12 +1,15 @@
 /**
- * Banc de charge reproductible du switch (docs/performance.md).
- * Modèle « ouvert » : une requête toutes les 1000/rate ms, indépendamment des réponses (arrivées réelles de
- * participants indépendants). Un banc « fermé » à connexions synchronisées (autocannon overallRate) produit des
- * rafales artificielles qui mesurent le générateur plutôt que le switch.
+ * Banc de charge du switch (résultats dans docs/performance.md).
+ * Les requêtes partent à rythme fixe (une toutes les 1000/rate ms), sans
+ * attendre les réponses, comme des participants indépendants. Un outil qui
+ * attend les réponses sur des connexions synchronisées (autocannon overallRate)
+ * envoie des rafales artificielles : il mesure alors l'outil plutôt que le
+ * switch.
  *   npm run bench -- --scenario steady --rate 20 --duration 300
  *   npm run bench -- --scenario ramp
- * Chaque requête est signée à la volée (ES256, horodatage courant, clé d'idempotence unique), exactement comme un
- * participant réel : la mesure inclut la vérification de signature, l'introspection (en cache), Postgres et Blnk.
+ * Chaque requête est signée au moment de l'envoi, comme par un vrai participant
+ * : la mesure comprend la vérification de signature, l'introspection (en
+ * cache), Postgres et Blnk.
  */
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -55,7 +58,10 @@ async function operatorToken(): Promise<string> {
   return ((await res.json()) as { access_token: string }).access_token;
 }
 
-/** Limites relevées pendant le banc : on mesure le débit, pas le refus de limite. */
+/**
+ * Limites relevées pendant le banc : on mesure le débit, pas les refus de
+ * limite.
+ */
 async function raiseLimits(): Promise<void> {
   const token = await operatorToken();
   for (const code of CODES) {
@@ -181,7 +187,8 @@ export async function runBench(
       const r = await step(rate, opts.durationSec ?? 30);
       steps.push(r);
       console.log(JSON.stringify({ msg: 'bench.step', ...r }));
-      // Point de saturation : la médiane dépasse 500 ms ou plus de 1 % d’erreurs (le p99 est déjà dominé par Blnk à 20/s).
+      // Saturation : la médiane dépasse 500 ms, ou plus de 1 % des requêtes
+      // échouent (à 20/s, le p99 dépend déjà surtout de Blnk).
       if (r.latency.p50 > 500 || r.errors / Math.max(r.requests, 1) > 0.01)
         break;
     }

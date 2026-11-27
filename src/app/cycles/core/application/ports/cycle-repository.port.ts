@@ -1,6 +1,9 @@
 import { Cycle } from '../../domain/entities/cycle.entity';
 
-/** Correspondance cycle × participant → solde de cycle Blnk. `grantedLimit` est un paramètre, pas un solde. */
+/**
+ * Lien entre un cycle, un participant et son solde dans Blnk. `grantedLimit`
+ * est la limite accordée, pas un solde.
+ */
 export type CycleBalance = {
   cycleId: string;
   participantId: string;
@@ -19,7 +22,10 @@ export interface CycleRepository {
   nextSeq(): Promise<number>;
   save(c: Cycle): Promise<void>;
   balancesOf(cycleId: string): Promise<CycleBalance[]>;
-  /** `lock: 'update'` sérialise les modifications concurrentes de la ligne (ajustements de limite). */
+  /**
+   * Avec `lock: 'update'`, la ligne est verrouillée pour que deux changements
+   * de limite ne se croisent pas.
+   */
   balanceOf(
     cycleId: string,
     participantId: string,

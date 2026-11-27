@@ -7,9 +7,11 @@ import { Cycle, CycleStatus } from '../../core/domain/entities/cycle.entity';
 import { toCycle } from './repositories/cycle.repository';
 
 /**
- * Verrou de cycle sur la ligne `cycles` (entorse assumée, ADR-001) : FOR SHARE pour les écritures de paiement,
- * FOR UPDATE pour la bascule de clôture. La transaction reste ouverte pendant l'appel à Blnk, ce qui garantit
- * qu'aucun paiement n'est écrit dans un cycle après sa bascule.
+ * Verrou de cycle posé sur la ligne de la table `cycles` : FOR SHARE pour
+ * écrire un paiement, FOR UPDATE pour la bascule de clôture. La transaction
+ * reste ouverte pendant l'appel à Blnk, pour qu'aucun paiement ne soit écrit
+ * dans un cycle après sa bascule. Ce lien avec la base est un choix volontaire
+ * (voir ADR-001).
  */
 export class PostgresCycleGate implements CycleGate {
   constructor(
@@ -58,8 +60,9 @@ export class PostgresCycleGate implements CycleGate {
       );
       return rows[0] ? toCycle(rows[0]) : null;
     }
-    // Pendant une bascule, la ligne attendue cesse d'être OPEN au moment où le verrou est obtenu :
-    // on relit pour trouver le nouveau cycle ouvert (nouvel instantané en READ COMMITTED).
+    // Pendant une bascule, le cycle attendu n'est plus OPEN au moment où on
+    // obtient le verrou : on relit la table pour trouver le nouveau cycle
+    // ouvert.
     for (let attempt = 0; attempt < 3; attempt++) {
       const rows = await m.query(
         `SELECT * FROM cycles WHERE status = 'OPEN' LIMIT 1 FOR SHARE`,

@@ -2,7 +2,7 @@ import { computeNetPositions, PaymentsOfCycle } from '@app/cycles';
 import { PaymentRepository } from '../../core/application/ports/payment-repository.port';
 import { ResolvePendingPaymentService } from '../../core/application/services/resolve-pending-payment.service';
 
-/** Implémente le port de clôture de cycles à partir des paiements (câblé par la racine de composition). */
+/** Fournit, à partir des paiements, ce dont la clôture des cycles a besoin. */
 export class PaymentsOfCycleAdapter implements PaymentsOfCycle {
   constructor(
     private readonly payments: PaymentRepository,

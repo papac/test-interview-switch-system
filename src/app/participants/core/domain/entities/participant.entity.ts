@@ -12,9 +12,15 @@ export type ParticipantProps = {
   status: ParticipantStatus;
   webhookUrl: string;
   jwksUrl: string;
-  /** Limite configurée : appliquée à chaque nouveau cycle par une écriture d'octroi dans Blnk. */
+  /**
+   * Limite configurée : appliquée à chaque nouveau cycle par une écriture dans
+   * Blnk.
+   */
   exposureLimit: bigint;
-  /** Nouveau participant : ne peut envoyer que si le flag `participant.onboarding` est actif pour lui. */
+  /**
+   * Nouveau participant : il ne peut envoyer que si le flag
+   * `participant.onboarding` est actif pour lui.
+   */
   onboardingGated: boolean;
 };
 

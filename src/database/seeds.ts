@@ -5,7 +5,11 @@ import {
   ParticipantType,
 } from '@app/participants/core/domain/entities/participant.entity';
 
-/** Participants fictifs (aucune donnée réelle). delta-wallet est un nouveau participant soumis au flag d'onboarding. */
+/**
+ * Participants de démo (aucune donnée réelle). delta-wallet est un nouveau
+ * participant : il ne peut payer que si le flag d'onboarding est actif pour
+ * lui.
+ */
 const SEED: {
   code: string;
   name: string;
@@ -40,7 +44,10 @@ const SEED: {
 
 export const DEFAULT_EXPOSURE_LIMIT = 1_000_000n;
 
-/** Idempotent : ne crée que les participants absents, ne modifie jamais un participant existant. */
+/**
+ * Crée seulement les participants qui manquent. Ne modifie jamais un
+ * participant existant.
+ */
 export async function seedParticipants(
   directory: ParticipantDirectory,
   simBaseUrl = 'http://participant-sim:4000',

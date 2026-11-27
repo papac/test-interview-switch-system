@@ -1,5 +1,6 @@
 /**
- * Restitution : désactiver une fonctionnalité en direct, sans déploiement, par environnement et par participant.
+ * Démonstration : couper une fonctionnalité en direct, sans redéploiement, par
+ * environnement et par participant.
  */
 import { ParticipantClient } from '../support/participant-client';
 import { containerStartedAt, waitUntil } from '../support/stack';

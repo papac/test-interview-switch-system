@@ -1,6 +1,9 @@
 import { ValueTransformer } from 'typeorm';
 
-/** Les colonnes `bigint` reviennent du driver pg sous forme de chaîne : on les expose en bigint. */
+/**
+ * Le driver pg renvoie les colonnes `bigint` sous forme de texte : on les
+ * convertit en bigint.
+ */
 export const bigintTransformer: ValueTransformer = {
   to: (value: bigint | null | undefined) =>
     value === null || value === undefined ? value : value.toString(),

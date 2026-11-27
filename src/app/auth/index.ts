@@ -1,4 +1,4 @@
-// Surface publique de la fonctionnalité Auth.
+// Ce que la fonctionnalité Auth expose aux autres modules.
 export type {
   Principal,
   ParticipantRole,

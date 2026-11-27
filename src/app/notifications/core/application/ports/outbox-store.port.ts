@@ -13,7 +13,10 @@ export type DueEvent = {
   targetUrl: string;
 };
 
-/** Accès du notifier à l'outbox. `claimDue` verrouille les lignes (FOR UPDATE SKIP LOCKED) dans la transaction courante. */
+/**
+ * Accès du notifier aux événements à envoyer. `claimDue` verrouille les lignes
+ * (FOR UPDATE SKIP LOCKED) dans la transaction en cours.
+ */
 export interface OutboxStore {
   claimDue(limit: number): Promise<DueEvent[]>;
   markDelivered(id: string): Promise<void>;

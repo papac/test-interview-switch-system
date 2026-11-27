@@ -2,8 +2,9 @@ import type { LoggerOptions } from 'pino';
 import { currentContext } from '@vendor/infrastructure/adapters/logger/context';
 
 /**
- * Chemins jamais écrits dans les logs : jetons, signatures, assertions client, données personnelles.
- * Les objets payer/payee sont masqués en entier : aucun nom, téléphone ou compte n'atteint Loki.
+ * Champs jamais écrits dans les logs : jetons, signatures, assertions client et
+ * données personnelles. Les objets payer et payee sont masqués en entier :
+ * aucun nom, téléphone ou compte n'arrive dans Loki.
  */
 export const REDACT_PATHS = [
   'req.headers.authorization',

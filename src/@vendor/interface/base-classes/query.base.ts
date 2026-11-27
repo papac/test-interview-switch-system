@@ -1,2 +1,2 @@
-/** Requête CQRS : lecture sans effet de bord. */
+/** Demande de lecture : ne modifie rien. */
 export abstract class Query {}

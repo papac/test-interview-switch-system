@@ -1,6 +1,9 @@
 import { Command } from './command.base';
 
-/** Gestionnaire de commande : adapte la commande au service applicatif (core/application/services). */
+/**
+ * Base des gestionnaires de commande : ils passent la commande au service
+ * applicatif qui fait le travail.
+ */
 export abstract class CommandHandlerBase<
   C extends Command = Command,
   R = unknown,

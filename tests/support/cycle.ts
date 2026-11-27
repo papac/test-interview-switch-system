@@ -1,8 +1,9 @@
 import { OperatorClient } from './operator-client';
 
 /**
- * Part d'un état connu : limites des participants à 1 000 000, puis clôture du cycle courant
- * (les positions repartent à zéro dans le nouveau cycle). Rend les tests e2e indépendants de leur ordre.
+ * Remet un état connu : limites à 1 000 000 pour tous, puis clôture du cycle en
+ * cours (les positions repartent de zéro dans le nouveau cycle). Ainsi, l'ordre
+ * des tests e2e n'a pas d'importance.
  */
 export async function freshCycle(): Promise<void> {
   const risk = await OperatorClient.as('op-risk');

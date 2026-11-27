@@ -17,8 +17,10 @@ const header = (h: SignedRequestInput['headers'], name: string): string => {
 };
 
 /**
- * Intégrité et anti-rejeu (design §8.1) : JWS détaché ES256 sur méthode, chemin, horodatage,
- * clé d'idempotence et empreinte du corps, vérifié avec la clé publique publiée par le participant.
+ * Vérifie qu'une requête n'a été ni modifiée ni rejouée. La signature ES256
+ * couvre la méthode, le chemin, l'horodatage, la clé d'idempotence et
+ * l'empreinte du corps. On la vérifie avec la clé publique publiée par le
+ * participant.
  */
 export class SignatureVerifier implements RequestSignatureVerifier {
   constructor(
@@ -58,7 +60,7 @@ export class SignatureVerifier implements RequestSignatureVerifier {
   }
 }
 
-/** JWKS des participants, mis en cache 5 minutes. */
+/** Clés publiques des participants, gardées en cache 5 minutes. */
 export function cachedJwksFetcher(ttlMs = 300_000): JwksFetcher {
   const cache = new Map<string, { keys: Jwk[]; until: number }>();
   return async (url) => {

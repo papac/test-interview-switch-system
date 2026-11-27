@@ -2,7 +2,10 @@ import { Logger } from '@nestjs/common';
 import { LoggerPort } from '@vendor/domain/ports';
 import { setLogField } from './context';
 
-/** LoggerPort → logger Nest (pino via nestjs-pino) ; les champs de corrélation vont dans le contexte asynchrone. */
+/**
+ * Branche le logger du cœur applicatif sur le logger Nest (pino). Les champs de
+ * corrélation sont gardés dans le contexte asynchrone.
+ */
 export class NestLoggerAdapter implements LoggerPort {
   private readonly logger = new Logger('app');
 

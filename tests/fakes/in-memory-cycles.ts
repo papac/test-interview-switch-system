@@ -102,7 +102,9 @@ export class InMemoryCycleRepository implements CycleRepository {
     );
     return b ? { ...b } : null;
   }
-  /** Comme l'UPSERT Postgres : une ligne existante garde son blnk_balance_id. */
+  /**
+   * Comme l'UPSERT de Postgres : une ligne existante garde son blnk_balance_id.
+   */
   async saveBalance(b: CycleBalance) {
     const i = this.balances.findIndex(
       (x) => x.cycleId === b.cycleId && x.participantId === b.participantId,

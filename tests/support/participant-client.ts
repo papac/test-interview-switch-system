@@ -15,7 +15,10 @@ export type PaymentBody = {
   payee?: object;
 };
 
-/** Client participant pour les tests : jeton private_key_jwt + requêtes signées, comme un vrai participant. */
+/**
+ * Client participant pour les tests : jeton private_key_jwt et requêtes
+ * signées, comme un vrai participant.
+ */
 export class ParticipantClient {
   private constructor(readonly code: string) {}
 
@@ -31,7 +34,10 @@ export class ParticipantClient {
     });
   }
 
-  /** Prépare une requête signée réutilisable telle quelle (pour les tests de rejeu). */
+  /**
+   * Prépare une requête signée qu'on peut renvoyer telle quelle (pour les tests
+   * de rejeu).
+   */
   async prepare(
     method: string,
     path: string,

@@ -6,8 +6,9 @@ export type SwitchKey = { privateJwk: Jwk; publicJwk: Jwk; kid: string };
 export const SWITCH_KEY = Symbol('SWITCH_KEY');
 
 /**
- * Clé ES256 du switch : authentifie le switch auprès de Keycloak (introspection, private_key_jwt)
- * et signe les webhooks. En production : KMS/HSM ; ici, fichier généré par `keygen` (ADR-002).
+ * Clé ES256 du switch. Elle sert à s'authentifier auprès de Keycloak et à
+ * signer les webhooks. En production, elle serait dans un KMS ou un HSM ; ici,
+ * c'est un fichier généré par `keygen`.
  */
 export function loadSwitchKey(path: string): SwitchKey {
   const privateJwk = JSON.parse(readFileSync(path, 'utf8')) as Jwk;

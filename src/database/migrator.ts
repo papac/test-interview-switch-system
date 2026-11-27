@@ -1,7 +1,10 @@
 import { AppConfig } from '@vendor/infrastructure/config/config';
 import { createDataSource } from '@vendor/infrastructure/database/data-source';
 
-/** Applique les migrations avec le rôle propriétaire (le rôle applicatif n'a pas le droit de modifier le schéma). */
+/**
+ * Applique les migrations avec le rôle propriétaire : le rôle de l'application
+ * n'a pas le droit de changer le schéma.
+ */
 export async function runMigrations(config: AppConfig): Promise<void> {
   const ds = createDataSource(config.migrationsDatabaseUrl, {
     migrations: true,

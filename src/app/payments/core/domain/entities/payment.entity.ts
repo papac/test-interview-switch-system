@@ -52,8 +52,9 @@ const ALLOWED: Record<PaymentStatus, PaymentStatus[]> = {
 };
 
 /**
- * Paiement (design §15) : RECEIVED → ACCEPTED | REJECTED | FAILED ; ACCEPTED → CANCELLED (cycle ouvert)
- * ou → CLEARED (cycle clos) → SETTLED (cycle réglé).
+ * Paiement : RECEIVED → ACCEPTED, REJECTED ou FAILED. Ensuite, ACCEPTED →
+ * CANCELLED (tant que le cycle est ouvert), ou ACCEPTED → CLEARED (cycle
+ * clôturé) → SETTLED (cycle réglé).
  */
 export class Payment {
   private transitions: StatusTransition[] = [];
@@ -152,7 +153,10 @@ export class Payment {
     this.move('SETTLED', at);
   }
 
-  /** Transitions survenues depuis le dernier appel (historique persisté avec l'état). */
+  /**
+   * Changements de statut depuis le dernier appel (enregistrés dans
+   * l'historique avec le paiement).
+   */
   pullTransitions(): StatusTransition[] {
     const t = this.transitions;
     this.transitions = [];

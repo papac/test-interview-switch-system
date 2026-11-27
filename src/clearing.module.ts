@@ -44,8 +44,9 @@ import { DATA_SOURCE } from '@vendor/infrastructure/database/database.module';
 import { DataSource } from 'typeorm';
 
 /**
- * Racine de composition de la compensation : relie cycles (clôture, règlement) et payments (paiements d'un cycle)
- * sans que l'une des fonctionnalités dépende de l'autre dans ce sens (ADR-001).
+ * Relie les cycles et les paiements pour la clôture et le règlement. La clôture
+ * a besoin de lire les paiements, mais le module cycles n'importe jamais le
+ * module payments : c'est ici qu'on les branche (voir ADR-001).
  */
 @Module({})
 export class ClearingModule {

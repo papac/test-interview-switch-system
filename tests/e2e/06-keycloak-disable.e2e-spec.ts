@@ -1,6 +1,6 @@
 /**
- * Vérification jury n°6 : un participant désactivé dans le fournisseur d'identité ne peut plus envoyer de paiement,
- * sans redémarrage du switch.
+ * Contrôle n°6 du jury : un participant désactivé dans Keycloak ne peut plus
+ * envoyer de paiement, sans redémarrer le switch.
  */
 import { clearTokenCache } from '../../tools/participant-sim/signing';
 import { ParticipantClient } from '../support/participant-client';

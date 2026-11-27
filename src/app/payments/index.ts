@@ -1,4 +1,4 @@
-// Surface publique de la fonctionnalité Payments.
+// Ce que la fonctionnalité Payments expose aux autres modules.
 export { Payment } from './core/domain/entities/payment.entity';
 export type {
   PaymentStatus,

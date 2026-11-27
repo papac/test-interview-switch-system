@@ -45,10 +45,12 @@ const IDEMPOTENT_WAIT_MS = 5_000;
 const POLL_MS = 50;
 
 /**
- * Acceptation temps réel d'un paiement (design §8.1).
- * Tx1 : enregistre le paiement RECEIVED, rattaché au cycle ouvert (verrou partagé du cycle).
- * Tx2 : ResolvePendingPaymentService écrit dans Blnk, qui accepte ou refuse selon la limite.
- * Rejouer la même requête (même clé d'idempotence, même empreinte) renvoie le même résultat, sans effet nouveau.
+ * Accepte ou refuse un paiement en temps réel.
+ * Tx1 : enregistre le paiement en RECEIVED, rattaché au cycle ouvert.
+ * Tx2 : ResolvePendingPaymentService l'écrit dans Blnk, qui accepte ou refuse
+ * selon la limite.
+ * Si la même requête revient (même clé d'idempotence, même corps), on renvoie
+ * le même résultat sans rien refaire.
  */
 export class InitiatePaymentService {
   constructor(
@@ -104,7 +106,7 @@ export class InitiatePaymentService {
     const receiver = await this.participants.findByCode(input.receiverCode);
     const receiverAvailable = receiver !== null && receiver.status === 'ACTIVE';
 
-    // Tx1
+    // Tx1 : enregistrer le paiement.
     const inserted = await this.gate.withCycle(
       'OPEN',
       ['OPEN'],
@@ -153,7 +155,7 @@ export class InitiatePaymentService {
     if (inserted.status === 'REJECTED')
       return { outcome: 'REJECTED', payment: inserted };
 
-    // Tx2
+    // Tx2 : écrire le paiement dans Blnk.
     return this.toResult(await this.resolve.execute(inserted.id, ['OPEN']));
   }
 
@@ -177,7 +179,10 @@ export class InitiatePaymentService {
     return this.toResult(await this.awaitSettled(existing.id));
   }
 
-  /** Une requête rejouée pendant le traitement de l'originale attend son issue (verrou de ligne, puis sondage). */
+  /**
+   * Si la même requête arrive pendant que l'originale est encore traitée, on
+   * attend son résultat.
+   */
   private async awaitSettled(id: string): Promise<Payment> {
     let p = (await this.runner.run(() => this.payments.findById(id, 'share')))!;
     const deadline = Date.now() + IDEMPOTENT_WAIT_MS;

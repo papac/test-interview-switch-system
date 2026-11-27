@@ -4,7 +4,10 @@ import {
   SwitchKey,
 } from '@vendor/infrastructure/crypto/switch-keys';
 
-/** Clé publique du switch : lue par Keycloak (private_key_jwt) et par les participants (signature des webhooks). */
+/**
+ * Publie la clé publique du switch. Keycloak s'en sert pour authentifier le
+ * switch, et les participants pour vérifier les webhooks.
+ */
 @Controller('.well-known')
 export class JwksController {
   constructor(@Inject(SWITCH_KEY) private readonly key: SwitchKey) {}

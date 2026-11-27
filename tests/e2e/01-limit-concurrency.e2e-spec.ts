@@ -1,5 +1,6 @@
 /**
- * Vérification jury n°1 : 200 demandes simultanées d'un participant proche de sa limite → la limite n'est jamais dépassée.
+ * Contrôle n°1 du jury : 200 demandes simultanées d'un participant proche de sa
+ * limite → la limite n'est jamais dépassée.
  */
 import { closeDb, query } from '../support/db';
 import { OperatorClient } from '../support/operator-client';

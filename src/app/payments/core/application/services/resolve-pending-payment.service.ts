@@ -13,10 +13,11 @@ import { NO_POSITION_LOCK, PositionLock } from '../ports/position-lock.port';
 import { paymentEvent } from './payment-events';
 
 /**
- * Écrit un paiement RECEIVED dans Blnk sous le verrou partagé de son cycle (design §8.1, Tx2).
- * Blnk décide : appliqué (ou doublon = déjà appliqué) → ACCEPTED ; fonds insuffisants → REJECTED.
- * Blnk indisponible ou cycle plus dans un statut autorisé → rollback, le paiement reste RECEIVED.
- * Rejouable : la référence `pay:{id}` empêche toute double écriture (récupération, design §8.4).
+ * Écrit un paiement RECEIVED dans Blnk, sous le verrou partagé de son cycle.
+ * Blnk décide : écriture appliquée (ou déjà faite) → ACCEPTED ; fonds
+ * insuffisants → REJECTED. Si Blnk ne répond pas, ou si le cycle n'accepte plus
+ * de paiements, on annule la transaction et le paiement reste RECEIVED. On peut
+ * relancer sans risque : la référence `pay:{id}` empêche une double écriture.
  */
 export class ResolvePendingPaymentService {
   constructor(

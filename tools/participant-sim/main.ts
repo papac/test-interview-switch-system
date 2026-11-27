@@ -1,8 +1,11 @@
 /**
- * Simulateur des participants fictifs (alpha-pay, beta-mobile, gamma-bank, delta-wallet).
- * - publie la clé publique de chacun (JWKS lu par Keycloak pour private_key_jwt et par le switch pour les signatures) ;
- * - prépare des requêtes signées (aide de démo pour Bruno) ;
- * - reçoit les webhooks du switch, vérifie leur signature et les déduplique.
+ * Simulateur des participants de démo (alpha-pay, beta-mobile, gamma-bank,
+ * delta-wallet). Il :
+ * - publie la clé publique de chacun (lue par Keycloak pour private_key_jwt, et
+ *   par le switch pour vérifier les signatures) ;
+ * - prépare des requêtes signées (pour les collections Bruno et Postman) ;
+ * - reçoit les webhooks du switch, vérifie leur signature et ignore les
+ *   doublons.
  */
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -64,7 +67,10 @@ app.get('/participants/:code/jwks', (req, res) => {
   return res.json({ keys: [publicJwk] });
 });
 
-/** Aide de démo : construit les en-têtes d'une requête signée par le participant (jeton + signature). */
+/**
+ * Pour les démos : construit les en-têtes d'une requête signée par le
+ * participant (jeton et signature).
+ */
 app.post('/participants/:code/prepare', express.json(), async (req, res) => {
   const code = req.params.code;
   if (!PARTICIPANTS.includes(code)) return res.status(404).end();
@@ -114,7 +120,7 @@ app.post('/webhooks/:code', express.raw({ type: '*/*' }), async (req, res) => {
   try {
     event = JSON.parse(raw);
   } catch {
-    /* corps invalide : refusé ci-dessous */
+    /* corps illisible : la requête est refusée plus bas */
   }
   const ctx = {
     participant: code,
@@ -148,7 +154,8 @@ app.delete('/inbox', (_req, res) => {
   res.status(204).end();
 });
 
-// Vérifie au démarrage que les clés sont lisibles (échec rapide sinon).
+// Au démarrage, vérifie que les clés sont lisibles, pour échouer tout de suite
+// sinon.
 for (const p of PARTICIPANTS) publicJwkOf(loadPrivateKey(p, KEYS_DIR));
 
 app.listen(PORT, () => log.info({ port: PORT }, 'sim.started'));

@@ -6,7 +6,7 @@ import { notificationsProviders } from './notifications.provider';
 
 @Module({})
 export class NotificationsModule {
-  /** `worker: true` uniquement dans le processus switch-notifier. */
+  /** `worker: true` seulement dans le processus switch-notifier. */
   static forRoot(opts: { worker: boolean }): DynamicModule {
     return {
       module: NotificationsModule,
