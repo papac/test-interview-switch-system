@@ -148,8 +148,18 @@ injoignable, le switch garde la dernière configuration connue, sinon tout est d
 
 ## Ce qui a été réellement testé
 
-Dernière exécution complète, sur une pile neuve (`docker compose down -v && docker compose up -d --build --wait`) :
-voir la section « Vérification finale » ci-dessous.
+Dernière exécution complète, le 27/11/2026, sur une pile neuve (`docker compose down -v && docker compose up -d --build --wait`) :
+
+| Suite | Résultat |
+|---|---|
+| `npm test` (unitaires + architecture + contrat OpenAPI) | 33 suites, 137 tests, 0 violation de dépendance |
+| `npm run test:spike` | 2 tests |
+| `npm run test:int` | 5 suites, 20 tests |
+| `npm run test:e2e` | 13 suites, 18 tests, environ 2 min |
+
+Une exécution isolée du test de fumée de performance (09) a échoué une fois sur quatre juste après la remise à zéro de
+la pile. Le message n'a pas été conservé, donc la cause n'est pas établie. Les exécutions suivantes et la suite
+complète passent. Le test dépend de la charge de la machine.
 
 - **Unitaires** : domaine (machines à états, compensation, politique d'accès, relances), services applicatifs sur des
   faux en mémoire, validation HTTP, signature, guard d'authentification, rédaction des logs, garde d'architecture,
