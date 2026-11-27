@@ -1,0 +1,7 @@
+{
+  "project_name": "switch-reglement",
+  "data_source": { "dns": "postgres://postgres:postgres@postgres:5432/blnk?sslmode=disable" },
+  "redis": { "dns": "redis:6379" },
+  "server": { "port": "5001", "secure": true, "secret_key": "dev-blnk-key-change-me" },
+  "queue": { "monitoring_port": "5004" }
+}
