@@ -70,7 +70,8 @@ Chaque vérification annoncée est couverte par un test automatisé, rejouable a
 | — | Frontières entre fonctionnalités | `npm run arch` | ajouter un import `typeorm` dans un `core/application` → violation |
 | — | Blnk indisponible pendant un paiement | `13-recovery` | 202, puis ACCEPTED une seule fois dès que Blnk revient |
 
-La collection **Bruno** (`bruno/`, environnement `local`) rejoue ces parcours à la main. Les requêtes des
+Les collections **Bruno** (`bruno/`, environnement `local`) et **Postman**
+(`postman/switch-reglement.postman_collection.json`, à importer) rejouent ces parcours à la main. Les requêtes des
 participants sont signées par le simulateur, et le jeton opérateur se règle par la variable `operator`.
 
 ## Choix et architecture
@@ -169,8 +170,10 @@ complète passent. Le test dépend de la charge de la machine.
   Blnk (doublons, fonds insuffisants, soldes historiques), jeton Keycloak `private_key_jwt`.
 - **Bout en bout** : les 9 vérifications ci-dessus, plus les feature flags en direct, les positions et limites, la
   traçabilité dans Loki et la récupération après une panne de Blnk.
-- **Non exécutée par moi** : la collection Bruno. Elle est écrite, mais l'outil n'a pas pu être lancé dans mon
-  environnement. Les mêmes parcours sont couverts par les tests e2e, qui utilisent le même code de signature.
+- **Collections d'API** : ni Bruno ni Postman n'ont été lancés dans mon environnement. Pour Postman, les scripts
+  (signature des participants, jeton opérateur, tests de statut) ont été rejoués contre la pile locale avec un
+  objet `pm` simulé : paiement signé accepté (201), consultation, position et liste des cycles en 200. Les mêmes
+  parcours sont couverts par les tests e2e, qui utilisent le même code de signature.
 
 ## Limites et écarts assumés
 
@@ -191,7 +194,7 @@ complète passent. Le test dépend de la charge de la machine.
 - **Ajout d'un participant en cours de cycle** : non construit. Les participants sont amorcés au démarrage, et
   `delta-wallet` illustre l'onboarding piloté par flag.
 - **Pas de réactivation** d'un participant suspendu côté switch : il faut la base ou Keycloak.
-- **Bruno** : la collection n'a pas été exécutée dans l'environnement de développement.
+- **Bruno et Postman** : les collections n'ont pas été exécutées dans leurs outils respectifs (voir plus haut).
 
 ## Ce qui manque, et comment le faire
 
@@ -228,6 +231,7 @@ src/
 tools/                  keygen · participant-sim · flags-init · bench
 tests/                  arch · integration · e2e · spike · support · fakes
 infra/                  postgres · blnk · keycloak · loki · alloy · grafana
-bruno/                  collection d'API
+bruno/                  collection d'API (Bruno)
+postman/                collection d'API (Postman v2.1)
 docs/                   architecture, OpenAPI, modèle de données, statuts, séquence, performance, ADR, design et plan
 ```

@@ -1,0 +1,506 @@
+{
+  "info": {
+    "name": "Switch de règlement",
+    "description": "Mêmes requêtes que la collection Bruno (`bruno/`). Prérequis : `docker compose up -d --build --wait`. Les variables de la collection pointent vers la pile locale.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 — Participants (requêtes signées)",
+      "description": "Chaque requête est signée par le simulateur de participants : jeton private_key_jwt et en-tête X-Signature (ES256). Changer de participant : variable `participant`.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Le simulateur de participants (participant-sim) garde les clés privées.",
+              "// On lui demande le jeton d'accès et les en-têtes de signature, puis on les ajoute à la requête.",
+              "// Le corps envoyé doit être exactement celui qui a été signé : on le remplace par rawBody.",
+              "const method = pm.request.method;",
+              "const fullUrl = pm.variables.replaceIn(pm.request.url.toString());",
+              "const path = fullUrl.replace(/^https?:\\/\\/[^/]+/, '');",
+              "const raw = pm.request.body && pm.request.body.raw ? pm.variables.replaceIn(pm.request.body.raw) : '';",
+              "const body = method === 'GET' || raw === '' ? undefined : JSON.parse(raw);",
+              "",
+              "pm.sendRequest(",
+              "  {",
+              "    url: pm.variables.get('sim') + '/participants/' + pm.variables.get('participant') + '/prepare',",
+              "    method: 'POST',",
+              "    header: { 'Content-Type': 'application/json' },",
+              "    body: { mode: 'raw', raw: JSON.stringify({ method, path, body }) },",
+              "  },",
+              "  (err, res) => {",
+              "    if (err || res.code !== 200) {",
+              "      throw new Error('participant-sim /prepare a échoué : ' + (err ? err.message : res.text()));",
+              "    }",
+              "    const data = res.json();",
+              "    Object.entries(data.headers).forEach(([key, value]) => pm.request.headers.upsert({ key, value }));",
+              "    if (body !== undefined) pm.request.body.update(data.rawBody);",
+              "  },",
+              ");"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Envoyer un paiement (TRANSFER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{api}}/v1/payments",
+            "description": "201 accepté, 422 refusé (limite d’exposition), 202 en attente si Blnk est indisponible.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiver\": \"beta-mobile\",\n  \"amount\": 25000,\n  \"currency\": \"XOF\",\n  \"type\": \"TRANSFER\",\n  \"externalRef\": \"REM-0001\",\n  \"payer\": {\n    \"name\": \"Client Test\",\n    \"phone\": \"+2250700000001\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 201 / 202 / 422', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201, 202, 422]);",
+                  "});",
+                  "const payment = pm.response.json();",
+                  "if (payment.id) {",
+                  "  pm.collectionVariables.set('paymentId', payment.id);",
+                  "  pm.collectionVariables.set('paymentReference', payment.reference);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Envoyer un paiement MERCHANT (feature flag)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{api}}/v1/payments",
+            "description": "Activé pour alpha-pay et beta-mobile dans Unleash (http://localhost:14242, admin / unleash4all). Désactiver « payment-type.merchant » en development → 403 FEATURE_DISABLED en moins de 5 s.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiver\": \"beta-mobile\",\n  \"amount\": 5000,\n  \"currency\": \"XOF\",\n  \"type\": \"MERCHANT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 201 / 202 / 403 / 422', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201, 202, 403, 422]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter le paiement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/payments/{{paymentId}}",
+            "description": "Mettre la variable `participant` à gamma-bank → 403 FORBIDDEN, et la tentative est tracée dans le journal d’audit."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 403', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler le paiement",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{api}}/v1/payments/{{paymentId}}/cancel",
+            "description": "Possible tant que le cycle du paiement est ouvert."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 409', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister mes paiements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/payments?limit=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ma position dans le cycle ouvert",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/positions/current"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rattraper mes événements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/events?after=0&limit=50"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — Back-office (opérateurs)",
+      "description": "Jeton opérateur Keycloak. Changer d’opérateur : variable `operator` (op-viewer, op-settlement, op-risk, op-auditor, op-admin).",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Jeton opérateur obtenu avec le client de dev `backoffice-e2e` (mot de passe, dev uniquement).",
+              "// En production : client `backoffice` en authorization code + PKCE.",
+              "// Pour changer d'opérateur, modifier la variable `operator` :",
+              "// op-viewer, op-settlement, op-risk, op-auditor, op-admin.",
+              "pm.sendRequest(",
+              "  {",
+              "    url: pm.variables.get('keycloak') + '/realms/switch/protocol/openid-connect/token',",
+              "    method: 'POST',",
+              "    body: {",
+              "      mode: 'urlencoded',",
+              "      urlencoded: [",
+              "        { key: 'grant_type', value: 'password' },",
+              "        { key: 'client_id', value: 'backoffice-e2e' },",
+              "        { key: 'username', value: pm.variables.get('operator') },",
+              "        { key: 'password', value: pm.variables.get('operatorPassword') },",
+              "      ],",
+              "    },",
+              "  },",
+              "  (err, res) => {",
+              "    if (err || res.code !== 200) {",
+              "      throw new Error('jeton opérateur refusé par Keycloak : ' + (err ? err.message : res.text()));",
+              "    }",
+              "    pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + res.json().access_token });",
+              "  },",
+              ");"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Clôturer le cycle ouvert (ops-settlement)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{api}}/v1/admin/cycles/close",
+            "description": "Avec operator = op-viewer → 403, et une ligne DENIED dans le journal d’audit."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 403 / 409', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403, 409]);",
+                  "});",
+                  "const cycle = pm.response.json();",
+                  "if (cycle.id) pm.collectionVariables.set('cycleId', cycle.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fichier de règlement du cycle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/cycles/{{cycleId}}/settlement-file?format=json"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmer le règlement (ops-settlement)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{api}}/v1/admin/cycles/{{cycleId}}/settle"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 409', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les cycles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/cycles"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier une limite (ops-risk)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{api}}/v1/admin/participants/alpha-pay/limit",
+            "description": "Changer la variable `operator` en op-risk.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 403', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Suspendre un participant (ops-risk)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{api}}/v1/admin/participants/delta-wallet/suspend",
+            "description": "Changer la variable `operator` en op-risk."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 403', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrouver un paiement par référence",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/payments?reference={{paymentReference}}",
+            "description": "Puis Grafana (http://localhost:13001) → tableau « Switch — exploitation » → champ « Référence paiement »."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Journal d’audit — refus (ops-auditor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/audit?outcome=DENIED&limit=50",
+            "description": "Changer la variable `operator` en op-auditor."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 403', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "api",
+      "value": "http://localhost:13000"
+    },
+    {
+      "key": "sim",
+      "value": "http://localhost:14000"
+    },
+    {
+      "key": "keycloak",
+      "value": "http://localhost:18080"
+    },
+    {
+      "key": "participant",
+      "value": "alpha-pay"
+    },
+    {
+      "key": "receiver",
+      "value": "beta-mobile"
+    },
+    {
+      "key": "operator",
+      "value": "op-settlement"
+    },
+    {
+      "key": "operatorPassword",
+      "value": "dev-only-password"
+    },
+    {
+      "key": "paymentId",
+      "value": ""
+    },
+    {
+      "key": "paymentReference",
+      "value": ""
+    },
+    {
+      "key": "cycleId",
+      "value": ""
+    }
+  ]
+}
