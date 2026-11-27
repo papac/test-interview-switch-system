@@ -128,3 +128,17 @@ export async function paymentsWorld() {
     runner: { run: <T>(fn: () => Promise<T>) => fn() },
   };
 }
+
+/** Verrou de clôture en mémoire : une seule clôture à la fois, refus immédiat sinon. */
+export class InMemoryCloseLock {
+  private held = false;
+  async withCloseLock<T>(fn: () => Promise<T>): Promise<T> {
+    if (this.held) throw new DomainError('CYCLE_CLOSED', 'a close is already running');
+    this.held = true;
+    try {
+      return await fn();
+    } finally {
+      this.held = false;
+    }
+  }
+}

@@ -38,6 +38,22 @@ describe('ProvisionCycleService', () => {
     expect(ledger.transfers).toHaveLength(3);
   });
 
+  it('grants the limit to the balance actually recorded when a concurrent run recorded another one first', async () => {
+    const { ledger, cycles, provision } = setup();
+    const original = cycles.saveBalance.bind(cycles);
+    let raced = false;
+    cycles.saveBalance = async (b) => {
+      if (!raced && b.participantCode === 'alpha-pay') {
+        raced = true;
+        await original({ ...b, blnkBalanceId: 'bln-winner' });
+      }
+      await original(b);
+    };
+    const cycle = await provision.execute();
+    expect((await cycles.balanceOf(cycle.id, 'id-alpha-pay'))!.blnkBalanceId).toBe('bln-winner');
+    expect(await ledger.getBalance('bln-winner')).toBe(1_000_000n);
+  });
+
   it('skips suspended participants', async () => {
     const { cycles, participants, provision } = setup();
     (await participants.findByCode('gamma-bank'))!.suspend();

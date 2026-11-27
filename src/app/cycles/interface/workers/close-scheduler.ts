@@ -20,7 +20,8 @@ export class CloseScheduler implements OnApplicationBootstrap {
       const resumed = await this.close.resumeIfClosing();
       if (resumed) this.logger.log({ cycle: resumed.seq, status: resumed.status }, 'cycle.close_resumed');
     } catch (e) {
-      this.logger.error({ err: (e as Error).message }, 'cycle.close_resume_failed');
+      // CYCLE_CLOSED : une autre instance tient le verrou de clôture et s'en occupe.
+      this.logger.warn({ err: (e as Error).message }, 'cycle.close_resume_skipped');
     }
     const job = new CronJob(this.config.cycleCloseCron, () => void this.run(), null, false, 'UTC');
     this.registry.addCronJob('cycle-close', job);

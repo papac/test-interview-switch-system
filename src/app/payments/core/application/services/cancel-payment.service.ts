@@ -37,7 +37,8 @@ export class CancelPaymentService {
     }
     if (found.status === 'CANCELLED') return found;
 
-    return this.gate.withCycle(found.cycleId, ['OPEN'], async (cycle) => {
+    let receiverBalanceId: string | undefined;
+    const cancelled = await this.gate.withCycle(found.cycleId, ['OPEN'], async (cycle) => {
       const p = (await this.payments.findById(found.id, 'update'))!;
       if (p.status === 'CANCELLED') return p;
       if (p.status !== 'ACCEPTED') throw new DomainError('INVALID_TRANSITION', `cannot cancel a ${p.status} payment`);
@@ -55,10 +56,19 @@ export class CancelPaymentService {
       await this.payments.save(p);
       await this.outbox.enqueue([paymentEvent('payment.cancelled', p, p.senderId), paymentEvent('payment.cancelled', p, p.receiverId!)]);
       this.logger.info('payment.cancelled', { amount: p.amount.toString() });
-      if ((await this.ledger.getBalance(receiver.blnkBalanceId)) < 0n) {
-        this.logger.warn('limit.breached_by_cancellation', { participant: p.receiverCode });
-      }
+      receiverBalanceId = receiver.blnkBalanceId;
       return p;
     });
+    // Contrôle informatif, hors transaction : un échec de lecture ne doit pas annuler une écriture déjà faite dans Blnk.
+    if (receiverBalanceId) {
+      try {
+        if ((await this.ledger.getBalance(receiverBalanceId)) < 0n) {
+          this.logger.warn('limit.breached_by_cancellation', { participant: cancelled.receiverCode });
+        }
+      } catch (e) {
+        this.logger.warn('limit.breach_check_failed', { participant: cancelled.receiverCode, err: (e as Error).message });
+      }
+    }
+    return cancelled;
   }
 }

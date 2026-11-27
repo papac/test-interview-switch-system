@@ -32,8 +32,9 @@ export class ProvisionCycleService {
       let balance = existing.get(p.id);
       if (!balance) {
         const blnkBalanceId = await this.ledger.createBalance(ledgerId, { participant: p.code, cycle: cycle.id, cycle_seq: String(cycle.seq) });
-        balance = { cycleId: cycle.id, participantId: p.id, participantCode: p.code, blnkBalanceId, grantedLimit: p.exposureLimit, limitAdjustments: 0 };
-        await this.cycles.saveBalance(balance);
+        await this.cycles.saveBalance({ cycleId: cycle.id, participantId: p.id, participantCode: p.code, blnkBalanceId, grantedLimit: p.exposureLimit, limitAdjustments: 0 });
+        // Une exécution concurrente a pu enregistrer son propre solde avant nous : l'octroi va au solde enregistré.
+        balance = (await this.cycles.balanceOf(cycle.id, p.id))!;
       }
       const out = await this.ledger.transfer({
         reference: ledgerRefs.limitGrant(cycle.id, p.code),

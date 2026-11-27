@@ -38,6 +38,18 @@ describe('AdjustLimitService', () => {
     expect(await w.balanceOf('alpha-pay')).toBe(1_200_000n);
   });
 
+  it('locks the participant cycle balance row before computing the adjustment (concurrent adjustments)', async () => {
+    const { w, adjust } = await setup();
+    const locks: (string | undefined)[] = [];
+    const original = w.cycles.balanceOf.bind(w.cycles);
+    w.cycles.balanceOf = async (cycleId: string, participantId: string, lock?: 'update') => {
+      locks.push(lock);
+      return original(cycleId, participantId);
+    };
+    await adjust.execute({ code: 'alpha-pay', newLimit: 1_100_000n });
+    expect(locks).toEqual(['update']);
+  });
+
   it('refuses an unknown participant and a non-positive limit', async () => {
     const { adjust } = await setup();
     await expect(adjust.execute({ code: 'nobody', newLimit: 1n })).rejects.toMatchObject({ code: 'NOT_FOUND' });

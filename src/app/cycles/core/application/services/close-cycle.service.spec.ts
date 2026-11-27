@@ -3,7 +3,7 @@ import { InitiatePaymentService } from '@app/payments/core/application/services/
 import { ResolvePendingPaymentService } from '@app/payments/core/application/services/resolve-pending-payment.service';
 import { CancelPaymentService } from '@app/payments/core/application/services/cancel-payment.service';
 import { PaymentsOfCycleAdapter } from '@app/payments/infrastructure/adapters/payments-of-cycle.adapter';
-import { InMemorySettlementFiles, paymentsWorld, principalOf } from '@tests/fakes/payments-world';
+import { InMemoryCloseLock, InMemorySettlementFiles, paymentsWorld, principalOf } from '@tests/fakes/payments-world';
 import { Cycle } from '../../domain/entities/cycle.entity';
 import { ProvisionCycleService } from './provision-cycle.service';
 import { CloseCycleService } from './close-cycle.service';
@@ -17,11 +17,12 @@ async function setup() {
   const ofCycle = new PaymentsOfCycleAdapter(w.payments, resolve);
   const files = new InMemorySettlementFiles();
   const provision = new ProvisionCycleService(w.cycles, w.participants, w.ledger, w.clock, 'test');
-  const close = new CloseCycleService(w.cycles, w.gate, provision, w.ledger, ofCycle, w.outbox, w.flags, files, w.runner, w.clock, w.logger, 600, 0);
+  const closeLock = new InMemoryCloseLock();
+  const close = new CloseCycleService(w.cycles, w.gate, provision, w.ledger, ofCycle, w.outbox, w.flags, files, w.runner, w.clock, w.logger, 600, 0, closeLock);
   const settle = new SettleCycleService(w.cycles, w.ledger, ofCycle, w.outbox, w.runner, w.clock, w.logger);
   const pay = (from: string, to: string, amount: bigint) =>
     initiate.execute({ principal: principalOf(from), receiverCode: to, amount, type: 'TRANSFER', idempotencyKey: `k${Math.random()}`, requestHash: 'h' });
-  return { w, close, settle, pay, cancel, files };
+  return { w, close, settle, pay, cancel, files, closeLock };
 }
 
 const codeOf = (p: Promise<unknown>) => p.then(() => 'OK', (e: DomainError) => e.code);
@@ -66,11 +67,25 @@ describe('CloseCycleService', () => {
     expect(after.cycleId).toBe((await w.cycles.findOpen())!.id);
   });
 
-  it('rejects a second close while one is CLOSING', async () => {
-    const { w, close } = await setup();
-    w.cycle.startClosing(w.clock.now());
-    await w.cycles.save(w.cycle);
-    expect(await codeOf(close.execute({ trigger: 'OPERATOR' }))).toBe('CYCLE_CLOSED');
+  it('rejects a close while another one holds the close lock (only one runs)', async () => {
+    const { w, close, pay } = await setup();
+    await pay('alpha-pay', 'beta-mobile', 100n);
+    const [a, b] = await Promise.allSettled([close.execute({ trigger: 'OPERATOR' }), close.execute({ trigger: 'SCHEDULE' })]);
+    const outcomes = [a, b].map((r) => (r.status === 'fulfilled' ? 'CLOSED' : (r.reason as DomainError).code)).sort();
+    expect(outcomes).toEqual(['CLOSED', 'CYCLE_CLOSED']);
+    expect([...w.cycles.cycles.values()].filter((c) => c.status === 'CLOSED')).toHaveLength(1);
+    expect(w.outbox.events.filter((e) => e.type === 'cycle.closed')).toHaveLength(4);
+  });
+
+  it('lets an operator resume a close left CLOSING by an interrupted run', async () => {
+    const { w, close, pay } = await setup();
+    await pay('alpha-pay', 'beta-mobile', 100n);
+    const first = await close.execute({ trigger: 'OPERATOR' });
+    const c = (await w.cycles.findById(first.id))!;
+    await w.cycles.save(Cycle.restore({ ...c.toProps(), status: 'CLOSING', closingStep: 'RECONCILED', closedAt: undefined }));
+    const resumed = await close.execute({ trigger: 'OPERATOR' });
+    expect(resumed.id).toBe(first.id);
+    expect(resumed.status).toBe('CLOSED');
   });
 
   it('resumes from the last recorded step without writing limit releases twice', async () => {

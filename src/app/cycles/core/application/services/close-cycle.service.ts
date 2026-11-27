@@ -5,6 +5,7 @@ import { FeatureFlags, LedgerPort, LoggerPort, TransactionRunner } from '@vendor
 import { Cycle } from '../../domain/entities/cycle.entity';
 import { ledgerRefs } from '../../domain/ledger-references';
 import { assertZeroSum } from '../../domain/services/netting';
+import { CloseLock, NO_CLOSE_LOCK } from '../ports/close-lock.port';
 import { CycleGate } from '../ports/cycle-gate.port';
 import { CycleBalance, CycleRepository } from '../ports/cycle-repository.port';
 import { PaymentsOfCycle } from '../ports/payments-of-cycle.port';
@@ -35,13 +36,22 @@ export class CloseCycleService {
     private readonly logger: LoggerPort,
     private readonly usdcRate: number,
     private readonly orphanPauseMs = 1_000,
+    private readonly closeLock: CloseLock = NO_CLOSE_LOCK,
   ) {}
 
-  async execute(input: { trigger: 'SCHEDULE' | 'OPERATOR'; actorId?: string }): Promise<Cycle> {
+  /**
+   * Une seule clôture à la fois (verrou de clôture). Un cycle resté CLOSING (processus tué, étape en échec) est repris,
+   * que la demande vienne d'un opérateur ou du planificateur : jamais de cycle bloqué jusqu'à la prochaine échéance.
+   */
+  execute(input: { trigger: 'SCHEDULE' | 'OPERATOR'; actorId?: string }): Promise<Cycle> {
+    return this.closeLock.withCloseLock(() => this.closeOrResume(input));
+  }
+
+  private async closeOrResume(input: { trigger: 'SCHEDULE' | 'OPERATOR'; actorId?: string }): Promise<Cycle> {
     const closing = await this.cycles.findClosing();
     if (closing) {
-      if (input.trigger === 'SCHEDULE') return this.resume(closing);
-      throw new DomainError('CYCLE_CLOSED', `cycle ${closing.seq} is already closing`);
+      this.logger.info('cycle.close_resuming', { trigger: input.trigger, actor: input.actorId, step: closing.closingStep });
+      return this.resume(closing);
     }
     const open = await this.cycles.findOpen();
     if (!open) throw new DomainError('CYCLE_CLOSED', 'no open cycle');
@@ -64,9 +74,11 @@ export class CloseCycleService {
   }
 
   /** Au démarrage du processus de cycles : reprend une clôture interrompue, sans jamais en lancer une nouvelle. */
-  async resumeIfClosing(): Promise<Cycle | null> {
-    const closing = await this.cycles.findClosing();
-    return closing ? this.resume(closing) : null;
+  resumeIfClosing(): Promise<Cycle | null> {
+    return this.closeLock.withCloseLock(async () => {
+      const closing = await this.cycles.findClosing();
+      return closing ? this.resume(closing) : null;
+    });
   }
 
   /** Reprend une clôture interrompue à l'étape suivant la dernière enregistrée. */
@@ -119,13 +131,17 @@ export class CloseCycleService {
         const instruction = buildUsdcInstruction({ id: cycle.id, seq: cycle.seq }, usdc, this.usdcRate);
         await this.files.save(cycle.id, 'USDC_INSTRUCTION', instruction, createHash('sha256').update(instruction).digest('hex'));
       }
-      await this.runner.run(async () => {
+      const emitted = await this.runner.run(async () => {
+        const current = await this.cycles.findById(cycle.id);
+        if (current?.status !== 'CLOSING') return false;
         cycle.markStep('FILE_EMITTED');
         cycle.close(closedAt);
         await this.cycles.save(cycle);
         await this.payments.markCleared(cycle.id);
         await this.outbox.enqueue(this.closedEvents(cycle, balances, positions, file.sha256));
+        return true;
       });
+      if (!emitted) return (await this.cycles.findById(cycle.id))!;
       this.logger.info('cycle.closed', { sha256: file.sha256, participants: balances.length });
     }
     return cycle;

@@ -1,5 +1,6 @@
 import { ArgumentsHost, NotFoundException } from '@nestjs/common';
 import { DomainError } from '@vendor/domain';
+import { LedgerUnavailableError } from '@vendor/domain/ports';
 import { ProblemFilter } from '@vendor/interface/filters/problem.filter';
 
 function fakeHost() {
@@ -41,6 +42,14 @@ describe('ProblemFilter', () => {
     expect(res.statusCode).toBe(status);
     expect(res.contentType).toBe('application/problem+json');
     expect(JSON.parse(res.body!)).toMatchObject({ status, code, detail: 'detail' });
+  });
+
+  it('maps an unavailable ledger to 503 LEDGER_UNAVAILABLE', () => {
+    const { host, res } = fakeHost();
+    filter.catch(new LedgerUnavailableError('Blnk unreachable: ECONNREFUSED'), host);
+    expect(res.statusCode).toBe(503);
+    expect(JSON.parse(res.body!)).toMatchObject({ status: 503, code: 'LEDGER_UNAVAILABLE' });
+    expect(res.body).not.toContain('ECONNREFUSED');
   });
 
   it('maps framework HTTP exceptions without leaking internals', () => {

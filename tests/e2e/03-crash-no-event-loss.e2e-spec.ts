@@ -34,15 +34,18 @@ describe('03 — arrêt brutal sans perte d’événement', () => {
       }
     })();
 
-    await sleep(5_000);
-    compose(['kill', '-s', 'SIGKILL', 'switch-api']);
-    compose(['up', '-d', 'switch-api']);
-    await sleep(3_000);
-    compose(['kill', '-s', 'SIGKILL', 'switch-notifier']);
-    compose(['up', '-d', 'switch-notifier']);
-    await waitForHealthy('switch-api', `${API}/health/ready`);
-    await sleep(5_000);
-    stop = true;
+    try {
+      await sleep(5_000);
+      compose(['kill', '-s', 'SIGKILL', 'switch-api']);
+      compose(['up', '-d', 'switch-api']);
+      await sleep(3_000);
+      compose(['kill', '-s', 'SIGKILL', 'switch-notifier']);
+      compose(['up', '-d', 'switch-notifier']);
+      await waitForHealthy('switch-api', `${API}/health/ready`);
+      await sleep(5_000);
+    } finally {
+      stop = true;
+    }
     await load;
     await Promise.all(inflight);
 

@@ -152,9 +152,9 @@ Dernière exécution complète, le 27/11/2026, sur une pile neuve (`docker compo
 
 | Suite | Résultat |
 |---|---|
-| `npm test` (unitaires + architecture + contrat OpenAPI) | 33 suites, 137 tests, 0 violation de dépendance |
+| `npm test` (unitaires + architecture + contrat OpenAPI) | 33 suites, 142 tests, 0 violation de dépendance |
 | `npm run test:spike` | 2 tests |
-| `npm run test:int` | 5 suites, 20 tests |
+| `npm run test:int` | 6 suites, 22 tests |
 | `npm run test:e2e` | 13 suites, 18 tests, environ 2 min |
 
 Une exécution isolée du test de fumée de performance (09) a échoué une fois sur quatre juste après la remise à zéro de
@@ -178,6 +178,12 @@ complète passent. Le test dépend de la charge de la machine.
   Analyse et remède : `docs/performance.md` et `docs/architecture.md`.
 - **Annulation au-delà de la limite** : elle peut pousser le récepteur au-delà de sa limite. Le droit d'annuler prime ;
   c'est tracé.
+- **Annulation dont l'issue est inconnue** : si Blnk applique l'écriture inverse mais que sa réponse se perd
+  (timeout), la base garde le paiement ACCEPTED. Le participant reçoit 503 et peut réessayer sans risque : la
+  référence `cancel:{id}` donne un doublon, et le paiement devient CANCELLED. S'il ne réessaie pas, le rapprochement de
+  clôture détecte l'écart et bloque le cycle en CLOSING, sans jamais émettre de fichier faux. Pour une réparation
+  automatique, il faudrait un statut « annulation demandée », enregistré avant l'appel à Blnk et rejoué par la
+  récupération.
 - **Clôture opérateur synchrone** : la requête renvoie le cycle clos, et attend au plus 60 s les paiements encore en
   cours.
 - **Règlement** : la confirmation est simulée par un opérateur, et l'USDC n'est qu'une instruction simulée.

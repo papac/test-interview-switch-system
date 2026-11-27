@@ -2,6 +2,7 @@
  * Vérification jury n°4 : un cycle est clôturé pendant que des paiements arrivent →
  * positions justes, et aucun paiement ne se perd entre deux cycles.
  */
+import { freshCycle } from '../support/cycle';
 import { closeDb, query } from '../support/db';
 import { OperatorClient } from '../support/operator-client';
 import { ParticipantClient } from '../support/participant-client';
@@ -10,6 +11,7 @@ import { sleep, waitUntil } from '../support/stack';
 const CODES = ['alpha-pay', 'beta-mobile', 'gamma-bank'];
 
 describe('04 — clôture sous charge', () => {
+  beforeAll(freshCycle);
   afterAll(closeDb);
 
   it('closes a cycle while ~20 payments/s arrive, without losing or double-counting any payment', async () => {
@@ -26,10 +28,15 @@ describe('04 — clôture sous charge', () => {
       i++;
     }, 50);
 
-    await sleep(10_000);
-    const closed = await settlement.post('/v1/admin/cycles/close');
-    await sleep(10_000);
-    clearInterval(loop);
+    let closed: Awaited<ReturnType<OperatorClient['post']>>;
+    try {
+      await sleep(10_000);
+      closed = await settlement.post('/v1/admin/cycles/close');
+      await sleep(10_000);
+    } finally {
+      // Toujours arrêter la charge : un échec ne doit pas polluer les tests suivants.
+      clearInterval(loop);
+    }
     const responses = await Promise.all(sent);
 
     expect(closed.status).toBe(200);

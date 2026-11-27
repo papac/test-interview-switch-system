@@ -26,12 +26,12 @@ export class AdjustLimitService {
     p.changeLimit(input.newLimit);
 
     const cycleSeq = await this.gate.withCycle('OPEN', ['OPEN'], async (cycle) => {
-      const balance = await this.cycles.balanceOf(cycle.id, p.id);
+      const balance = await this.cycles.balanceOf(cycle.id, p.id, 'update');
       if (balance) {
         const delta = input.newLimit - balance.grantedLimit;
         if (delta !== 0n) {
           const n = balance.limitAdjustments + 1;
-          await this.ledger.transfer({
+          const out = await this.ledger.transfer({
             reference: ledgerRefs.limitAdjust(cycle.id, p.code, n),
             amount: delta > 0n ? delta : -delta,
             source: delta > 0n ? ledgerRefs.LIMITS_ACCOUNT : balance.blnkBalanceId,
@@ -39,6 +39,10 @@ export class AdjustLimitService {
             allowOverdraft: true,
             metadata: { kind: 'limit-adjustment', cycle: cycle.id, participant: p.code },
           });
+          // Sous verrou de ligne, une référence déjà utilisée ne peut venir que d'une tentative précédente dont
+          // l'issue était inconnue (Blnk a appliqué, la transaction locale a échoué) : l'écriture existe, on l'enregistre.
+          if (out.kind === 'INSUFFICIENT_FUNDS') throw new Error('limit adjustment refused by ledger');
+          if (out.kind === 'DUPLICATE') this.logger.warn('participant.limit_adjustment_replayed', { participant: p.code, n });
           await this.cycles.saveBalance({ ...balance, grantedLimit: input.newLimit, limitAdjustments: n });
         }
       }

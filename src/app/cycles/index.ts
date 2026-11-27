@@ -23,3 +23,6 @@ export { SettleCycleCommandHandler } from './interface/commands/settle-cycle.com
 export { CloseScheduler } from './interface/workers/close-scheduler';
 export { PositionsController } from './interface/controllers/positions.controller';
 export { AdminLimitsController } from './interface/controllers/admin-limits.controller';
+export { CLOSE_LOCK } from './core/application/ports/close-lock.port';
+export type { CloseLock } from './core/application/ports/close-lock.port';
+export { PostgresCloseLock } from './infrastructure/persistence/postgres-close-lock';

@@ -83,10 +83,10 @@ export class TypeOrmCycleRepository implements CycleRepository {
     return rows.map(toBalance);
   }
 
-  async balanceOf(cycleId: string, participantId: string): Promise<CycleBalance | null> {
+  async balanceOf(cycleId: string, participantId: string, lock?: 'update'): Promise<CycleBalance | null> {
     const rows = await this.q(
       `SELECT cb.*, p.code FROM cycle_balances cb JOIN participants p ON p.id = cb.participant_id
-       WHERE cb.cycle_id = $1 AND cb.participant_id = $2`,
+       WHERE cb.cycle_id = $1 AND cb.participant_id = $2${lock === 'update' ? ' FOR UPDATE OF cb' : ''}`,
       [cycleId, participantId],
     );
     return rows[0] ? toBalance(rows[0]) : null;

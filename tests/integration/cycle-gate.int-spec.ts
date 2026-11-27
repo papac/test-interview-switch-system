@@ -71,4 +71,21 @@ describe('PostgresCycleGate', () => {
     await switching;
     expect(seen).toBe(2);
   });
+
+  it('does not starve the switch under continuous overlapping payments', async () => {
+    const open = (await repo.findOpen())!;
+    let stop = false;
+    const holders = Array.from({ length: 6 }, async () => {
+      while (!stop) {
+        await gate.withCycle('OPEN', ['OPEN'], async () => sleep(40)).catch(() => undefined);
+      }
+    });
+    await sleep(200);
+    const started = Date.now();
+    await gate.withExclusiveCycle(open.id, async () => undefined);
+    const waited = Date.now() - started;
+    stop = true;
+    await Promise.all(holders);
+    expect(waited).toBeLessThan(1_000);
+  });
 });

@@ -1,4 +1,5 @@
 import { DomainError } from '@vendor/domain';
+import { LedgerUnavailableError } from '@vendor/domain/ports';
 import { paymentsWorld, principalOf } from '@tests/fakes/payments-world';
 import { CancelPaymentService } from './cancel-payment.service';
 import { InitiatePaymentService } from './initiate-payment.service';
@@ -27,6 +28,18 @@ describe('CancelPaymentService', () => {
     expect(await w.balanceOf('beta-mobile')).toBe(1_000_000n);
     expect(w.ledger.references_()).toContain(`cancel:${p.id}`);
     expect(w.outbox.events.map((e) => e.type)).toEqual(['payment.cancelled', 'payment.cancelled']);
+  });
+
+  it('keeps the cancellation when the post-write breach check cannot read the ledger', async () => {
+    const { w, cancel, pay } = await setup();
+    const p = await pay();
+    w.ledger.getBalance = async () => {
+      throw new LedgerUnavailableError('ledger read failed');
+    };
+    const cancelled = await cancel.execute({ principal: principalOf('alpha-pay'), paymentId: p.id });
+    expect(cancelled.status).toBe('CANCELLED');
+    expect((await w.payments.findById(p.id))!.status).toBe('CANCELLED');
+    expect(w.logger.lines.map((l) => l.msg)).toContain('limit.breach_check_failed');
   });
 
   it('is idempotent: a second cancel changes nothing', async () => {

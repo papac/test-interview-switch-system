@@ -54,9 +54,10 @@ export class InMemoryCycleRepository implements CycleRepository {
     const b = this.balances.find((x) => x.cycleId === cycleId && x.participantId === participantId);
     return b ? { ...b } : null;
   }
+  /** Comme l'UPSERT Postgres : une ligne existante garde son blnk_balance_id. */
   async saveBalance(b: CycleBalance) {
     const i = this.balances.findIndex((x) => x.cycleId === b.cycleId && x.participantId === b.participantId);
-    if (i >= 0) this.balances[i] = { ...b };
+    if (i >= 0) this.balances[i] = { ...b, blnkBalanceId: this.balances[i]!.blnkBalanceId };
     else this.balances.push({ ...b });
   }
 }

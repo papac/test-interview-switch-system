@@ -1,7 +1,7 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import {
-  CloseCycleCommandHandler, CloseCycleService, CloseScheduler, CYCLE_GATE, CYCLE_REPOSITORY, CycleGate, CycleRepository, CyclesModule,
+  CLOSE_LOCK, CloseCycleCommandHandler, CloseCycleService, CloseLock, CloseScheduler, PostgresCloseLock, CYCLE_GATE, CYCLE_REPOSITORY, CycleGate, CycleRepository, CyclesModule,
   PAYMENTS_OF_CYCLE, PaymentsOfCycle, ProvisionCycleService, SETTLEMENT_FILE_STORE, SettleCycleCommandHandler, SettleCycleService, SettlementFileStore,
 } from '@app/cycles';
 import { NotificationsModule, Outbox, OUTBOX } from '@app/notifications';
@@ -9,6 +9,8 @@ import { PAYMENT_REPOSITORY, PaymentRepository, PaymentsModule, PaymentsOfCycleA
 import { Clock, CLOCK } from '@vendor/domain';
 import { FEATURE_FLAGS, FeatureFlags, LEDGER, LedgerPort, LOGGER, LoggerPort, TRANSACTION_RUNNER, TransactionRunner } from '@vendor/domain/ports';
 import { APP_CONFIG, AppConfig } from '@vendor/infrastructure/config/config';
+import { DATA_SOURCE } from '@vendor/infrastructure/database/database.module';
+import { DataSource } from 'typeorm';
 
 /**
  * Racine de composition de la compensation : relie cycles (clôture, règlement) et payments (paiements d'un cycle)
@@ -26,12 +28,13 @@ export class ClearingModule {
           useFactory: (r: PaymentRepository, res: ResolvePendingPaymentService, clock: Clock) => new PaymentsOfCycleAdapter(r, res, clock),
           inject: [PAYMENT_REPOSITORY, ResolvePendingPaymentService, CLOCK],
         },
+        { provide: CLOSE_LOCK, useFactory: (ds: DataSource) => new PostgresCloseLock(ds), inject: [DATA_SOURCE] },
         {
           provide: CloseCycleService,
           useFactory: (c: CycleRepository, g: CycleGate, p: ProvisionCycleService, l: LedgerPort, pc: PaymentsOfCycle, o: Outbox, f: FeatureFlags,
-            files: SettlementFileStore, t: TransactionRunner, clock: Clock, log: LoggerPort, cfg: AppConfig) =>
-            new CloseCycleService(c, g, p, l, pc, o, f, files, t, clock, log, cfg.usdcXofRate),
-          inject: [CYCLE_REPOSITORY, CYCLE_GATE, ProvisionCycleService, LEDGER, PAYMENTS_OF_CYCLE, OUTBOX, FEATURE_FLAGS, SETTLEMENT_FILE_STORE, TRANSACTION_RUNNER, CLOCK, LOGGER, APP_CONFIG],
+            files: SettlementFileStore, t: TransactionRunner, clock: Clock, log: LoggerPort, cfg: AppConfig, lock: CloseLock) =>
+            new CloseCycleService(c, g, p, l, pc, o, f, files, t, clock, log, cfg.usdcXofRate, 1_000, lock),
+          inject: [CYCLE_REPOSITORY, CYCLE_GATE, ProvisionCycleService, LEDGER, PAYMENTS_OF_CYCLE, OUTBOX, FEATURE_FLAGS, SETTLEMENT_FILE_STORE, TRANSACTION_RUNNER, CLOCK, LOGGER, APP_CONFIG, CLOSE_LOCK],
         },
         {
           provide: SettleCycleService,

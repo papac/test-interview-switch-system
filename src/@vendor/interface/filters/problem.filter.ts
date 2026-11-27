@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 import { DomainError, ErrorCode } from '@vendor/domain';
+import { LedgerUnavailableError } from '@vendor/domain/ports';
 import { currentContext } from '@vendor/infrastructure/adapters/logger/context';
 
 const STATUS: Record<ErrorCode, number> = {
@@ -17,6 +18,7 @@ const STATUS: Record<ErrorCode, number> = {
   INVALID_RECEIVER: 422,
   RECEIVER_UNAVAILABLE: 422,
   AUTH_UNAVAILABLE: 503,
+  LEDGER_UNAVAILABLE: 503,
 };
 
 const HTTP_CODES: Record<number, ErrorCode> = {
@@ -45,6 +47,10 @@ export class ProblemFilter implements ExceptionFilter {
     if (exception instanceof DomainError) {
       const status = STATUS[exception.code];
       return { type: `urn:switch:error:${exception.code}`, title: exception.code, status, code: exception.code, detail: exception.message, traceId };
+    }
+    if (exception instanceof LedgerUnavailableError) {
+      this.logger.warn({ err: exception.message }, 'http.ledger_unavailable');
+      return { type: 'urn:switch:error:LEDGER_UNAVAILABLE', title: 'LEDGER_UNAVAILABLE', status: 503, code: 'LEDGER_UNAVAILABLE', detail: 'ledger temporarily unavailable, retry later', traceId };
     }
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
