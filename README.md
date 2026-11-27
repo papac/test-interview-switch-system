@@ -91,7 +91,8 @@ participants sont signées par le simulateur, et le jeton opérateur se règle p
 
 | Document | Contenu |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | diagramme ; ce qui casse à 40 participants et 500 paiements/s ; ce qu'on change ; règlement USDC ; risques |
+| [docs/architecture-diagram.md](docs/architecture-diagram.md) | diagramme d'architecture (une page) |
+| [docs/architecture.md](docs/architecture.md) | document d'architecture (2 pages) : ce qui casse à 40 participants et 500 paiements/s, ce qu'on change, règlement USDC, risques |
 | [docs/openapi.yaml](docs/openapi.yaml) | contrat d'API (vérifié contre les contrôleurs par un test) |
 | [docs/data-model.md](docs/data-model.md) | schéma de données (Mermaid) |
 | [docs/status.md](docs/status.md) | statuts du paiement et du cycle |
