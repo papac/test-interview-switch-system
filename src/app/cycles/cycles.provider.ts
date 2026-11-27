@@ -3,9 +3,13 @@ import { DataSource } from 'typeorm';
 import { APP_CONFIG, AppConfig } from '@vendor/infrastructure/config/config';
 import { DATA_SOURCE } from '@vendor/infrastructure/database/database.module';
 import { Clock, CLOCK } from '@vendor/domain';
-import { LEDGER, LedgerPort, TRANSACTION_RUNNER, TransactionRunner } from '@vendor/domain/ports';
+import { LEDGER, LedgerPort, LOGGER, LoggerPort, TRANSACTION_RUNNER, TransactionRunner } from '@vendor/domain/ports';
+import { AdjustLimitService } from './core/application/services/adjust-limit.service';
+import { GetPositionService } from './core/application/services/get-position.service';
+import { AdjustLimitCommandHandler } from './interface/commands/adjust-limit.command';
+import { GetPositionQueryHandler } from './interface/queries/get-position.query';
 import { PARTICIPANT_DIRECTORY, ParticipantDirectory } from '@app/participants';
-import { CYCLE_GATE } from './core/application/ports/cycle-gate.port';
+import { CYCLE_GATE, CycleGate } from './core/application/ports/cycle-gate.port';
 import { CYCLE_REPOSITORY, CycleRepository } from './core/application/ports/cycle-repository.port';
 import { EnsureOpenCycleService } from './core/application/services/ensure-open-cycle.service';
 import { ProvisionCycleService } from './core/application/services/provision-cycle.service';
@@ -37,4 +41,12 @@ export const cyclesProviders: Provider[] = [
   ListCyclesQueryHandler,
   GetCycleQueryHandler,
   GetSettlementFileQueryHandler,
+  {
+    provide: AdjustLimitService,
+    useFactory: (c: CycleRepository, g: CycleGate, l: LedgerPort, p: ParticipantDirectory, log: LoggerPort) => new AdjustLimitService(c, g, l, p, log),
+    inject: [CYCLE_REPOSITORY, CYCLE_GATE, LEDGER, PARTICIPANT_DIRECTORY, LOGGER],
+  },
+  { provide: GetPositionService, useFactory: (c: CycleRepository, l: LedgerPort) => new GetPositionService(c, l), inject: [CYCLE_REPOSITORY, LEDGER] },
+  AdjustLimitCommandHandler,
+  GetPositionQueryHandler,
 ];

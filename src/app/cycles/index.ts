@@ -21,3 +21,5 @@ export { SettleCycleService } from './core/application/services/settle-cycle.ser
 export { CloseCycleCommandHandler } from './interface/commands/close-cycle.command';
 export { SettleCycleCommandHandler } from './interface/commands/settle-cycle.command';
 export { CloseScheduler } from './interface/workers/close-scheduler';
+export { PositionsController } from './interface/controllers/positions.controller';
+export { AdminLimitsController } from './interface/controllers/admin-limits.controller';

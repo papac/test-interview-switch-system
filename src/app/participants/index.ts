@@ -7,3 +7,4 @@ export { GetParticipantService } from './core/application/services/get-participa
 export { ParticipantsModule } from './participants.module';
 export { ParticipantOrmEntity } from './infrastructure/persistence/orm-entities/participant.orm-entity';
 export { seedParticipants, DEFAULT_EXPOSURE_LIMIT } from '@src/database/seeds';
+export { SuspendParticipantCommand } from './interface/commands/suspend-participant.command';
