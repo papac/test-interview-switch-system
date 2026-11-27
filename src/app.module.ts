@@ -1,0 +1,39 @@
+import { DynamicModule, Module } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
+import { AuditController, AuditModule } from '@app/audit';
+import { AuthModule } from '@app/auth';
+import { AdminCyclesController, CyclesModule } from '@app/cycles';
+import { ParticipantOrmEntity, ParticipantsModule } from '@app/participants';
+import { AppConfig } from '@vendor/infrastructure/config/config';
+import { DatabaseModule } from '@vendor/infrastructure/database/database.module';
+import { HealthController } from '@vendor/interface/controllers/health.controller';
+import { JwksController } from '@vendor/interface/controllers/jwks.controller';
+import { LoggerModule } from '@vendor/infrastructure/adapters/logger/logger.module';
+import { SharedInfrastructureModule } from '@vendor/infrastructure/vendor.module';
+import { StartupService } from './startup.service';
+
+export type ProcessRole = 'api' | 'notifier' | 'cycles';
+
+/** Racine de composition : assemble les fonctionnalités selon le processus (API, notifier, cycles). */
+@Module({})
+export class AppModule {
+  static forRoot(config: AppConfig, role: ProcessRole): DynamicModule {
+    const entities = [ParticipantOrmEntity];
+    const controllers = role === 'api' ? [HealthController, JwksController, AuditController, AdminCyclesController] : [HealthController];
+    return {
+      module: AppModule,
+      imports: [
+        CqrsModule.forRoot(),
+        LoggerModule.forRoot(config),
+        SharedInfrastructureModule.forRoot(config),
+        DatabaseModule.forRoot(config.databaseUrl, entities),
+        AuditModule,
+        AuthModule,
+        ParticipantsModule,
+        CyclesModule,
+      ],
+      controllers,
+      providers: [StartupService],
+    };
+  }
+}

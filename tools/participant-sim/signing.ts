@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canonicalString, Jwk, signCompactJwt, signDetached } from '../../src/shared/infrastructure/crypto/jws';
+import { canonicalString, Jwk, signCompactJwt, signDetached } from '@vendor/infrastructure/crypto/jws';
 
 export type TokenOptions = { tokenUrl: string; issuer: string; keysDir: string };
 

@@ -126,7 +126,7 @@ services:
 
   switch-api:
     image: switch-app:dev
-    command: ["node", "dist/src/apps/api.main.js"]
+    command: ["node", "dist/src/main.js"]
     environment:
       <<: *switch-env
       SERVICE_NAME: switch-api

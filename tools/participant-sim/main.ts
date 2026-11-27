@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import express from 'express';
 import pino from 'pino';
-import { Jwk, publicJwkOf, verifyDetached } from '../../src/shared/infrastructure/crypto/jws';
-import { buildLoggerOptions } from '../../src/shared/infrastructure/logger/redaction';
-import { continueTrace } from '../../src/shared/infrastructure/logger/traceparent';
+import { Jwk, publicJwkOf, verifyDetached } from '@vendor/infrastructure/crypto/jws';
+import { buildLoggerOptions } from '@vendor/infrastructure/adapters/logger/redaction';
+import { continueTrace } from '@vendor/infrastructure/adapters/logger/traceparent';
 import { fetchParticipantToken, loadPrivateKey, signRequestHeaders } from './signing';
 import { WebhookInbox } from './webhook-inbox';
 

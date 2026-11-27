@@ -1,0 +1,33 @@
+import { Provider } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { APP_CONFIG, AppConfig } from '@vendor/infrastructure/config/config';
+import { DATA_SOURCE } from '@vendor/infrastructure/database/database.module';
+import { Clock, CLOCK } from '@vendor/domain';
+import { LEDGER, LedgerPort, TRANSACTION_RUNNER, TransactionRunner } from '@vendor/domain/ports';
+import { PARTICIPANT_DIRECTORY, ParticipantDirectory } from '@app/participants';
+import { CYCLE_GATE } from './core/application/ports/cycle-gate.port';
+import { CYCLE_REPOSITORY, CycleRepository } from './core/application/ports/cycle-repository.port';
+import { EnsureOpenCycleService } from './core/application/services/ensure-open-cycle.service';
+import { ProvisionCycleService } from './core/application/services/provision-cycle.service';
+import { PostgresCycleGate } from './infrastructure/persistence/postgres-cycle-gate';
+import { TypeOrmCycleRepository } from './infrastructure/persistence/repositories/cycle.repository';
+
+export const cyclesProviders: Provider[] = [
+  { provide: CYCLE_REPOSITORY, useFactory: (ds: DataSource) => new TypeOrmCycleRepository(ds), inject: [DATA_SOURCE] },
+  {
+    provide: CYCLE_GATE,
+    useFactory: (ds: DataSource, runner: TransactionRunner) => new PostgresCycleGate(ds, runner),
+    inject: [DATA_SOURCE, TRANSACTION_RUNNER],
+  },
+  {
+    provide: ProvisionCycleService,
+    useFactory: (c: CycleRepository, p: ParticipantDirectory, l: LedgerPort, clock: Clock, cfg: AppConfig) =>
+      new ProvisionCycleService(c, p, l, clock, cfg.blnkLedgerName),
+    inject: [CYCLE_REPOSITORY, PARTICIPANT_DIRECTORY, LEDGER, CLOCK, APP_CONFIG],
+  },
+  {
+    provide: EnsureOpenCycleService,
+    useFactory: (c: CycleRepository, p: ProvisionCycleService, clock: Clock) => new EnsureOpenCycleService(c, p, clock),
+    inject: [CYCLE_REPOSITORY, ProvisionCycleService, CLOCK],
+  },
+];

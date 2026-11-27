@@ -5,4 +5,4 @@ dist
 .superpowers
 bench-results
 docs
-test
+tests

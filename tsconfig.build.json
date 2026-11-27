@@ -1,6 +1,19 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "rootDir": ".", "types": ["node"] },
-  "include": ["src", "tools"],
-  "exclude": ["**/*.spec.ts", "test", "node_modules", "dist"]
+  "compilerOptions": {
+    "rootDir": ".",
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src",
+    "tools"
+  ],
+  "exclude": [
+    "**/*.spec.ts",
+    "tests",
+    "node_modules",
+    "dist"
+  ]
 }

@@ -3,7 +3,9 @@
     "target": "ES2023",
     "module": "commonjs",
     "moduleResolution": "node",
-    "lib": ["ES2023"],
+    "lib": [
+      "ES2023"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
@@ -15,7 +17,29 @@
     "sourceMap": true,
     "outDir": "dist",
     "baseUrl": ".",
-    "types": ["node", "jest"]
+    "types": [
+      "node",
+      "jest"
+    ],
+    "paths": {
+      "@app/*": [
+        "src/app/*"
+      ],
+      "@vendor/*": [
+        "src/@vendor/*"
+      ],
+      "@src/*": [
+        "src/*"
+      ],
+      "@tests/*": [
+        "tests/*"
+      ]
+    }
   },
-  "include": ["src", "tools", "test", "jest.config.ts"]
+  "include": [
+    "src",
+    "tools",
+    "tests",
+    "jest.config.ts"
+  ]
 }
