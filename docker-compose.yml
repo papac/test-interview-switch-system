@@ -141,6 +141,23 @@ services:
       timeout: 3s
       retries: 40
 
+  switch-notifier:
+    image: switch-app:dev
+    command: ["node", "dist/src/main.notifier.js"]
+    environment:
+      <<: *switch-env
+      SERVICE_NAME: switch-notifier
+    volumes:
+      - keys:/keys:ro
+    depends_on:
+      switch-api: { condition: service_healthy }
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
 volumes:
   pgdata:
   keys:
