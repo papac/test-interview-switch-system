@@ -94,6 +94,7 @@ La collection Bruno s'exécute aussi dans la pile, sans rien installer : `make b
 
 | Document | Contenu |
 |---|---|
+| [docs/visite-du-code.md](docs/visite-du-code.md) | visite guidée du code : où est la logique, ce qu'on peut survoler, un paiement suivi fichier par fichier |
 | [docs/architecture-diagram.md](docs/architecture-diagram.md) | diagramme d'architecture (une page, image SVG) |
 | [docs/architecture.md](docs/architecture.md) | document d'architecture (2 pages) : ce qui casse à 40 participants et 500 paiements/s, ce qu'on change, règlement USDC, risques |
 | [docs/openapi.yaml](docs/openapi.yaml) | contrat d'API (vérifié contre les contrôleurs par un test) |
