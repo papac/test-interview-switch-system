@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Switch de règlement",
-    "description": "Mêmes requêtes que la collection Bruno (`bruno/`). Prérequis : `docker compose up -d --build --wait`. Les variables de la collection pointent vers la pile locale.",
+    "description": "Toutes les routes de l’API (docs/openapi.yaml) : les requêtes de la collection Bruno (`bruno/`), plus le détail d’un cycle, le rejeu d’un événement DEAD et les routes publiques. Prérequis : `docker compose up -d --build --wait`. Les variables de la collection pointent vers la pile locale.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -437,6 +437,28 @@
           ]
         },
         {
+          "name": "Journal d’audit — refus (ops-auditor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/audit?outcome=DENIED&limit=50",
+            "description": "Changer la variable `operator` en op-auditor."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 403', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Lister les participants",
           "request": {
             "method": "GET",
@@ -483,12 +505,11 @@
           ]
         },
         {
-          "name": "Journal d’audit — refus (ops-auditor)",
+          "name": "Détail d’un cycle",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{api}}/v1/admin/audit?outcome=DENIED&limit=50",
-            "description": "Changer la variable `operator` en op-auditor."
+            "url": "{{api}}/v1/admin/cycles/{{cycleId}}"
           },
           "event": [
             {
@@ -496,8 +517,99 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('statut attendu : 200 / 403', () => {",
-                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+                  "pm.test('statut attendu : 200 / 404', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rejouer un événement DEAD (ops-admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{api}}/v1/admin/outbox/{{outboxEventId}}/replay",
+            "description": "Remet en file un webhook passé en DEAD après ses tentatives. Changer la variable `operator` en op-admin et renseigner `outboxEventId` (404 si aucun événement DEAD ne porte cet id)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 201 / 400 / 403 / 404', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201, 400, 403, 404]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Public (sans authentification)",
+      "description": "Sondes de santé et clés publiques du switch (JWKS), utilisées pour vérifier la signature des webhooks.",
+      "item": [
+        {
+          "name": "Vivant (liveness)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/health/live"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prêt (readiness : Postgres, Blnk, Keycloak…)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/health/ready"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 503', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clés publiques du switch (JWKS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/.well-known/jwks.json"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
                   "});"
                 ]
               }
@@ -546,6 +658,10 @@
     },
     {
       "key": "cycleId",
+      "value": ""
+    },
+    {
+      "key": "outboxEventId",
       "value": ""
     }
   ]

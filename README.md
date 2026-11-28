@@ -178,7 +178,9 @@ complète passent. Le test dépend de la charge de la machine.
   de chaque participant) ont été lancées seules et renvoient 200.
 - **Collection Postman** : non lancée dans Postman. Ses scripts (signature des participants, jeton opérateur, tests
   de statut) ont été rejoués contre la pile locale avec un objet `pm` simulé : paiement signé accepté (201),
-  consultation, position, liste des cycles, liste des participants et soldes en 200.
+  consultation, position, liste des cycles, liste des participants et soldes en 200 ; détail d'un cycle et routes
+  publiques en 200, rejeu outbox en 403 sans `op-admin` et 404 pour un événement inconnu. Elle couvre les 21 routes
+  de `docs/openapi.yaml` (22 requêtes : deux variantes d'envoi de paiement).
 
 ## Limites et écarts assumés
 
