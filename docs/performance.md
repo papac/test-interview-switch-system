@@ -63,6 +63,28 @@ Sur des exécutions de 30 s, le p50 reste stable (30 à 45 ms), mais le p99 vari
 **Point de saturation : environ 48 paiements/s** avec 3 participants, soit 2,4 fois le volume actuel. Aucune erreur,
 même au-delà : les requêtes attendent leur tour, aucune n'est perdue.
 
+## Nouvelle montée en charge (28/11/2026)
+
+Même machine, même commande (`npm run bench -- --scenario ramp`), sur la pile de dev qui tournait depuis plusieurs
+heures. Résultat brut : `bench-results/2026-11-28T00-31-50-769Z-ramp.json`.
+
+| Cible | Débit obtenu | Requêtes | Erreurs | p50 | p90 | p99 | max |
+|---|---|---|---|---|---|---|---|
+| 20 req/s | 20,0 | 600 | 0 | 22 ms | 49 ms | 163 ms | 331 ms |
+| 50 req/s | 50,0 | 1 500 | 0 | 26 ms | 169 ms | 842 ms | 1 016 ms |
+| 100 req/s | 96,6 | 3 000 | 0 | 162 ms | 1 456 ms | 2 054 ms | 2 140 ms |
+| 200 req/s | 97,3 | 6 000 | 0 | 18,8 s | 29,1 s | 31,6 s | 31,7 s |
+
+**Point de saturation : environ 97 paiements/s**, soit près de 5 fois le volume actuel. Sur les 11 100 paiements, il
+n'y a eu aucune erreur (tous en 201). À 200 req/s demandées, le débit reste à 97/s : les requêtes en trop attendent
+leur tour, d'où des latences de 20 à 30 s, mais aucune n'est perdue. Le banc s'arrête à ce palier, la saturation étant
+atteinte.
+
+Le débit est deux fois plus élevé que la veille. La cause n'a pas été isolée : le code des paiements n'a pas changé
+entre les deux mesures, mais la machine était moins chargée (la veille, d'autres conteneurs tournaient, dont RabbitMQ à
+~55 % CPU). Il faut donc lire ces chiffres comme une fourchette, 48 à 97 paiements/s selon la charge de l'hôte, et non
+comme un gain du switch.
+
 ## Diagnostic
 
 Le premier banc donnait un p99 de 1,9 s à 20 req/s. Deux causes ont été identifiées et corrigées.
