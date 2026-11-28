@@ -46,8 +46,10 @@ Des fixtures volontairement fautives (`tests/arch/fixtures`) prouvent que les r�
 Quand deux fonctionnalités dépendraient l'une de l'autre, le port appartient à celle qui a le besoin, et le câblage
 se fait dans une racine de composition. Exemple : cycles a besoin des paiements d'un cycle pour clôturer, mais
 payments utilise le verrou de cycle. Le port `PaymentsOfCycle` est donc défini dans cycles, implémenté dans payments,
-et câblé dans `src/clearing.module.ts`. De même, la suspension d'un participant est exposée par le contrôleur de
-risque de cycles, parce qu'auth dépend déjà de participants.
+et câblé dans `src/clearing.module.ts`. De même, auth a besoin de retrouver un participant à partir d'un jeton, et
+participants utilise les décorateurs d'auth sur ses routes : le port `ParticipantLookup` est donc défini dans auth et
+fourni par participants. Enfin, après une inscription, participants envoie `JoinOpenCycleCommand`, une commande qu'il
+déclare et que cycles traite : participants n'a pas à connaître cycles.
 
 ## Écarts assumés (performance et pragmatisme)
 

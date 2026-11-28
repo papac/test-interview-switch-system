@@ -4,7 +4,8 @@ Diagramme : [architecture-diagram.md](architecture-diagram.md). Mesures de réf�
 
 ## Ce qui casse en premier à 40 participants et 500 paiements/s
 
-Aujourd'hui, avec 3 participants : saturation vers **48 paiements/s**, et c'est Blnk qui limite.
+Aujourd'hui, avec 3 participants : saturation entre **48 et 97 paiements/s** selon la charge de la machine (mesures du
+27 et du 28/11), et c'est Blnk qui limite.
 
 1. **Les positions chaudes dans Blnk.** Chaque paiement écrit sur deux soldes. Blnk les verrouille, et en cas de
    collision il attend environ 1 s avant de réessayer. Le switch fait donc la queue avant Blnk, ce qui sérialise les
