@@ -4,6 +4,7 @@ import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { RequestMethod } from '@nestjs/common';
 import { parse } from 'yaml';
 import { AuditController } from '@app/audit';
+import { AuthController } from '@app/auth';
 import {
   AdminCyclesController,
   AdminLimitsController,
@@ -16,6 +17,7 @@ import { HealthController } from '@vendor/interface/controllers/health.controlle
 import { JwksController } from '@vendor/interface/controllers/jwks.controller';
 
 const CONTROLLERS = [
+  AuthController,
   PaymentsController,
   AdminPaymentsController,
   EventsController,
@@ -67,17 +69,12 @@ describe('docs/openapi.yaml', () => {
     expect(documented).toEqual(nestRoutes());
   });
 
-  it('declares problem+json errors and the signature headers on signed routes', () => {
+  it('declares problem+json errors, the idempotency key on payments, and a public token route', () => {
     expect(spec.components.schemas.Problem).toBeDefined();
     const params = spec.paths['/v1/payments'].post.parameters.map(
       (p: any) => p.$ref ?? p.name,
     );
-    expect(params).toEqual(
-      expect.arrayContaining([
-        '#/components/parameters/IdempotencyKey',
-        '#/components/parameters/Signature',
-        '#/components/parameters/Timestamp',
-      ]),
-    );
+    expect(params).toEqual(['#/components/parameters/IdempotencyKey']);
+    expect(spec.paths['/v1/auth/token'].post.security).toEqual([]);
   });
 });

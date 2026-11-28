@@ -12,8 +12,6 @@ import { currentContext } from '@vendor/infrastructure/adapters/logger/context';
 const STATUS: Record<ErrorCode, number> = {
   VALIDATION_FAILED: 400,
   UNAUTHENTICATED: 401,
-  INVALID_SIGNATURE: 401,
-  REQUEST_EXPIRED: 401,
   FORBIDDEN: 403,
   FEATURE_DISABLED: 403,
   NOT_FOUND: 404,

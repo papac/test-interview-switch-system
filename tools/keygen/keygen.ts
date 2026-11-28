@@ -1,20 +1,14 @@
 /**
- * Génère au premier démarrage les clés ES256 de développement (switch et
- * participants simulés). Aucune clé n'est commitée : elles sont dans le volume
- * Docker `keys`, et copiées dans ./.dev-keys pour les tests et les collections
- * Bruno et Postman. Une clé existante n'est jamais remplacée.
+ * Génère au premier démarrage la clé ES256 de développement du switch (elle
+ * signe les webhooks et authentifie le switch auprès de Keycloak). Aucune clé
+ * n'est commitée : elle est dans le volume Docker `keys`, et copiée dans
+ * ./.dev-keys pour les tests. Une clé existante n'est jamais remplacée.
  */
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const KEY_OWNERS = [
-  'switch',
-  'alpha-pay',
-  'beta-mobile',
-  'gamma-bank',
-  'delta-wallet',
-] as const;
+export const KEY_OWNERS = ['switch'] as const;
 
 export function generateKeys(
   keysDir: string,

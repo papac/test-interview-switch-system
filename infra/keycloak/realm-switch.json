@@ -71,12 +71,8 @@
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
-      "clientAuthenticatorType": "client-jwt",
-      "attributes": {
-        "use.jwks.url": "true",
-        "jwks.url": "http://participant-sim:4000/participants/alpha-pay/jwks",
-        "token.endpoint.auth.signing.alg": "ES256"
-      },
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-secret-alpha-pay",
       "protocolMappers": [
         {
           "name": "audience-switch-api",
@@ -99,12 +95,8 @@
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
-      "clientAuthenticatorType": "client-jwt",
-      "attributes": {
-        "use.jwks.url": "true",
-        "jwks.url": "http://participant-sim:4000/participants/beta-mobile/jwks",
-        "token.endpoint.auth.signing.alg": "ES256"
-      },
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-secret-beta-mobile",
       "protocolMappers": [
         {
           "name": "audience-switch-api",
@@ -127,12 +119,8 @@
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
-      "clientAuthenticatorType": "client-jwt",
-      "attributes": {
-        "use.jwks.url": "true",
-        "jwks.url": "http://participant-sim:4000/participants/gamma-bank/jwks",
-        "token.endpoint.auth.signing.alg": "ES256"
-      },
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-secret-gamma-bank",
       "protocolMappers": [
         {
           "name": "audience-switch-api",
@@ -155,12 +143,8 @@
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
-      "clientAuthenticatorType": "client-jwt",
-      "attributes": {
-        "use.jwks.url": "true",
-        "jwks.url": "http://participant-sim:4000/participants/delta-wallet/jwks",
-        "token.endpoint.auth.signing.alg": "ES256"
-      },
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-secret-delta-wallet",
       "protocolMappers": [
         {
           "name": "audience-switch-api",
@@ -184,7 +168,7 @@
       "directAccessGrantsEnabled": false,
       "redirectUris": [
         "http://localhost:*",
-        "https://oauth.usebruno.com/callback"
+        "https://oauth.pstmn.io/v1/callback"
       ],
       "webOrigins": [
         "+"

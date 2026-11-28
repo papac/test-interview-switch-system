@@ -22,9 +22,9 @@ export type {
 export {
   ParticipantAuth,
   OperatorAuth,
-  SignedRequest,
   AuditAction,
   CurrentPrincipal,
 } from './interface/decorators/auth.decorators';
 export { AuthGuard } from './interface/guards/auth.guard';
+export { AuthController } from './interface/controllers/auth.controller';
 export { AuthModule } from './auth.module';

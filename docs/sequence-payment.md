@@ -16,19 +16,20 @@ sequenceDiagram
     participant N as switch-notifier
     participant R as Participants (webhooks)
 
-    P->>KC: client credentials + private_key_jwt
-    KC-->>P: jeton d'accès (5 min)
-    P->>API: POST /v1/payments<br/>Bearer, X-Signature, X-Timestamp, Idempotency-Key
+    P->>API: POST /v1/auth/token<br/>clientId + clientSecret
+    API->>KC: client credentials
+    alt mauvais secret / client inconnu
+        API-->>P: 401 UNAUTHENTICATED
+    end
+    KC-->>API: JWT (5 min)
+    API-->>P: accessToken
+    P->>API: POST /v1/payments<br/>Bearer, Idempotency-Key
     API->>API: JWT (JWKS) · rôle payments:send
     API->>KC: introspection (cache 5 s)
     alt jeton révoqué / client désactivé
         API-->>P: 401 UNAUTHENTICATED
     else Keycloak injoignable
         API-->>P: 503 AUTH_UNAVAILABLE (refus fermé)
-    end
-    API->>API: signature ES256 + fenêtre ±60 s
-    alt corps modifié / mauvaise clé / horodatage expiré
-        API-->>P: 401 INVALID_SIGNATURE / REQUEST_EXPIRED
     end
     API->>DB: clé d'idempotence déjà connue ?
     alt même clé, même corps (rejeu)

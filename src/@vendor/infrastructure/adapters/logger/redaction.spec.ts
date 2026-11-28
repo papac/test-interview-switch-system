@@ -24,6 +24,7 @@ describe('structured logs', () => {
     name: 'Awa Traoré',
     phone: '+2250700000001',
     account: 'CI0010000000000000001',
+    clientSecret: 'client-secret-value-123',
   };
 
   it('never writes tokens, signatures or personal data', () => {
@@ -37,7 +38,7 @@ describe('structured logs', () => {
         req: {
           headers: {
             authorization: secrets.authorization,
-            'x-signature': secrets.signature,
+            'x-switch-signature': secrets.signature,
           },
         },
         payer: { name: secrets.name, phone: secrets.phone },
@@ -45,7 +46,10 @@ describe('structured logs', () => {
         body: {
           client_assertion: secrets.signature,
           access_token: secrets.authorization,
+          clientSecret: secrets.clientSecret,
+          accessToken: secrets.authorization,
         },
+        clientSecret: secrets.clientSecret,
       },
       'payment.received',
     );

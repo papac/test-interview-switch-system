@@ -49,22 +49,31 @@ vrai travail est dans [`cancel-payment.service.ts`](../src/app/payments/core/app
 | `src/app/cycles/` | ouvrir, clôturer, régler un cycle ; limites et soldes | [`close-cycle.service.ts`](../src/app/cycles/core/application/services/close-cycle.service.ts) |
 | `src/app/notifications/` | l'outbox et l'envoi des webhooks | [`deliver-due-events.service.ts`](../src/app/notifications/core/application/services/deliver-due-events.service.ts) |
 | `src/app/participants/` | le registre des participants et leur gestion par le back-office | [`register-participant.service.ts`](../src/app/participants/core/application/services/register-participant.service.ts) |
-| `src/app/auth/` | vérifier jetons, signatures et rôles sur chaque route | [`auth.guard.ts`](../src/app/auth/interface/guards/auth.guard.ts) |
+| `src/app/auth/` | donner un jeton à un participant (`POST /v1/auth/token`), puis vérifier jetons et rôles sur chaque route | [`auth.guard.ts`](../src/app/auth/interface/guards/auth.guard.ts) |
 | `src/app/audit/` | lire le journal d'audit | [`audit.controller.ts`](../src/app/audit/interface/controllers/audit.controller.ts) |
 | `src/@vendor/` | le socle commun : erreurs, client Blnk, logger, crypto, config | [`blnk-ledger.adapter.ts`](../src/@vendor/infrastructure/adapters/ledger/blnk-ledger.adapter.ts) |
 | `src/database/` | migrations SQL et participants de démo | [`seeds.ts`](../src/database/seeds.ts) |
-| `tools/` | outils hors switch : génération des clés, simulateur de participants, banc de charge | [`participant-sim/main.ts`](../tools/participant-sim/main.ts) |
+| `tools/` | outils hors switch : génération de la clé du switch, simulateur qui reçoit les webhooks, banc de charge | [`participant-token.ts`](../tools/participant-token.ts) : comment un participant obtient son jeton |
 | `tests/` | tests d'architecture, d'intégration, de bout en bout | [`tests/e2e/01-limit-concurrency.e2e-spec.ts`](../tests/e2e/01-limit-concurrency.e2e-spec.ts) |
+
+## Obtenir un jeton
+
+Le participant envoie `POST /v1/auth/token` avec `{ clientId, clientSecret }` (reçus à son inscription).
+[`auth.controller.ts`](../src/app/auth/interface/controllers/auth.controller.ts) appelle
+[`issue-token.service.ts`](../src/app/auth/core/application/services/issue-token.service.ts) : il vérifie que le
+client est bien un participant, puis demande le jeton à Keycloak
+([`keycloak-token.client.ts`](../src/app/auth/infrastructure/adapters/keycloak-token.client.ts), client credentials).
+Réponse : `{ accessToken, tokenType: "Bearer", expiresIn: 300 }`. Le participant met ce jeton dans l'en-tête
+`Authorization` de chaque appel.
 
 ## Suivre un paiement, fichier par fichier
 
-Un participant envoie `POST /v1/payments`.
+Un participant envoie `POST /v1/payments` avec son jeton et une `Idempotency-Key`.
 
 1. **Le guard vérifie qui appelle.** [`auth.guard.ts`](../src/app/auth/interface/guards/auth.guard.ts),
    méthode `canActivate` : vérification du jeton (`tokens.verify`), puis introspection Keycloak
-   (`introspector.isActive`), puis signature de la requête (`signatures.verify`) pour les routes marquées
-   `@SignedRequest()`. Les détails techniques sont dans `auth/infrastructure/adapters/` (`jwt-verifier.ts`,
-   `introspection.client.ts`, `signature-verifier.ts`).
+   (`introspector.isActive`, pour couper un participant désactivé), puis le participant et ses rôles. Les détails
+   techniques sont dans `auth/infrastructure/adapters/` (`jwt-verifier.ts`, `introspection.client.ts`).
 2. **Le contrôleur lit la requête.** [`payments.controller.ts`](../src/app/payments/interface/controllers/payments.controller.ts),
    méthode `initiate` : il exige la clé d'idempotence, valide le corps (`parseInitiatePayment`), calcule l'empreinte de
    la requête, puis transmet. À la fin, il traduit le résultat en code HTTP (201, 202 ou 422).

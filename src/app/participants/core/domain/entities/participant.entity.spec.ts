@@ -9,7 +9,6 @@ const props = {
   keycloakClientId: 'alpha-pay',
   status: 'ACTIVE' as const,
   webhookUrl: 'http://participant-sim:4000/webhooks/alpha-pay',
-  jwksUrl: 'http://participant-sim:4000/participants/alpha-pay/jwks',
   exposureLimit: 1_000_000n,
   onboardingGated: false,
 };

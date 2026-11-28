@@ -17,7 +17,6 @@ describe('loadConfig', () => {
     expect(c).toMatchObject({
       appEnv: 'development',
       introspectionCacheMs: 5000,
-      signatureWindowSec: 60,
       cycleCloseCron: '0 11,17 * * *',
       usdcXofRate: 600,
     });

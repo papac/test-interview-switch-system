@@ -1,4 +1,4 @@
-.PHONY: up down reset test test-int test-e2e spike bench bruno logs
+.PHONY: up down reset test test-int test-e2e spike bench logs
 
 up:        ## Lance toute la pile
 	docker compose up -d --build --wait
@@ -24,9 +24,6 @@ spike:     ## Spike de concurrence Blnk
 bench:     ## Mesures de performance
 	npm run bench -- --scenario steady --duration 300 --rate 20
 	npm run bench -- --scenario ramp
-
-bruno:     ## Exécute la collection Bruno dans la pile (image Docker)
-	docker compose --profile tools run --rm --build bruno
 
 logs:      ## Suit les logs des services du switch
 	docker compose logs -f switch-api switch-notifier switch-cycles

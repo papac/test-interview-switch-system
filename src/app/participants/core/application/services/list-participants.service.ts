@@ -9,7 +9,6 @@ export type ParticipantView = {
   exposureLimit: string;
   onboardingGated: boolean;
   webhookUrl: string;
-  jwksUrl: string;
 };
 
 export function toParticipantView(p: Participant): ParticipantView {
@@ -21,7 +20,6 @@ export function toParticipantView(p: Participant): ParticipantView {
     exposureLimit: p.exposureLimit.toString(),
     onboardingGated: p.onboardingGated,
     webhookUrl: p.webhookUrl,
-    jwksUrl: p.jwksUrl,
   };
 }
 

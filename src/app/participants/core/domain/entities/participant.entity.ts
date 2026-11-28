@@ -11,7 +11,6 @@ export type ParticipantProps = {
   keycloakClientId: string;
   status: ParticipantStatus;
   webhookUrl: string;
-  jwksUrl: string;
   /**
    * Limite configurée : appliquée à chaque nouveau cycle par une écriture dans
    * Blnk.
@@ -52,9 +51,6 @@ export class Participant {
   get webhookUrl() {
     return this.props.webhookUrl;
   }
-  get jwksUrl() {
-    return this.props.jwksUrl;
-  }
   get exposureLimit() {
     return this.props.exposureLimit;
   }
@@ -74,12 +70,11 @@ export class Participant {
     this.props.status = 'ACTIVE';
   }
 
-  /** Nom, adresse des webhooks, adresse de la clé publique. */
-  update(changes: { name?: string; webhookUrl?: string; jwksUrl?: string }) {
+  /** Nom et adresse des webhooks. */
+  update(changes: { name?: string; webhookUrl?: string }) {
     if (changes.name !== undefined) this.props.name = changes.name;
     if (changes.webhookUrl !== undefined)
       this.props.webhookUrl = changes.webhookUrl;
-    if (changes.jwksUrl !== undefined) this.props.jwksUrl = changes.jwksUrl;
   }
 
   changeLimit(limit: bigint): void {

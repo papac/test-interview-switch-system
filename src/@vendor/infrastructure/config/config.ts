@@ -20,7 +20,6 @@ const schema = z.object({
   FLAGS_STATIC: z.string().optional(),
   CYCLE_CLOSE_CRON: z.string().default('0 11,17 * * *'),
   INTROSPECTION_CACHE_MS: z.coerce.number().int().default(5000),
-  SIGNATURE_WINDOW_SEC: z.coerce.number().int().default(60),
   USDC_XOF_RATE: z.coerce.number().positive().default(600),
 });
 
@@ -44,7 +43,6 @@ export type AppConfig = {
   flagsStatic?: string;
   cycleCloseCron: string;
   introspectionCacheMs: number;
-  signatureWindowSec: number;
   usdcXofRate: number;
 };
 
@@ -83,7 +81,6 @@ export function loadConfig(
     flagsStatic: e.FLAGS_STATIC,
     cycleCloseCron: e.CYCLE_CLOSE_CRON,
     introspectionCacheMs: e.INTROSPECTION_CACHE_MS,
-    signatureWindowSec: e.SIGNATURE_WINDOW_SEC,
     usdcXofRate: e.USDC_XOF_RATE,
   };
 }

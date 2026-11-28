@@ -15,17 +15,12 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Agent, request } from 'undici';
-import {
-  fetchParticipantToken,
-  signRequestHeaders,
-} from '../participant-sim/signing';
+import { fetchParticipantToken } from '../participant-token';
 
 const API = process.env.SWITCH_API_URL ?? 'http://localhost:13000';
 const ISSUER =
   process.env.KEYCLOAK_ISSUER ?? 'http://localhost:18080/realms/switch';
 const TOKEN_URL = `${ISSUER}/protocol/openid-connect/token`;
-const KEYS_DIR =
-  process.env.KEYS_DIR ?? join(__dirname, '..', '..', '.dev-keys');
 const CODES = ['alpha-pay', 'beta-mobile', 'gamma-bank'];
 
 export type BenchOptions = {
@@ -79,12 +74,7 @@ async function raiseLimits(): Promise<void> {
 async function step(rate: number, durationSec: number): Promise<StepResult> {
   const tokens: Record<string, string> = {};
   const refresh = async () => {
-    for (const c of CODES)
-      tokens[c] = await fetchParticipantToken(c, {
-        tokenUrl: TOKEN_URL,
-        issuer: ISSUER,
-        keysDir: KEYS_DIR,
-      });
+    for (const c of CODES) tokens[c] = await fetchParticipantToken(API, c);
   };
   await refresh();
   const timer = setInterval(() => void refresh(), 60_000);
@@ -114,13 +104,9 @@ async function step(rate: number, durationSec: number): Promise<StepResult> {
         type: 'TRANSFER',
       });
       const headers = {
-        ...signRequestHeaders(from, KEYS_DIR, {
-          method: 'POST',
-          path: '/v1/payments',
-          body,
-          idempotencyKey: randomUUID(),
-        }),
         authorization: `Bearer ${tokens[from]}`,
+        'content-type': 'application/json',
+        'idempotency-key': randomUUID(),
       };
       const started = performance.now();
       inflight.push(

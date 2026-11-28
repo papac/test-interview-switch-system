@@ -1,13 +1,11 @@
 import { DomainError } from '@vendor/domain';
 import { Participant } from '../../domain/entities/participant.entity';
-import { IdentityProviderAdmin } from '../ports/identity-provider.port';
 import { ParticipantDirectory } from '../ports/participant-directory.port';
 import { checkName, checkUrl } from './participant-input';
 
 export type UpdateParticipantInput = {
   name?: unknown;
   webhookUrl?: unknown;
-  jwksUrl?: unknown;
 };
 
 async function find(participants: ParticipantDirectory, code: string) {
@@ -16,15 +14,9 @@ async function find(participants: ParticipantDirectory, code: string) {
   return p;
 }
 
-/**
- * Modifie le nom, l'adresse des webhooks ou celle de la clé publique. Le nom et
- * la clé publique sont aussi reportés dans Keycloak, avant la fiche.
- */
+/** Modifie le nom ou l'adresse des webhooks d'un participant. */
 export class UpdateParticipantService {
-  constructor(
-    private readonly participants: ParticipantDirectory,
-    private readonly identityProvider: IdentityProviderAdmin,
-  ) {}
+  constructor(private readonly participants: ParticipantDirectory) {}
 
   async execute(
     code: string,
@@ -36,23 +28,13 @@ export class UpdateParticipantService {
         input.webhookUrl === undefined
           ? undefined
           : checkUrl('webhookUrl', input.webhookUrl),
-      jwksUrl:
-        input.jwksUrl === undefined
-          ? undefined
-          : checkUrl('jwksUrl', input.jwksUrl),
     };
     if (Object.values(changes).every((v) => v === undefined))
       throw new DomainError(
         'VALIDATION_FAILED',
-        'body: au moins un champ parmi name, webhookUrl, jwksUrl',
+        'body: au moins un champ parmi name, webhookUrl',
       );
     const p = await find(this.participants, code);
-    if (changes.name !== undefined || changes.jwksUrl !== undefined)
-      await this.identityProvider.upsertParticipantClient({
-        clientId: p.keycloakClientId,
-        name: changes.name ?? p.name,
-        jwksUrl: changes.jwksUrl ?? p.jwksUrl,
-      });
     p.update(changes);
     await this.participants.save(p);
     return p;

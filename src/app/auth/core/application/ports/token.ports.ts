@@ -20,13 +20,18 @@ export interface TokenIntrospector {
   isActive(token: string): Promise<boolean>;
 }
 
-export type SignedRequestInput = {
-  method: string;
-  path: string;
-  rawBody: Buffer;
-  headers: Record<string, string | string[] | undefined>;
+export type IssuedToken = {
+  accessToken: string;
+  tokenType: 'Bearer';
+  /** Durée de validité, en secondes. */
+  expiresIn: number;
 };
 
-export interface RequestSignatureVerifier {
-  verify(req: SignedRequestInput, jwksUrl: string): Promise<void>;
+/**
+ * Échange client_id + secret contre un jeton d'accès (Keycloak, client
+ * credentials). Mauvais identifiants → UNAUTHENTICATED ; Keycloak injoignable
+ * → AUTH_UNAVAILABLE.
+ */
+export interface TokenIssuer {
+  issue(clientId: string, clientSecret: string): Promise<IssuedToken>;
 }

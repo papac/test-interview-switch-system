@@ -2,7 +2,7 @@
  * Contrôle n°6 du jury : un participant désactivé dans Keycloak ne peut plus
  * envoyer de paiement, sans redémarrer le switch.
  */
-import { clearTokenCache } from '../../tools/participant-sim/signing';
+import { clearTokenCache } from '../../tools/participant-token';
 import { ParticipantClient } from '../support/participant-client';
 import { containerStartedAt, KEYCLOAK, waitUntil } from '../support/stack';
 import { freshCycle } from '../support/cycle';

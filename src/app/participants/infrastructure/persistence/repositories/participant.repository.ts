@@ -13,7 +13,6 @@ const toDomain = (e: ParticipantOrmEntity): Participant =>
     keycloakClientId: e.keycloakClientId,
     status: e.status,
     webhookUrl: e.webhookUrl,
-    jwksUrl: e.jwksUrl,
     exposureLimit: e.exposureLimit,
     onboardingGated: e.onboardingGated,
   });

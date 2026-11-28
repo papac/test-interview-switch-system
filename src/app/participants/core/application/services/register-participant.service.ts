@@ -14,16 +14,22 @@ export type RegisterParticipantInput = {
   code: string;
   name: string;
   type: string;
-  jwksUrl: string;
   webhookUrl: string;
   exposureLimit?: number;
   onboardingGated?: boolean;
 };
 
+export type RegisterParticipantResult = {
+  participant: Participant;
+  /** Secret du client Keycloak : donné une seule fois, à l'inscription. */
+  clientSecret: string;
+};
+
 /**
- * Inscrit un participant : d'abord son client Keycloak, puis sa fiche. Dans cet
- * ordre, un échec de Keycloak ne laisse rien derrière lui, et un échec après
- * Keycloak se rattrape en réessayant (le client existant est mis à jour).
+ * Inscrit un participant : d'abord son client Keycloak (client_id = code, plus
+ * un secret), puis sa fiche. Dans cet ordre, un échec de Keycloak ne laisse
+ * rien derrière lui, et un échec après Keycloak se rattrape en réessayant (le
+ * client existant reçoit un nouveau secret).
  * Par défaut, le participant est soumis au flag `participant.onboarding` : il
  * reçoit tout de suite, mais n'envoie qu'une fois le flag activé pour lui.
  */
@@ -34,11 +40,12 @@ export class RegisterParticipantService {
     private readonly defaultLimit: bigint,
   ) {}
 
-  async execute(input: RegisterParticipantInput): Promise<Participant> {
+  async execute(
+    input: RegisterParticipantInput,
+  ): Promise<RegisterParticipantResult> {
     const code = checkCode(input.code);
     const name = checkName(input.name);
     const type = checkType(input.type);
-    const jwksUrl = checkUrl('jwksUrl', input.jwksUrl);
     const webhookUrl = checkUrl('webhookUrl', input.webhookUrl);
     const exposureLimit =
       input.exposureLimit === undefined
@@ -53,11 +60,11 @@ export class RegisterParticipantService {
     if (await this.participants.findByCode(code))
       throw new DomainError('ALREADY_EXISTS', `participant ${code} exists`);
 
-    await this.identityProvider.upsertParticipantClient({
-      clientId: code,
-      name,
-      jwksUrl,
-    });
+    const { clientSecret } =
+      await this.identityProvider.createParticipantClient({
+        clientId: code,
+        name,
+      });
     const participant = Participant.restore({
       id: newId(),
       code,
@@ -66,11 +73,10 @@ export class RegisterParticipantService {
       keycloakClientId: code,
       status: 'ACTIVE',
       webhookUrl,
-      jwksUrl,
       exposureLimit,
       onboardingGated: input.onboardingGated ?? true,
     });
     await this.participants.save(participant);
-    return participant;
+    return { participant, clientSecret };
   }
 }

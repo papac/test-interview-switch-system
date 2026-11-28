@@ -303,6 +303,14 @@ par `meta_data`.
 
 ## 9. Authentification et autorisation (Keycloak)
 
+> **Révision du 28/11/2026 (simplification).** Les participants s'authentifient désormais par `clientId` +
+> `clientSecret` (client Keycloak confidentiel, secret donné une seule fois à l'inscription), échangés contre un JWT
+> de 5 minutes par `POST /v1/auth/token` (le switch relaie à Keycloak). La signature des requêtes (`X-Signature`,
+> `X-Timestamp`, §8.1 étape 3) et `private_key_jwt` côté participants sont retirés : le rejeu reste bloqué par
+> l'`Idempotency-Key`, l'intégrité en transit relève de TLS. L'introspection (révocation en 5 s) est inchangée. La
+> collection Bruno est retirée : la collection Postman (`postman/`) est la seule collection d'API. Le texte ci-dessous
+> décrit le design d'origine.
+
 **Realm `switch`.**
 
 **Participants** (machine à machine) : OAuth2 *client credentials*, authentification du client par

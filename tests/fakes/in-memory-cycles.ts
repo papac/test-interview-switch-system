@@ -17,7 +17,6 @@ export function participant(
     keycloakClientId: code,
     status: 'ACTIVE',
     webhookUrl: `http://sim/webhooks/${code}`,
-    jwksUrl: `http://sim/participants/${code}/jwks`,
     exposureLimit: 1_000_000n,
     onboardingGated: false,
     ...overrides,

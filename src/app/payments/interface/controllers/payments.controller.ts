@@ -14,12 +14,7 @@ import {
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type { Request, Response } from 'express';
 import { createHash } from 'node:crypto';
-import {
-  CurrentPrincipal,
-  ParticipantAuth,
-  Principal,
-  SignedRequest,
-} from '@app/auth';
+import { CurrentPrincipal, ParticipantAuth, Principal } from '@app/auth';
 import { DomainError } from '@vendor/domain';
 import { InitiatePaymentResult } from '../../core/application/services/initiate-payment.service';
 import {
@@ -47,7 +42,6 @@ export class PaymentsController {
    */
   @Post()
   @ParticipantAuth('payments:send')
-  @SignedRequest()
   async initiate(
     @CurrentPrincipal() principal: Principal,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
@@ -120,7 +114,6 @@ export class PaymentsController {
   @Post(':id/cancel')
   @HttpCode(200)
   @ParticipantAuth('payments:cancel')
-  @SignedRequest()
   async cancel(
     @CurrentPrincipal() principal: Principal,
     @Param('id', ParseUUIDPipe) id: string,

@@ -63,8 +63,9 @@ et leur historique, l'outbox, les fichiers de règlement et le journal d'audit. 
 
 ## Secrets d'infrastructure
 
-Le switch ne gère aucun secret d'authentification de participant ou d'opérateur : il vérifie des jetons Keycloak, et
-les participants s'authentifient par clé asymétrique. Il détient deux secrets d'infrastructure :
+Le switch ne stocke aucun secret de participant ou d'opérateur : les secrets clients des participants sont dans
+Keycloak, donnés une seule fois à l'inscription, et le switch ne fait que relayer la demande de jeton puis vérifier les
+jetons. Il détient deux secrets d'infrastructure :
 - sa clé privée ES256, pour s'authentifier auprès de Keycloak (introspection, `private_key_jwt`) et signer les
   webhooks ;
 - la clé d'API Blnk.

@@ -33,7 +33,6 @@ erDiagram
         text keycloak_client_id UK
         text status "ACTIVE | SUSPENDED"
         text webhook_url
-        text jwks_url "clé publique (signatures)"
         bigint exposure_limit "limite des prochains cycles"
         boolean onboarding_gated "soumis au flag participant.onboarding"
     }

@@ -6,13 +6,13 @@ info:
     API du switch : les participants envoient, annulent et consultent leurs paiements ;
     les opérateurs du back-office clôturent et règlent les cycles, gèrent les limites et consultent l'audit.
 
-    **Authentification.** Jeton d'accès Keycloak (realm `switch`), vérifié par le switch (signature JWKS + introspection,
-    cache de 5 s). Participants : client credentials authentifié par `private_key_jwt`. Opérateurs : authorization code + PKCE.
+    **Authentification des participants.** À l'inscription, le participant reçoit un `clientId` et un `clientSecret`
+    (client Keycloak). Il les échange contre un JWT valable 5 minutes (`POST /v1/auth/token`), qu'il envoie ensuite dans
+    l'en-tête `Authorization: Bearer …`. Le switch vérifie le jeton (signature JWKS de Keycloak) et demande à Keycloak
+    s'il est toujours actif (introspection, cache de 5 s) : un participant désactivé est coupé en quelques secondes.
+    Les envois de paiement portent une `Idempotency-Key` : rejouer la même requête n'a pas d'effet nouveau.
 
-    **Requêtes signées** (`POST /v1/payments`, `POST /v1/payments/{id}/cancel`) : `X-Signature` est un JWS compact
-    détaché (ES256, `kid` du participant) sur la chaîne canonique
-    `METHODE\nchemin\nX-Timestamp\nIdempotency-Key\nbase64url(sha256(corps brut))`, vérifié avec la clé publique publiée
-    par le participant. `X-Timestamp` (secondes epoch) doit être à ±60 s de l'horloge du switch.
+    **Opérateurs** : authorization code + PKCE (Keycloak).
 
     **Montants** : entiers en XOF (pas d'unité mineure), transmis en nombre dans les requêtes et en chaîne dans les réponses.
 
@@ -22,6 +22,7 @@ servers:
     description: docker compose (dev)
 
 tags:
+  - name: Authentification
   - name: Paiements
   - name: Événements
   - name: Positions
@@ -32,6 +33,41 @@ security:
   - participant: []
 
 paths:
+  /v1/auth/token:
+    post:
+      tags: [Authentification]
+      summary: Obtenir un jeton (participant)
+      description: >
+        Le participant donne le `clientId` et le `clientSecret` reçus à son inscription ; il reçoit un JWT valable
+        `expiresIn` secondes (5 minutes), à envoyer dans l'en-tête `Authorization: Bearer …`. Le switch relaie la
+        demande à Keycloak (client credentials). Seuls les clients des participants sont acceptés ; un client inconnu
+        et un mauvais secret donnent la même réponse 401.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clientId, clientSecret]
+              properties:
+                clientId: { type: string, example: alpha-pay }
+                clientSecret: { type: string, example: dev-secret-alpha-pay }
+      responses:
+        '200':
+          description: Jeton délivré
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string, description: JWT signé par Keycloak }
+                  tokenType: { type: string, enum: [Bearer] }
+                  expiresIn: { type: integer, example: 300 }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+
   /v1/payments:
     post:
       tags: [Paiements]
@@ -43,8 +79,6 @@ paths:
       security: [{ participant: [payments:send] }]
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/Signature'
-        - $ref: '#/components/parameters/Timestamp'
       requestBody:
         required: true
         content:
@@ -96,8 +130,6 @@ paths:
       security: [{ participant: [payments:cancel] }]
       parameters:
         - $ref: '#/components/parameters/PaymentId'
-        - $ref: '#/components/parameters/Signature'
-        - $ref: '#/components/parameters/Timestamp'
       responses:
         '200': { description: Paiement annulé, content: { application/json: { schema: { $ref: '#/components/schemas/Payment' } } } }
         '401': { $ref: '#/components/responses/Problem' }
@@ -217,8 +249,9 @@ paths:
       tags: [Back-office]
       summary: Inscrire un participant (client Keycloak, fiche, solde dans le cycle ouvert)
       description: >
-        Crée le client Keycloak (private_key_jwt ES256, clé publique à jwksUrl, rôles payments:*), puis la fiche
-        du participant, puis son solde dans le cycle ouvert. Par défaut onboardingGated=true : il reçoit tout de
+        Crée le client Keycloak (client_id = code, secret tiré au hasard, rôles payments:*), puis la fiche du
+        participant, puis son solde dans le cycle ouvert. La réponse donne `clientId` et `clientSecret`, une seule
+        fois : le participant s'en sert pour obtenir son jeton (`POST /v1/auth/token`). Par défaut onboardingGated=true : il reçoit tout de
         suite mais n'envoie qu'une fois le flag `participant.onboarding` activé pour lui dans Unleash.
         `openCycle` vaut null si le solde n'a pas pu être créé (il le sera à la prochaine clôture).
       security: [{ operator: [ops-admin] }]
@@ -228,12 +261,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [code, name, type, jwksUrl, webhookUrl]
+              required: [code, name, type, webhookUrl]
               properties:
                 code: { type: string, pattern: '^[a-z0-9][a-z0-9-]{2,39}$', example: epsilon-pay }
                 name: { type: string, maxLength: 120 }
                 type: { type: string, enum: [FINTECH, MMO, BANK] }
-                jwksUrl: { type: string, format: uri }
                 webhookUrl: { type: string, format: uri }
                 exposureLimit: { type: integer, minimum: 1, default: 1000000 }
                 onboardingGated: { type: boolean, default: true }
@@ -247,6 +279,8 @@ paths:
                   - $ref: '#/components/schemas/Participant'
                   - type: object
                     properties:
+                      clientId: { type: string, example: epsilon-pay }
+                      clientSecret: { type: string, description: Donné une seule fois. }
                       openCycle: { type: object, nullable: true, properties: { cycle: { type: integer }, joined: { type: boolean } } }
         '400': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
@@ -293,8 +327,7 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
     patch:
       tags: [Back-office]
-      summary: Modifier le nom, l'adresse des webhooks ou celle de la clé publique
-      description: Le nom et jwksUrl sont aussi reportés sur le client Keycloak.
+      summary: Modifier le nom ou l'adresse des webhooks
       security: [{ operator: [ops-admin] }]
       parameters: [{ $ref: '#/components/parameters/ParticipantCode' }]
       requestBody:
@@ -307,7 +340,6 @@ paths:
               properties:
                 name: { type: string }
                 webhookUrl: { type: string, format: uri }
-                jwksUrl: { type: string, format: uri }
       responses:
         '200': { description: Participant modifié, content: { application/json: { schema: { $ref: '#/components/schemas/Participant' } } } }
         '400': { $ref: '#/components/responses/Problem' }
@@ -407,7 +439,7 @@ paths:
   /.well-known/jwks.json:
     get:
       tags: [Technique]
-      summary: Clé publique du switch (vérification des webhooks, private_key_jwt vers Keycloak)
+      summary: Clé publique du switch (vérification de la signature des webhooks)
       security: []
       responses: { '200': { description: JWKS } }
 
@@ -415,10 +447,10 @@ components:
   securitySchemes:
     participant:
       type: oauth2
-      description: Client credentials, authentification du client par private_key_jwt (ES256). Jeton de 5 min.
+      description: clientId + clientSecret échangés contre un JWT de 5 min (POST /v1/auth/token).
       flows:
         clientCredentials:
-          tokenUrl: http://localhost:18080/realms/switch/protocol/openid-connect/token
+          tokenUrl: http://localhost:13000/v1/auth/token
           scopes: { payments:send: Envoyer, payments:cancel: Annuler, payments:read: Consulter }
     operator:
       type: oauth2
@@ -436,8 +468,6 @@ components:
 
   parameters:
     IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
-    Signature: { name: X-Signature, in: header, required: true, description: JWS compact détaché (ES256), schema: { type: string } }
-    Timestamp: { name: X-Timestamp, in: header, required: true, description: Secondes epoch, ±60 s, schema: { type: string, pattern: '^\d+$' } }
     PaymentId: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
     CycleId: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
     ParticipantCode: { name: code, in: path, required: true, schema: { type: string, example: alpha-pay } }
@@ -453,7 +483,6 @@ components:
         exposureLimit: { type: string, description: Limite configurée (XOF), example: '1000000' }
         onboardingGated: { type: boolean }
         webhookUrl: { type: string }
-        jwksUrl: { type: string }
     Problem:
       description: Erreur
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
@@ -468,8 +497,8 @@ components:
         status: { type: integer }
         code:
           type: string
-          enum: [VALIDATION_FAILED, UNAUTHENTICATED, INVALID_SIGNATURE, REQUEST_EXPIRED, FORBIDDEN, FEATURE_DISABLED, NOT_FOUND,
-                 IDEMPOTENCY_CONFLICT, CYCLE_CLOSED, INVALID_TRANSITION, EXPOSURE_LIMIT_EXCEEDED, INVALID_RECEIVER,
+          enum: [VALIDATION_FAILED, UNAUTHENTICATED, FORBIDDEN, FEATURE_DISABLED, NOT_FOUND,
+                 IDEMPOTENCY_CONFLICT, ALREADY_EXISTS, CYCLE_CLOSED, INVALID_TRANSITION, EXPOSURE_LIMIT_EXCEEDED, INVALID_RECEIVER,
                  RECEIVER_UNAVAILABLE, AUTH_UNAVAILABLE, LEDGER_UNAVAILABLE, INTERNAL]
         detail: { type: string }
         traceId: { type: string }

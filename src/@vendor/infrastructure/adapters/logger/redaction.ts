@@ -2,13 +2,12 @@ import type { LoggerOptions } from 'pino';
 import { currentContext } from '@vendor/infrastructure/adapters/logger/context';
 
 /**
- * Champs jamais écrits dans les logs : jetons, signatures, assertions client et
- * données personnelles. Les objets payer et payee sont masqués en entier :
+ * Champs jamais écrits dans les logs : jetons, secrets et assertions client,
+ * signatures, données personnelles. Les objets payer et payee sont masqués en entier :
  * aucun nom, téléphone ou compte n'arrive dans Loki.
  */
 export const REDACT_PATHS = [
   'req.headers.authorization',
-  'req.headers["x-signature"]',
   'req.headers["x-switch-signature"]',
   'req.headers.cookie',
   'res.headers["set-cookie"]',
@@ -24,6 +23,12 @@ export const REDACT_PATHS = [
   'client_assertion',
   '*.access_token',
   '*.client_assertion',
+  'clientSecret',
+  'client_secret',
+  'accessToken',
+  '*.clientSecret',
+  '*.client_secret',
+  '*.accessToken',
 ];
 
 export function maskPii(value: string): string {

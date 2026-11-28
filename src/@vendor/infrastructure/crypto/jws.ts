@@ -1,5 +1,4 @@
 import {
-  createHash,
   createPrivateKey,
   createPublicKey,
   JsonWebKey,
@@ -9,40 +8,15 @@ import {
 } from 'node:crypto';
 
 /**
- * Fonctions de signature ES256 (JWS à contenu détaché, RFC 7515 annexe F).
- * Trois usages : vérifier les requêtes signées des participants, créer les
- * assertions `private_key_jwt` envoyées à Keycloak, et signer les webhooks du
- * switch. Le code est synchrone (node:crypto) pour servir aussi dans le banc de
- * charge.
+ * Fonctions de signature ES256 (JWS compact, et JWS à contenu détaché, RFC 7515
+ * annexe F). Deux usages : créer les assertions `private_key_jwt` envoyées à
+ * Keycloak, et signer les webhooks du switch. Le code est synchrone
+ * (node:crypto) pour servir aussi dans le banc de charge.
  */
 export type Jwk = JsonWebKey & { kid: string; alg?: string };
 
 const b64url = (buf: Buffer | string): string =>
   Buffer.from(buf).toString('base64url');
-
-export function sha256b64url(data: Buffer | string): string {
-  return createHash('sha256').update(data).digest('base64url');
-}
-
-/**
- * Texte signé par le participant : méthode, chemin, horodatage, clé
- * d'idempotence et empreinte du corps.
- */
-export function canonicalString(
-  method: string,
-  path: string,
-  timestamp: string,
-  idempotencyKey: string,
-  rawBody: Buffer | string,
-): string {
-  return [
-    method.toUpperCase(),
-    path,
-    timestamp,
-    idempotencyKey,
-    sha256b64url(rawBody),
-  ].join('\n');
-}
 
 function privateKeyOf(jwk: Jwk): KeyObject {
   return createPrivateKey({ key: jwk, format: 'jwk' });

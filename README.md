@@ -18,8 +18,8 @@ banc depuis l'hôte.
 docker compose up -d --build --wait     # ou simplement : docker compose up
 ```
 
-Au premier démarrage, `keygen` génère les clés de dev ES256 (switch et participants) dans un volume Docker, avec une
-copie dans `./.dev-keys/` (ignoré par Git). Keycloak importe le realm, `flags-init` crée les flags Unleash, et
+Au premier démarrage, `keygen` génère la clé de dev ES256 du switch dans un volume Docker, avec une copie dans
+`./.dev-keys/` (ignoré par Git). Keycloak importe le realm, `flags-init` crée les flags Unleash, et
 `switch-api` applique les migrations, amorce les 4 participants fictifs et ouvre le premier cycle. Aucune donnée ni
 clé réelle.
 
@@ -38,6 +38,21 @@ Les ports sont décalés (préfixe 1) pour ne pas entrer en conflit avec des ser
 
 Participants fictifs : `alpha-pay` (fintech), `beta-mobile` (Mobile Money), `gamma-bank` (banque), et `delta-wallet`
 (nouveau participant, bloqué tant que son flag d'onboarding est désactivé). Limite par défaut : 1 000 000 XOF par cycle.
+Secret de dev de chacun : `dev-secret-<code>` (par exemple `dev-secret-alpha-pay`).
+
+Un participant appelle l'API en deux temps :
+
+```bash
+# 1. clientId + clientSecret → JWT (5 minutes)
+curl -s -X POST localhost:13000/v1/auth/token -H 'content-type: application/json' \
+  -d '{"clientId":"alpha-pay","clientSecret":"dev-secret-alpha-pay"}'
+# → {"accessToken":"eyJ…","tokenType":"Bearer","expiresIn":300}
+
+# 2. le jeton dans l'en-tête Authorization, une clé d'idempotence par paiement
+curl -s -X POST localhost:13000/v1/payments -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' -H "idempotency-key: $(uuidgen)" \
+  -d '{"receiver":"beta-mobile","amount":1000,"currency":"XOF","type":"TRANSFER"}'
+```
 
 ## Tester
 
@@ -57,7 +72,7 @@ Chaque vérification annoncée est couverte par un test automatisé, rejouable a
 | # | Vérification | Test | À montrer en direct |
 |---|---|---|---|
 | 1 | 200 demandes simultanées près de la limite : la limite n'est jamais dépassée | `tests/e2e/01-limit-concurrency` | exactement 10 acceptées, 190 refusées, solde Blnk = 0 |
-| 2 | Une requête valide rejouée n'a aucun effet nouveau | `02-replay` | 52 envois identiques donnent 1 paiement ; corps modifié → 401 ; horodatage de plus de 60 s → 401 |
+| 2 | Une requête valide rejouée n'a aucun effet nouveau | `02-replay` | 52 envois identiques (même `Idempotency-Key`) donnent 1 paiement et 1 écriture Blnk ; même clé, autre corps → 409 |
 | 3 | Arrêt brutal en plein traitement : aucun événement perdu | `03-crash-no-event-loss` | `SIGKILL` de l'API puis du notifier sous charge ; tous les événements arrivent au simulateur |
 | 4 | Clôture pendant que des paiements arrivent | `04-close-under-load` | 20 paiements/s ; chaque paiement est dans exactement un cycle |
 | 5 | Positions Blnk = fichier de règlement | `05-blnk-matches-file` | soldes Blnk (et historiques à l'heure de clôture) = fichier ; règlement → 0 |
@@ -70,11 +85,12 @@ Chaque vérification annoncée est couverte par un test automatisé, rejouable a
 | — | Frontières entre fonctionnalités | `npm run arch` | ajouter un import `typeorm` dans un `core/application` → violation |
 | — | Blnk indisponible pendant un paiement | `13-recovery` | 202, puis ACCEPTED une seule fois dès que Blnk revient |
 
-Les collections **Bruno** (`bruno/`, environnement `local`) et **Postman**
-(`postman/switch-reglement.postman_collection.json`, à importer) rejouent ces parcours à la main. Les requêtes des
-participants sont signées par le simulateur, et le jeton opérateur se règle par la variable `operator`.
-La collection Bruno s'exécute aussi dans la pile, sans rien installer : `make bruno`
-(soit `docker compose --profile tools run --rm --build bruno`, environnement `docker`).
+La collection **Postman** (`postman/switch-reglement.postman_collection.json`, à importer) rejoue ces parcours à la
+main ; ses variables pointent vers la pile locale. Les requêtes des participants obtiennent leur jeton par
+`POST /v1/auth/token` (variables `participant` et `participantSecret`), et le jeton opérateur se règle par la variable
+`operator`. Elle est rangée par domaine : « 00 — Authentification » (jeton participant, jeton opérateur),
+« 01 — Participants » (paiements ; position et événements), « 02 — Back-office » (cycles ; participants ; paiements
+et audit) et « 03 — Public ».
 
 ## Choix et architecture
 
@@ -106,16 +122,18 @@ La collection Bruno s'exécute aussi dans la pile, sans rien installer : `make b
 
 ## Sécurité
 
-- **Participants** : OAuth2 client credentials, avec authentification du client par `private_key_jwt`. Chaque
-  participant signe avec sa clé privée, et Keycloak lit sa clé publique depuis son JWKS. Aucun secret partagé.
+- **Participants** : chacun a un client Keycloak (`clientId` = son code, plus un `clientSecret` donné une seule fois à
+  l'inscription). Il échange ces identifiants contre un JWT de 5 minutes (`POST /v1/auth/token`, que le switch relaie
+  à Keycloak en client credentials), puis envoie `Authorization: Bearer <jwt>`. Mauvais secret → 401, sans dire si le
+  client existe.
 - **Opérateurs** : authorization code + PKCE (client `backoffice`). Les tests automatisés utilisent un client
   `backoffice-e2e` à mot de passe, **réservé au dev**.
 - **Jetons** : 5 minutes. Le switch vérifie la signature (JWKS), l'émetteur, l'audience `switch-api` et l'expiration,
   puis interroge l'introspection Keycloak (cache de 5 s). Désactiver un client ou un utilisateur coupe l'accès en
   5 secondes au plus. Si Keycloak est injoignable, le switch refuse (503) : il ne laisse jamais passer par défaut.
-- **Intégrité et anti-rejeu** : chaque requête qui écrit est signée (JWS ES256 détaché sur la méthode, le chemin,
-  l'horodatage, la clé d'idempotence et l'empreinte du corps). L'horodatage doit être à ±60 s, la clé d'idempotence
-  est obligatoire et unique par émetteur.
+- **Anti-rejeu** : un envoi de paiement porte une `Idempotency-Key` obligatoire, unique par émetteur. Même clé et
+  même corps → la réponse d'origine, sans nouvel effet ; même clé et autre corps → 409. L'intégrité du contenu en
+  transit relève de TLS (mTLS en production), pas d'une signature applicative : choix de simplicité, voir « Limites ».
 - **Autorisation fine** :
   - rôles client `payments:send`, `payments:cancel`, `payments:read` ;
   - un participant ne voit que les paiements dont il est émetteur ou récepteur, et n'annule que ceux qu'il a émis ;
@@ -125,7 +143,7 @@ La collection Bruno s'exécute aussi dans la pile, sans rien installer : `make b
 - **Webhooks** : signés avec la clé du switch (en-tête `X-Switch-Signature`), vérifiables via
   `/.well-known/jwks.json`.
 - **Administration de Keycloak** : pour inscrire un participant, le switch crée son client par l'API
-  d'administration, avec son propre client `switch-api` et sa clé (pas de secret). Son compte de service a donc les
+  d'administration, avec son propre client `switch-api` (authentifié par sa clé ES256, `private_key_jwt`). Son compte de service a donc les
   rôles `manage-clients` et `manage-users` du realm `switch`. C'est un droit large : en production, on le limiterait
   aux clients des participants (permissions fines de Keycloak) ou on le confierait à un service d'onboarding séparé.
 
@@ -133,22 +151,22 @@ La collection Bruno s'exécute aussi dans la pile, sans rien installer : `make b
 
 `POST /v1/admin/participants` (rôle `ops-admin`) fait tout en une requête :
 
-1. crée le client Keycloak du participant (`private_key_jwt` ES256, clé publique lue à `jwksUrl`, rôles
-   `payments:send`, `payments:cancel`, `payments:read`) ;
+1. crée le client Keycloak du participant (`clientId` = son code, secret tiré au hasard, rôles `payments:send`,
+   `payments:cancel`, `payments:read`). La réponse donne `clientId` et `clientSecret`, **une seule fois** ;
 2. enregistre sa fiche (limite par défaut 1 000 000 XOF) ;
 3. lui crée un solde dans le cycle ouvert (et dans le suivant s'il est déjà préparé) : il peut payer et recevoir tout
    de suite, sans attendre la clôture.
 
 Par défaut `onboardingGated` vaut `true` : il reçoit, mais n'envoie qu'une fois le flag `participant.onboarding` activé
 pour lui dans Unleash. Les autres routes : `GET /v1/admin/participants` et `GET …/{code}` (consultation),
-`PATCH …/{code}` (nom, webhook, clé publique ; `ops-admin`), `POST …/{code}/suspend` et `…/reactivate` (`ops-risk`),
+`PATCH …/{code}` (nom, webhook ; `ops-admin`), `POST …/{code}/suspend` et `…/reactivate` (`ops-risk`),
 `PUT …/{code}/limit` (`ops-risk`), `GET …/positions` et `GET …/{code}/position` (soldes du cycle ouvert, de tous ou
 d'un seul).
 
-Dans la démo, le simulateur crée la clé d'un nouveau code à la première demande : il suffit de donner
-`jwksUrl = http://participant-sim:4000/participants/<code>/jwks`. Sur une pile démarrée avant cet ajout, lancer une
-fois `sh infra/keycloak/grant-switch-admin.sh` (Keycloak n'importe `realm-switch.json` qu'à la création du realm).
-Vérifié par `tests/e2e/14-register-participant`.
+Le nouveau participant obtient ensuite son jeton avec ce secret, comme les autres. Dans la démo, son `webhookUrl`
+pointe vers le simulateur : `http://participant-sim:4000/webhooks/<code>`. Keycloak n'importe `realm-switch.json`
+qu'à la création du realm : sur une pile démarrée avant ces changements, repartir de zéro avec
+`docker compose down -v`. Vérifié par `tests/e2e/14-register-participant`.
 
 ## Feature flags
 
@@ -167,8 +185,8 @@ injoignable, le switch garde la dernière configuration connue, sinon tout est d
 - **Format** : JSON (pino) sur la sortie standard de chaque service. Chaque ligne porte `service`, `env`, `trace_id`,
   et le cas échéant `payment_ref`, `participant` et `cycle`. Le contexte W3C `traceparent` suit le paiement de l'API à
   l'outbox, puis au notifier et jusqu'au participant.
-- **Sans donnée sensible** : en-têtes `Authorization`, signatures, assertions client et objets `payer`/`payee` sont
-  masqués à la source (testé).
+- **Sans donnée sensible** : en-têtes `Authorization`, jetons, secrets client, signatures et objets `payer`/`payee`
+  sont masqués à la source (testé).
 - **Où ils vont** : Docker → Alloy → **Loki**. Rétention : **30 jours** pour les logs d'exploitation. Le journal
   d'audit vit dans Postgres, en ajout seul : conservation visée de 10 ans (hypothèse à valider avec la conformité),
   archivage à froid au-delà d'un an (non construit).
@@ -191,27 +209,27 @@ Le 28/11/2026, après l'ajout des routes participants, sur la pile de dev déjà
 `npm test` donne 38 suites, 165 tests, 0 violation de dépendance ; `npm run test:e2e` donne 14 suites, 19 tests, en
 99 s. Les suites d'intégration et le spike n'ont pas été relancés.
 
+Le 28/11/2026, après la simplification de l'authentification (jeton par `clientId` + `clientSecret`, plus de signature
+des requêtes), sur la pile de dev déjà démarrée : `npm test` donne 38 suites, 164 tests, 0 violation de dépendance ;
+`npm run test:int` 6 suites, 23 tests ; `npm run test:e2e` 14 suites, 17 tests ; collection Postman 30 requêtes sur 30.
+
 Une exécution isolée du test de fumée de performance (09) a échoué une fois sur quatre juste après la remise à zéro de
 la pile. Le message n'a pas été conservé, donc la cause n'est pas établie. Les exécutions suivantes et la suite
 complète passent. Le test dépend de la charge de la machine.
 
 - **Unitaires** : domaine (machines à états, compensation, politique d'accès, relances), services applicatifs sur des
-  faux en mémoire, validation HTTP, signature, guard d'authentification, rédaction des logs, garde d'architecture,
+  faux en mémoire, validation HTTP, obtention du jeton, guard d'authentification, rédaction des logs, garde d'architecture,
   contrat OpenAPI.
 - **Intégration** : schéma Postgres et droits, verrou de cycle, outbox (séquences, `SKIP LOCKED`, rejeu), adaptateur
-  Blnk (doublons, fonds insuffisants, soldes historiques), jeton Keycloak `private_key_jwt`.
+  Blnk (doublons, fonds insuffisants, soldes historiques), jeton Keycloak par `clientId` + secret (et refus d'un
+  mauvais secret).
 - **Bout en bout** : les 9 vérifications ci-dessus, plus les feature flags en direct, les positions et limites, la
   traçabilité dans Loki et la récupération après une panne de Blnk.
-- **Collection Bruno** : exécutée dans la pile par `make bruno` (CLI officielle `@usebruno/cli` dans un conteneur).
-  Les 15 requêtes passent ; avec l'opérateur par défaut (`op-settlement`), les trois actions réservées à `op-risk`
-  et `op-auditor` renvoient 403, comme attendu. Les requêtes ajoutées ensuite ont été lancées seules, avec
-  l'opérateur qui convient : liste, soldes, détail, modification et réactivation en 200, inscription en 201.
-- **Collection Postman** : non lancée dans Postman. Ses scripts (signature des participants, jeton opérateur, tests
-  de statut) ont été rejoués contre la pile locale avec un objet `pm` simulé : paiement signé accepté (201),
-  consultation, position, liste des cycles, liste des participants et soldes en 200 ; détail d'un cycle et routes
-  publiques en 200, rejeu outbox en 403 sans `op-admin` et 404 pour un événement inconnu ; inscription en 403 sans
-  `op-admin`, 201, puis 409 pour le même code ; modification et réactivation en 200. Elle couvre les 26 routes de
-  `docs/openapi.yaml` (27 requêtes : deux variantes d'envoi de paiement).
+- **Collection Postman** : non lancée dans Postman. Ses scripts (jeton participant, jeton opérateur, tests de statut)
+  ont été rejoués contre la pile locale avec un objet `pm` simulé : les 30 requêtes, dans l'ordre de la collection et
+  chacune avec l'opérateur indiqué dans son nom, passent leurs tests (jetons en 200, paiements en 201, inscription en
+  201 avec un `clientSecret`, rejeu d'un événement DEAD inconnu en 404) ; le nouveau participant obtient ensuite son
+  jeton avec ce secret (200) et lit sa position (200). Elle couvre les 27 routes de `docs/openapi.yaml`.
 
 ## Limites et écarts assumés
 
@@ -238,6 +256,13 @@ complète passent. Le test dépend de la charge de la machine.
 - **Suspension** : elle ne touche que le switch (le participant ne peut plus envoyer ni annuler, mais peut encore
   lire). Couper aussi le client Keycloak reste une action manuelle.
 - **Postman** : la collection n'a pas été exécutée dans Postman lui-même (voir plus haut).
+- **Pas de signature des requêtes** : le contenu d'un paiement n'est pas signé par le participant. Le jeton dit qui
+  appelle, l'`Idempotency-Key` empêche le double paiement, et l'intégrité en transit repose sur TLS. En production, on
+  ajouterait mTLS entre le switch et les participants, ou une signature applicative (JWS détaché) si la
+  non-répudiation est exigée.
+- **Secret client** : le secret est connu de Keycloak (pas de `private_key_jwt` côté participants, par simplicité).
+  Il n'est donné qu'une fois ; pour le changer, il faudrait une route de rotation (non construite). La route
+  `POST /v1/auth/token` n'a pas de limitation de débit contre les essais de secret.
 
 ## Ce qui manque, et comment le faire
 
@@ -273,7 +298,6 @@ src/
 tools/                  keygen · participant-sim · flags-init · bench
 tests/                  arch · integration · e2e · spike · support · fakes
 infra/                  postgres · blnk · keycloak · loki · alloy · grafana
-bruno/                  collection d'API (Bruno)
 postman/                collection d'API (Postman v2.1)
 docs/                   architecture, OpenAPI, modèle de données, statuts, séquence, performance, ADR, design et plan
 ```

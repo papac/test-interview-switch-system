@@ -22,7 +22,10 @@ import {
   ParticipantView,
   toParticipantView,
 } from '../../core/application/services/list-participants.service';
-import { RegisterParticipantInput } from '../../core/application/services/register-participant.service';
+import {
+  RegisterParticipantInput,
+  RegisterParticipantResult,
+} from '../../core/application/services/register-participant.service';
 import { UpdateParticipantInput } from '../../core/application/services/update-participant.service';
 import { Participant } from '../../core/domain/entities/participant.entity';
 import {
@@ -81,7 +84,9 @@ export class AdminParticipantsController {
 
   /**
    * Inscription : client Keycloak, fiche du participant, puis solde dans le
-   * cycle ouvert. Si cette dernière étape échoue (pas de cycle ouvert, Blnk
+   * cycle ouvert. La réponse donne `clientId` et `clientSecret`, une seule
+   * fois : le participant s'en sert pour obtenir son jeton (POST
+   * /v1/auth/token). Si l'ouverture du solde échoue (pas de cycle ouvert, Blnk
    * indisponible), l'inscription reste valable : le solde sera créé à la
    * prochaine clôture, et `openCycle` vaut null.
    */
@@ -92,13 +97,15 @@ export class AdminParticipantsController {
     @CurrentPrincipal() principal: Principal,
     @Body() body: RegisterParticipantInput,
   ) {
-    const p = await this.commandBus.execute<
+    const { participant: p, clientSecret } = await this.commandBus.execute<
       RegisterParticipantCommand,
-      Participant
+      RegisterParticipantResult
     >(new RegisterParticipantCommand(body ?? ({} as RegisterParticipantInput)));
     await this.allowed(principal, 'participants.register', p.code);
     return {
       ...toParticipantView(p),
+      clientId: p.keycloakClientId,
+      clientSecret,
       openCycle: await this.joinOpenCycle(p.code),
     };
   }

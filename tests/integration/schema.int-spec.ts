@@ -12,8 +12,8 @@ async function insertParticipant(
 ): Promise<string> {
   const id = randomUUID();
   await ds.query(
-    `INSERT INTO participants (id, code, name, type, keycloak_client_id, status, webhook_url, jwks_url, exposure_limit)
-     VALUES ($1, $2, $2, 'FINTECH', $2, 'ACTIVE', 'http://x', 'http://x', 1000000)`,
+    `INSERT INTO participants (id, code, name, type, keycloak_client_id, status, webhook_url, exposure_limit)
+     VALUES ($1, $2, $2, 'FINTECH', $2, 'ACTIVE', 'http://x', 1000000)`,
     [id, code],
   );
   return id;

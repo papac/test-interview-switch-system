@@ -5,13 +5,11 @@
 export type ParticipantIdentity = {
   id: string;
   code: string;
-  jwksUrl: string;
   canSend(): boolean;
 };
 
 export interface ParticipantLookup {
   findByClientId(clientId: string): Promise<ParticipantIdentity | null>;
-  findById(id: string): Promise<ParticipantIdentity | null>;
 }
 
 export const PARTICIPANT_LOOKUP = Symbol('PARTICIPANT_LOOKUP');

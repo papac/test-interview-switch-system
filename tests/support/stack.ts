@@ -7,7 +7,6 @@ export const SIM = process.env.SIM_URL ?? 'http://localhost:14000';
 export const KEYCLOAK = process.env.KEYCLOAK_URL ?? 'http://localhost:18080';
 export const ISSUER = `${KEYCLOAK}/realms/switch`;
 export const TOKEN_URL = `${ISSUER}/protocol/openid-connect/token`;
-export const KEYS_DIR = join(ROOT, '.dev-keys');
 
 export function compose(args: string[]): string {
   return execFileSync('docker', ['compose', ...args], {

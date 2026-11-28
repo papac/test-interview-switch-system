@@ -1,9 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import {
-  fetchParticipantToken,
-  signRequestHeaders,
-} from '../../tools/participant-sim/signing';
-import { API, http, ISSUER, KEYS_DIR, TOKEN_URL } from './stack';
+import { fetchParticipantToken } from '../../tools/participant-token';
+import { API, http } from './stack';
 
 export type PaymentBody = {
   receiver: string;
@@ -16,8 +13,8 @@ export type PaymentBody = {
 };
 
 /**
- * Client participant pour les tests : jeton private_key_jwt et requêtes
- * signées, comme un vrai participant.
+ * Client participant pour les tests : jeton obtenu avec client_id + secret
+ * (POST /v1/auth/token) et clé d'idempotence, comme un vrai participant.
  */
 export class ParticipantClient {
   private constructor(readonly code: string) {}
@@ -27,33 +24,26 @@ export class ParticipantClient {
   }
 
   token(): Promise<string> {
-    return fetchParticipantToken(this.code, {
-      tokenUrl: TOKEN_URL,
-      issuer: ISSUER,
-      keysDir: KEYS_DIR,
-    });
+    return fetchParticipantToken(API, this.code);
   }
 
   /**
-   * Prépare une requête signée qu'on peut renvoyer telle quelle (pour les tests
-   * de rejeu).
+   * Prépare une requête qu'on peut renvoyer telle quelle (pour les tests de
+   * rejeu).
    */
   async prepare(
     method: string,
     path: string,
     body?: unknown,
-    opts: { idempotencyKey?: string; timestamp?: number } = {},
+    opts: { idempotencyKey?: string } = {},
   ) {
     const raw = body === undefined ? '' : JSON.stringify(body);
-    const headers = {
+    const headers: Record<string, string> = {
       authorization: `Bearer ${await this.token()}`,
-      ...signRequestHeaders(this.code, KEYS_DIR, {
-        method,
-        path,
-        body: raw,
-        idempotencyKey: opts.idempotencyKey,
-        timestamp: opts.timestamp,
-      }),
+      ...(raw ? { 'content-type': 'application/json' } : {}),
+      ...(opts.idempotencyKey
+        ? { 'idempotency-key': opts.idempotencyKey }
+        : {}),
     };
     return {
       send: () =>
@@ -63,17 +53,13 @@ export class ParticipantClient {
     };
   }
 
-  async sendPayment(
-    body: PaymentBody,
-    opts: { idempotencyKey?: string; timestamp?: number } = {},
-  ) {
+  async sendPayment(body: PaymentBody, opts: { idempotencyKey?: string } = {}) {
     const req = await this.prepare(
       'POST',
       '/v1/payments',
       { currency: 'XOF', type: 'TRANSFER', ...body },
       {
         idempotencyKey: opts.idempotencyKey ?? randomUUID(),
-        timestamp: opts.timestamp,
       },
     );
     return req.send();

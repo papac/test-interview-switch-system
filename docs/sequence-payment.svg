@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2290" viewBox="0 0 1440 2290" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2343" viewBox="0 0 1440 2343" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Séquence d'un paiement, avec cas d'échec</title>
 <defs><marker id="ah-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#15803d"/></marker><marker id="ah-ko" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/></marker><marker id="ah-biz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker></defs>
 <style>
@@ -27,20 +27,20 @@
 </style>
 <rect width="100%" height="100%" fill="#fff"/>
 <text x="40" y="32" class="title">Séquence d'un paiement — chemin nominal et cas d'échec</text>
-<rect x="38" y="351" width="519" height="144" class="frame frame-alt"/><path d="M38 351 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="365" class="tabtxt">alt</text><text x="94" y="366" class="cond">[jeton révoqué / client désactivé]</text><text x="48" y="439" class="cond">[Keycloak injoignable]</text><line x1="38" y1="423" x2="557" y2="423" class="divider"/>
-<rect x="38" y="553" width="519" height="72" class="frame frame-alt"/><path d="M38 553 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="567" class="tabtxt">alt</text><text x="94" y="568" class="cond">[corps modifié / mauvaise clé / horodatage expiré]</text>
-<rect x="38" y="681" width="749" height="144" class="frame frame-alt"/><path d="M38 681 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="695" class="tabtxt">alt</text><text x="94" y="696" class="cond">[même clé, même corps — rejeu]</text><text x="48" y="769" class="cond">[même clé, corps différent]</text><line x1="38" y1="753" x2="787" y2="753" class="divider"/>
-<rect x="38" y="883" width="519" height="72" class="frame frame-alt"/><path d="M38 883 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="897" class="tabtxt">alt</text><text x="94" y="898" class="cond">[fonctionnalité désactivée pour ce participant]</text>
-<rect x="38" y="1308" width="974" height="398" class="frame frame-alt"/><path d="M38 1308 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="1322" class="tabtxt">alt</text><text x="94" y="1323" class="cond">[201 appliquée, ou 409 doublon = déjà appliquée]</text><text x="48" y="1436" class="cond">[400 TXN_INSUFFICIENT_FUNDS — limite d’exposition atteinte]</text><text x="48" y="1548" class="cond">[Blnk injoignable / timeout]</text><line x1="38" y1="1420" x2="1012" y2="1420" class="divider"/><line x1="38" y1="1532" x2="1012" y2="1532" class="divider"/>
-<rect x="663" y="1800" width="729" height="302" class="frame frame-loop"/><path d="M663 1800 h46 v13 l-7 7 h-39 z" class="tab"/><text x="669" y="1814" class="tabtxt">loop</text><text x="719" y="1815" class="cond">[toutes les 200 ms]</text>
-<rect x="679" y="1944" width="697" height="144" class="frame frame-alt"/><path d="M679 1944 h46 v13 l-7 7 h-39 z" class="tab"/><text x="685" y="1958" class="tabtxt">alt</text><text x="735" y="1959" class="cond">[2xx]</text><text x="689" y="2032" class="cond">[échec / timeout]</text><line x1="679" y1="2016" x2="1376" y2="2016" class="divider"/>
-<line x1="100" y1="98" x2="100" y2="2188" class="life"/>
-<line x1="285" y1="98" x2="285" y2="2188" class="life"/>
-<line x1="495" y1="98" x2="495" y2="2188" class="life"/>
-<line x1="725" y1="98" x2="725" y2="2188" class="life"/>
-<line x1="950" y1="98" x2="950" y2="2188" class="life"/>
-<line x1="1150" y1="98" x2="1150" y2="2188" class="life"/>
-<line x1="1330" y1="98" x2="1330" y2="2188" class="life"/>
+<rect x="38" y="229" width="519" height="72" class="frame frame-alt"/><path d="M38 229 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="243" class="tabtxt">alt</text><text x="94" y="244" class="cond">[mauvais secret / client inconnu]</text>
+<rect x="38" y="534" width="519" height="144" class="frame frame-alt"/><path d="M38 534 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="548" class="tabtxt">alt</text><text x="94" y="549" class="cond">[jeton révoqué / client désactivé]</text><text x="48" y="622" class="cond">[Keycloak injoignable]</text><line x1="38" y1="606" x2="557" y2="606" class="divider"/>
+<rect x="38" y="734" width="749" height="144" class="frame frame-alt"/><path d="M38 734 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="748" class="tabtxt">alt</text><text x="94" y="749" class="cond">[même clé, même corps — rejeu]</text><text x="48" y="822" class="cond">[même clé, corps différent]</text><line x1="38" y1="806" x2="787" y2="806" class="divider"/>
+<rect x="38" y="936" width="519" height="72" class="frame frame-alt"/><path d="M38 936 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="950" class="tabtxt">alt</text><text x="94" y="951" class="cond">[fonctionnalité désactivée pour ce participant]</text>
+<rect x="38" y="1361" width="974" height="398" class="frame frame-alt"/><path d="M38 1361 h46 v13 l-7 7 h-39 z" class="tab"/><text x="44" y="1375" class="tabtxt">alt</text><text x="94" y="1376" class="cond">[201 appliquée, ou 409 doublon = déjà appliquée]</text><text x="48" y="1489" class="cond">[400 TXN_INSUFFICIENT_FUNDS — limite d’exposition atteinte]</text><text x="48" y="1601" class="cond">[Blnk injoignable / timeout]</text><line x1="38" y1="1473" x2="1012" y2="1473" class="divider"/><line x1="38" y1="1585" x2="1012" y2="1585" class="divider"/>
+<rect x="663" y="1853" width="729" height="302" class="frame frame-loop"/><path d="M663 1853 h46 v13 l-7 7 h-39 z" class="tab"/><text x="669" y="1867" class="tabtxt">loop</text><text x="719" y="1868" class="cond">[toutes les 200 ms]</text>
+<rect x="679" y="1997" width="697" height="144" class="frame frame-alt"/><path d="M679 1997 h46 v13 l-7 7 h-39 z" class="tab"/><text x="685" y="2011" class="tabtxt">alt</text><text x="735" y="2012" class="cond">[2xx]</text><text x="689" y="2085" class="cond">[échec / timeout]</text><line x1="679" y1="2069" x2="1376" y2="2069" class="divider"/>
+<line x1="100" y1="98" x2="100" y2="2241" class="life"/>
+<line x1="285" y1="98" x2="285" y2="2241" class="life"/>
+<line x1="495" y1="98" x2="495" y2="2241" class="life"/>
+<line x1="725" y1="98" x2="725" y2="2241" class="life"/>
+<line x1="950" y1="98" x2="950" y2="2241" class="life"/>
+<line x1="1150" y1="98" x2="1150" y2="2241" class="life"/>
+<line x1="1330" y1="98" x2="1330" y2="2241" class="life"/>
 <rect x="25" y="52" width="150" height="46" rx="6" class="actor-box"/><text x="100" y="72" class="actor">Participant</text><text x="100" y="88" class="actor sub">(alpha-pay)</text>
 <rect x="210" y="52" width="150" height="46" rx="6" class="actor-box"/><text x="285" y="80" class="actor">Keycloak</text>
 <rect x="420" y="52" width="150" height="46" rx="6" class="actor-box"/><text x="495" y="80" class="actor">switch-api</text>
@@ -48,155 +48,160 @@
 <rect x="875" y="52" width="150" height="46" rx="6" class="actor-box"/><text x="950" y="72" class="actor">Blnk</text><text x="950" y="88" class="actor sub">(ledger)</text>
 <rect x="1075" y="52" width="150" height="46" rx="6" class="actor-box"/><text x="1150" y="80" class="actor">switch-notifier</text>
 <rect x="1255" y="52" width="150" height="46" rx="6" class="actor-box"/><text x="1330" y="72" class="actor">Participants</text><text x="1330" y="88" class="actor sub">(webhooks)</text>
-<rect x="25" y="2188" width="150" height="46" rx="6" class="actor-box"/><text x="100" y="2208" class="actor">Participant</text><text x="100" y="2224" class="actor sub">(alpha-pay)</text>
-<rect x="210" y="2188" width="150" height="46" rx="6" class="actor-box"/><text x="285" y="2216" class="actor">Keycloak</text>
-<rect x="420" y="2188" width="150" height="46" rx="6" class="actor-box"/><text x="495" y="2216" class="actor">switch-api</text>
-<rect x="650" y="2188" width="150" height="46" rx="6" class="actor-box"/><text x="725" y="2208" class="actor">Postgres</text><text x="725" y="2224" class="actor sub">(switch)</text>
-<rect x="875" y="2188" width="150" height="46" rx="6" class="actor-box"/><text x="950" y="2208" class="actor">Blnk</text><text x="950" y="2224" class="actor sub">(ledger)</text>
-<rect x="1075" y="2188" width="150" height="46" rx="6" class="actor-box"/><text x="1150" y="2216" class="actor">switch-notifier</text>
-<rect x="1255" y="2188" width="150" height="46" rx="6" class="actor-box"/><text x="1330" y="2208" class="actor">Participants</text><text x="1330" y="2224" class="actor sub">(webhooks)</text>
-<text x="120" y="147" class="lbl left" fill="#0f172a">client credentials + private_key_jwt</text>
-<line x1="112" y1="156" x2="283" y2="156" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="100" cy="156" r="9" fill="#334155"/>
-<text x="100" y="159.5" class="num">1</text>
-<text x="192.5" y="187" class="lbl" fill="#0f172a">jeton d’accès (5 min)</text>
-<line x1="273" y1="196" x2="102" y2="196" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-base)"/>
-<circle cx="285" cy="196" r="9" fill="#334155"/>
-<text x="285" y="199.5" class="num">2</text>
-<text x="297.5" y="227" class="lbl" fill="#0f172a">POST /v1/payments</text>
-<text x="297.5" y="242" class="lbl sub" fill="#0f172a">Bearer · X-Signature · X-Timestamp · Idempotency-Key</text>
-<line x1="112" y1="251" x2="493" y2="251" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="100" cy="251" r="9" fill="#334155"/>
-<text x="100" y="254.5" class="num">3</text>
-<path d="M505 271 h34 v18 h-32" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<text x="549" y="284" class="lbl self">vérifie le JWT (JWKS) · rôle payments:send</text>
-<circle cx="495" cy="271" r="9" fill="#334155"/>
-<text x="495" y="274.5" class="num">4</text>
-<text x="390" y="324" class="lbl" fill="#0f172a">introspection (cache 5 s)</text>
-<line x1="483" y1="333" x2="287" y2="333" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="333" r="9" fill="#334155"/>
-<text x="495" y="336.5" class="num">5</text>
-<text x="297.5" y="398" class="lbl" fill="#b91c1c">401 UNAUTHENTICATED</text>
-<line x1="483" y1="407" x2="102" y2="407" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
-<circle cx="495" cy="407" r="9" fill="#b91c1c"/>
-<text x="495" y="410.5" class="num">6</text>
-<text x="297.5" y="470" class="lbl" fill="#b91c1c">503 AUTH_UNAVAILABLE (refus fermé)</text>
-<line x1="483" y1="479" x2="102" y2="479" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
-<circle cx="495" cy="479" r="9" fill="#b91c1c"/>
-<text x="495" y="482.5" class="num">7</text>
-<path d="M505 513 h34 v18 h-32" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<text x="549" y="526" class="lbl self">signature ES256 du corps + fenêtre ±60 s</text>
-<circle cx="495" cy="513" r="9" fill="#334155"/>
-<text x="495" y="516.5" class="num">8</text>
-<text x="297.5" y="600" class="lbl" fill="#b91c1c">401 INVALID_SIGNATURE / REQUEST_EXPIRED</text>
-<line x1="483" y1="609" x2="102" y2="609" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
-<circle cx="495" cy="609" r="9" fill="#b91c1c"/>
-<text x="495" y="612.5" class="num">9</text>
-<text x="515" y="654" class="lbl left" fill="#0f172a">clé d’idempotence déjà connue ?</text>
-<line x1="507" y1="663" x2="723" y2="663" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="663" r="9" fill="#334155"/>
-<text x="495" y="666.5" class="num">10</text>
-<text x="297.5" y="728" class="lbl" fill="#0f172a">réponse d’origine, aucun effet nouveau</text>
-<line x1="483" y1="737" x2="102" y2="737" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="737" r="9" fill="#334155"/>
-<text x="495" y="740.5" class="num">11</text>
-<text x="297.5" y="800" class="lbl" fill="#b91c1c">409 IDEMPOTENCY_CONFLICT</text>
-<line x1="483" y1="809" x2="102" y2="809" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
-<circle cx="495" cy="809" r="9" fill="#b91c1c"/>
-<text x="495" y="812.5" class="num">12</text>
-<path d="M505 843 h34 v18 h-32" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<text x="549" y="856" class="lbl self">feature flags Unleash (type MERCHANT, onboarding)</text>
-<circle cx="495" cy="843" r="9" fill="#334155"/>
-<text x="495" y="846.5" class="num">13</text>
-<text x="297.5" y="930" class="lbl" fill="#b91c1c">403 FEATURE_DISABLED</text>
-<line x1="483" y1="939" x2="102" y2="939" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
-<circle cx="495" cy="939" r="9" fill="#b91c1c"/>
-<text x="495" y="942.5" class="num">14</text>
-<rect x="455" y="973" width="310" height="28" rx="4" class="note-tx"/>
-<text x="610" y="993" class="lbl note">Tx1</text>
-<text x="515" y="1030" class="lbl left" fill="#0f172a">SELECT cycle OPEN FOR SHARE</text>
-<text x="515" y="1045" class="lbl sub left" fill="#0f172a">INSERT payment RECEIVED (cycle_id)</text>
-<line x1="507" y1="1054" x2="723" y2="1054" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="1054" r="9" fill="#334155"/>
-<text x="495" y="1057.5" class="num">15</text>
-<rect x="455" y="1074" width="535" height="28" rx="4" class="note-tx"/>
-<text x="722.5" y="1094" class="lbl note">Tx2 — verrou partagé du cycle tenu jusqu’au COMMIT</text>
-<text x="515" y="1131" class="lbl left" fill="#0f172a">SELECT cycle FOR SHARE · payment FOR UPDATE</text>
-<line x1="507" y1="1140" x2="723" y2="1140" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="1140" r="9" fill="#334155"/>
-<text x="495" y="1143.5" class="num">16</text>
-<text x="515" y="1171" class="lbl left" fill="#0f172a">pg_advisory_lock(émetteur, récepteur)</text>
-<text x="515" y="1186" class="lbl sub left" fill="#0f172a">file d’attente avant Blnk</text>
-<line x1="507" y1="1195" x2="723" y2="1195" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="1195" r="9" fill="#334155"/>
-<text x="495" y="1198.5" class="num">17</text>
-<text x="722.5" y="1226" class="lbl" fill="#0f172a">POST /transactions  pay:{id}</text>
-<text x="722.5" y="1241" class="lbl sub" fill="#0f172a">skip_queue · allow_overdraft = false</text>
-<line x1="507" y1="1250" x2="948" y2="1250" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="1250" r="9" fill="#334155"/>
-<text x="495" y="1253.5" class="num">18</text>
-<text x="610" y="1281" class="lbl" fill="#0f172a">pg_advisory_unlock</text>
-<line x1="507" y1="1290" x2="723" y2="1290" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="1290" r="9" fill="#334155"/>
-<text x="495" y="1293.5" class="num">19</text>
-<text x="515" y="1355" class="lbl left" fill="#0f172a">payment ACCEPTED + outbox ×2 · COMMIT</text>
-<line x1="507" y1="1364" x2="723" y2="1364" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="1364" r="9" fill="#334155"/>
-<text x="495" y="1367.5" class="num">20</text>
-<text x="297.5" y="1395" class="lbl" fill="#15803d">201 ACCEPTED</text>
-<line x1="483" y1="1404" x2="102" y2="1404" stroke="#15803d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ok)"/>
-<circle cx="495" cy="1404" r="9" fill="#15803d"/>
-<text x="495" y="1407.5" class="num">21</text>
-<text x="515" y="1467" class="lbl left" fill="#0f172a">payment REJECTED + outbox · COMMIT</text>
-<line x1="507" y1="1476" x2="723" y2="1476" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="1476" r="9" fill="#334155"/>
-<text x="495" y="1479.5" class="num">22</text>
-<text x="297.5" y="1507" class="lbl" fill="#b45309">422 EXPOSURE_LIMIT_EXCEEDED</text>
-<line x1="483" y1="1516" x2="102" y2="1516" stroke="#b45309" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-biz)"/>
-<circle cx="495" cy="1516" r="9" fill="#b45309"/>
-<text x="495" y="1519.5" class="num">23</text>
-<text x="515" y="1579" class="lbl left" fill="#0f172a">ROLLBACK (le paiement reste RECEIVED)</text>
-<line x1="507" y1="1588" x2="723" y2="1588" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="495" cy="1588" r="9" fill="#334155"/>
-<text x="495" y="1591.5" class="num">24</text>
-<text x="297.5" y="1619" class="lbl" fill="#b45309">202 RECEIVED</text>
-<line x1="483" y1="1628" x2="102" y2="1628" stroke="#b45309" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-biz)"/>
-<circle cx="495" cy="1628" r="9" fill="#b45309"/>
-<text x="495" y="1631.5" class="num">25</text>
-<rect x="455" y="1648" width="535" height="44" rx="4" class="note-info"/>
-<text x="722.5" y="1668" class="lbl note">switch-cycles re-poste pay:{id} toutes les 5 s :</text>
-<text x="722.5" y="1684" class="lbl note">doublon → ACCEPTED · fonds insuffisants → REJECTED</text>
-<rect x="455" y="1724" width="535" height="60" rx="4" class="note-fail"/>
-<text x="722.5" y="1744" class="lbl note">Crash entre Blnk et le COMMIT → paiement RECEIVED en base,</text>
-<text x="722.5" y="1760" class="lbl note">écriture présente dans Blnk → la récupération obtient « doublon »</text>
-<text x="722.5" y="1776" class="lbl note">→ ACCEPTED, sans double écriture</text>
-<text x="937.5" y="1847" class="lbl" fill="#0f172a">SELECT outbox PENDING FOR UPDATE SKIP LOCKED</text>
-<line x1="1138" y1="1856" x2="727" y2="1856" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="1150" cy="1856" r="9" fill="#334155"/>
-<text x="1150" y="1859.5" class="num">26</text>
-<text x="1170" y="1887" class="lbl left" fill="#0f172a">POST webhook signé (JWS)</text>
-<text x="1170" y="1902" class="lbl sub left" fill="#0f172a">X-Switch-Signature · X-Event-Id</text>
-<text x="1170" y="1917" class="lbl sub left" fill="#0f172a">X-Event-Seq · traceparent</text>
-<line x1="1162" y1="1926" x2="1328" y2="1926" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="1150" cy="1926" r="9" fill="#334155"/>
-<text x="1150" y="1929.5" class="num">27</text>
-<text x="937.5" y="1991" class="lbl" fill="#0f172a">DELIVERED · COMMIT</text>
-<line x1="1138" y1="2000" x2="727" y2="2000" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="1150" cy="2000" r="9" fill="#334155"/>
-<text x="1150" y="2003.5" class="num">28</text>
-<text x="937.5" y="2063" class="lbl" fill="#0f172a">attempts + 1 · backoff 1 s → 1 h · DEAD après 24 h</text>
-<line x1="1138" y1="2072" x2="727" y2="2072" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<circle cx="1150" cy="2072" r="9" fill="#334155"/>
-<text x="1150" y="2075.5" class="num">29</text>
-<rect x="685" y="2120" width="505" height="44" rx="4" class="note-fail"/>
-<text x="937.5" y="2140" class="lbl note">Notifier tué en plein envoi → transaction annulée, événements relivrés</text>
-<text x="937.5" y="2156" class="lbl note">(au moins une fois, dédupliqués par X-Event-Id)</text>
+<rect x="25" y="2241" width="150" height="46" rx="6" class="actor-box"/><text x="100" y="2261" class="actor">Participant</text><text x="100" y="2277" class="actor sub">(alpha-pay)</text>
+<rect x="210" y="2241" width="150" height="46" rx="6" class="actor-box"/><text x="285" y="2269" class="actor">Keycloak</text>
+<rect x="420" y="2241" width="150" height="46" rx="6" class="actor-box"/><text x="495" y="2269" class="actor">switch-api</text>
+<rect x="650" y="2241" width="150" height="46" rx="6" class="actor-box"/><text x="725" y="2261" class="actor">Postgres</text><text x="725" y="2277" class="actor sub">(switch)</text>
+<rect x="875" y="2241" width="150" height="46" rx="6" class="actor-box"/><text x="950" y="2261" class="actor">Blnk</text><text x="950" y="2277" class="actor sub">(ledger)</text>
+<rect x="1075" y="2241" width="150" height="46" rx="6" class="actor-box"/><text x="1150" y="2269" class="actor">switch-notifier</text>
+<rect x="1255" y="2241" width="150" height="46" rx="6" class="actor-box"/><text x="1330" y="2261" class="actor">Participants</text><text x="1330" y="2277" class="actor sub">(webhooks)</text>
+<text x="297.5" y="147" class="lbl" fill="#0f172a">POST /v1/auth/token</text>
+<text x="297.5" y="162" class="lbl sub" fill="#0f172a">clientId + clientSecret</text>
+<line x1="112" y1="171" x2="493" y2="171" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="100" cy="171" r="9" fill="#334155"/>
+<text x="100" y="174.5" class="num">1</text>
+<text x="390" y="202" class="lbl" fill="#0f172a">client credentials</text>
+<line x1="483" y1="211" x2="287" y2="211" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="211" r="9" fill="#334155"/>
+<text x="495" y="214.5" class="num">2</text>
+<text x="297.5" y="276" class="lbl" fill="#b91c1c">401 UNAUTHENTICATED</text>
+<line x1="483" y1="285" x2="102" y2="285" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
+<circle cx="495" cy="285" r="9" fill="#b91c1c"/>
+<text x="495" y="288.5" class="num">3</text>
+<text x="390" y="330" class="lbl" fill="#0f172a">JWT (5 min)</text>
+<line x1="297" y1="339" x2="493" y2="339" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-base)"/>
+<circle cx="285" cy="339" r="9" fill="#334155"/>
+<text x="285" y="342.5" class="num">4</text>
+<text x="297.5" y="370" class="lbl" fill="#0f172a">accessToken</text>
+<line x1="483" y1="379" x2="102" y2="379" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="379" r="9" fill="#334155"/>
+<text x="495" y="382.5" class="num">5</text>
+<text x="297.5" y="410" class="lbl" fill="#0f172a">POST /v1/payments</text>
+<text x="297.5" y="425" class="lbl sub" fill="#0f172a">Bearer · Idempotency-Key</text>
+<line x1="112" y1="434" x2="493" y2="434" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="100" cy="434" r="9" fill="#334155"/>
+<text x="100" y="437.5" class="num">6</text>
+<path d="M505 454 h34 v18 h-32" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<text x="549" y="467" class="lbl self">vérifie le JWT (JWKS) · rôle payments:send</text>
+<circle cx="495" cy="454" r="9" fill="#334155"/>
+<text x="495" y="457.5" class="num">7</text>
+<text x="390" y="507" class="lbl" fill="#0f172a">introspection (cache 5 s)</text>
+<line x1="483" y1="516" x2="287" y2="516" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="516" r="9" fill="#334155"/>
+<text x="495" y="519.5" class="num">8</text>
+<text x="297.5" y="581" class="lbl" fill="#b91c1c">401 UNAUTHENTICATED</text>
+<line x1="483" y1="590" x2="102" y2="590" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
+<circle cx="495" cy="590" r="9" fill="#b91c1c"/>
+<text x="495" y="593.5" class="num">9</text>
+<text x="297.5" y="653" class="lbl" fill="#b91c1c">503 AUTH_UNAVAILABLE (refus fermé)</text>
+<line x1="483" y1="662" x2="102" y2="662" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
+<circle cx="495" cy="662" r="9" fill="#b91c1c"/>
+<text x="495" y="665.5" class="num">10</text>
+<text x="515" y="707" class="lbl left" fill="#0f172a">clé d’idempotence déjà connue ?</text>
+<line x1="507" y1="716" x2="723" y2="716" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="716" r="9" fill="#334155"/>
+<text x="495" y="719.5" class="num">11</text>
+<text x="297.5" y="781" class="lbl" fill="#0f172a">réponse d’origine, aucun effet nouveau</text>
+<line x1="483" y1="790" x2="102" y2="790" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="790" r="9" fill="#334155"/>
+<text x="495" y="793.5" class="num">12</text>
+<text x="297.5" y="853" class="lbl" fill="#b91c1c">409 IDEMPOTENCY_CONFLICT</text>
+<line x1="483" y1="862" x2="102" y2="862" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
+<circle cx="495" cy="862" r="9" fill="#b91c1c"/>
+<text x="495" y="865.5" class="num">13</text>
+<path d="M505 896 h34 v18 h-32" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<text x="549" y="909" class="lbl self">feature flags Unleash (type MERCHANT, onboarding)</text>
+<circle cx="495" cy="896" r="9" fill="#334155"/>
+<text x="495" y="899.5" class="num">14</text>
+<text x="297.5" y="983" class="lbl" fill="#b91c1c">403 FEATURE_DISABLED</text>
+<line x1="483" y1="992" x2="102" y2="992" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ko)"/>
+<circle cx="495" cy="992" r="9" fill="#b91c1c"/>
+<text x="495" y="995.5" class="num">15</text>
+<rect x="455" y="1026" width="310" height="28" rx="4" class="note-tx"/>
+<text x="610" y="1046" class="lbl note">Tx1</text>
+<text x="515" y="1083" class="lbl left" fill="#0f172a">SELECT cycle OPEN FOR SHARE</text>
+<text x="515" y="1098" class="lbl sub left" fill="#0f172a">INSERT payment RECEIVED (cycle_id)</text>
+<line x1="507" y1="1107" x2="723" y2="1107" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="1107" r="9" fill="#334155"/>
+<text x="495" y="1110.5" class="num">16</text>
+<rect x="455" y="1127" width="535" height="28" rx="4" class="note-tx"/>
+<text x="722.5" y="1147" class="lbl note">Tx2 — verrou partagé du cycle tenu jusqu’au COMMIT</text>
+<text x="515" y="1184" class="lbl left" fill="#0f172a">SELECT cycle FOR SHARE · payment FOR UPDATE</text>
+<line x1="507" y1="1193" x2="723" y2="1193" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="1193" r="9" fill="#334155"/>
+<text x="495" y="1196.5" class="num">17</text>
+<text x="515" y="1224" class="lbl left" fill="#0f172a">pg_advisory_lock(émetteur, récepteur)</text>
+<text x="515" y="1239" class="lbl sub left" fill="#0f172a">file d’attente avant Blnk</text>
+<line x1="507" y1="1248" x2="723" y2="1248" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="1248" r="9" fill="#334155"/>
+<text x="495" y="1251.5" class="num">18</text>
+<text x="722.5" y="1279" class="lbl" fill="#0f172a">POST /transactions  pay:{id}</text>
+<text x="722.5" y="1294" class="lbl sub" fill="#0f172a">skip_queue · allow_overdraft = false</text>
+<line x1="507" y1="1303" x2="948" y2="1303" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="1303" r="9" fill="#334155"/>
+<text x="495" y="1306.5" class="num">19</text>
+<text x="610" y="1334" class="lbl" fill="#0f172a">pg_advisory_unlock</text>
+<line x1="507" y1="1343" x2="723" y2="1343" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="1343" r="9" fill="#334155"/>
+<text x="495" y="1346.5" class="num">20</text>
+<text x="515" y="1408" class="lbl left" fill="#0f172a">payment ACCEPTED + outbox ×2 · COMMIT</text>
+<line x1="507" y1="1417" x2="723" y2="1417" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="1417" r="9" fill="#334155"/>
+<text x="495" y="1420.5" class="num">21</text>
+<text x="297.5" y="1448" class="lbl" fill="#15803d">201 ACCEPTED</text>
+<line x1="483" y1="1457" x2="102" y2="1457" stroke="#15803d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-ok)"/>
+<circle cx="495" cy="1457" r="9" fill="#15803d"/>
+<text x="495" y="1460.5" class="num">22</text>
+<text x="515" y="1520" class="lbl left" fill="#0f172a">payment REJECTED + outbox · COMMIT</text>
+<line x1="507" y1="1529" x2="723" y2="1529" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="1529" r="9" fill="#334155"/>
+<text x="495" y="1532.5" class="num">23</text>
+<text x="297.5" y="1560" class="lbl" fill="#b45309">422 EXPOSURE_LIMIT_EXCEEDED</text>
+<line x1="483" y1="1569" x2="102" y2="1569" stroke="#b45309" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-biz)"/>
+<circle cx="495" cy="1569" r="9" fill="#b45309"/>
+<text x="495" y="1572.5" class="num">24</text>
+<text x="515" y="1632" class="lbl left" fill="#0f172a">ROLLBACK (le paiement reste RECEIVED)</text>
+<line x1="507" y1="1641" x2="723" y2="1641" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="495" cy="1641" r="9" fill="#334155"/>
+<text x="495" y="1644.5" class="num">25</text>
+<text x="297.5" y="1672" class="lbl" fill="#b45309">202 RECEIVED</text>
+<line x1="483" y1="1681" x2="102" y2="1681" stroke="#b45309" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-biz)"/>
+<circle cx="495" cy="1681" r="9" fill="#b45309"/>
+<text x="495" y="1684.5" class="num">26</text>
+<rect x="455" y="1701" width="535" height="44" rx="4" class="note-info"/>
+<text x="722.5" y="1721" class="lbl note">switch-cycles re-poste pay:{id} toutes les 5 s :</text>
+<text x="722.5" y="1737" class="lbl note">doublon → ACCEPTED · fonds insuffisants → REJECTED</text>
+<rect x="455" y="1777" width="535" height="60" rx="4" class="note-fail"/>
+<text x="722.5" y="1797" class="lbl note">Crash entre Blnk et le COMMIT → paiement RECEIVED en base,</text>
+<text x="722.5" y="1813" class="lbl note">écriture présente dans Blnk → la récupération obtient « doublon »</text>
+<text x="722.5" y="1829" class="lbl note">→ ACCEPTED, sans double écriture</text>
+<text x="937.5" y="1900" class="lbl" fill="#0f172a">SELECT outbox PENDING FOR UPDATE SKIP LOCKED</text>
+<line x1="1138" y1="1909" x2="727" y2="1909" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="1150" cy="1909" r="9" fill="#334155"/>
+<text x="1150" y="1912.5" class="num">27</text>
+<text x="1170" y="1940" class="lbl left" fill="#0f172a">POST webhook signé (JWS)</text>
+<text x="1170" y="1955" class="lbl sub left" fill="#0f172a">X-Switch-Signature · X-Event-Id</text>
+<text x="1170" y="1970" class="lbl sub left" fill="#0f172a">X-Event-Seq · traceparent</text>
+<line x1="1162" y1="1979" x2="1328" y2="1979" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="1150" cy="1979" r="9" fill="#334155"/>
+<text x="1150" y="1982.5" class="num">28</text>
+<text x="937.5" y="2044" class="lbl" fill="#0f172a">DELIVERED · COMMIT</text>
+<line x1="1138" y1="2053" x2="727" y2="2053" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="1150" cy="2053" r="9" fill="#334155"/>
+<text x="1150" y="2056.5" class="num">29</text>
+<text x="937.5" y="2116" class="lbl" fill="#0f172a">attempts + 1 · backoff 1 s → 1 h · DEAD après 24 h</text>
+<line x1="1138" y1="2125" x2="727" y2="2125" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
+<circle cx="1150" cy="2125" r="9" fill="#334155"/>
+<text x="1150" y="2128.5" class="num">30</text>
+<rect x="685" y="2173" width="505" height="44" rx="4" class="note-fail"/>
+<text x="937.5" y="2193" class="lbl note">Notifier tué en plein envoi → transaction annulée, événements relivrés</text>
+<text x="937.5" y="2209" class="lbl note">(au moins une fois, dédupliqués par X-Event-Id)</text>
 <g class="legend">
-<line x1="40" y1="2268" x2="80" y2="2268" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/><text x="88" y="2272">appel</text>
-<line x1="150" y1="2268" x2="190" y2="2268" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-base)"/><text x="198" y="2272">réponse</text>
-<rect x="270" y="2262" width="12" height="12" fill="#15803d"/><text x="288" y="2272">accepté</text>
-<rect x="356" y="2262" width="12" height="12" fill="#b45309"/><text x="374" y="2272">refus métier / en attente</text>
-<rect x="540" y="2262" width="12" height="12" fill="#b91c1c"/><text x="558" y="2272">rejet sécurité / contrat</text>
-<rect x="720" y="2262" width="12" height="12" class="note-fail"/><text x="738" y="2272">cas de panne et reprise</text>
+<line x1="40" y1="2321" x2="80" y2="2321" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/><text x="88" y="2325">appel</text>
+<line x1="150" y1="2321" x2="190" y2="2321" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah-base)"/><text x="198" y="2325">réponse</text>
+<rect x="270" y="2315" width="12" height="12" fill="#15803d"/><text x="288" y="2325">accepté</text>
+<rect x="356" y="2315" width="12" height="12" fill="#b45309"/><text x="374" y="2325">refus métier / en attente</text>
+<rect x="540" y="2315" width="12" height="12" fill="#b91c1c"/><text x="558" y="2325">rejet sécurité / contrat</text>
+<rect x="720" y="2315" width="12" height="12" class="note-fail"/><text x="738" y="2325">cas de panne et reprise</text>
 </g>
 </svg>

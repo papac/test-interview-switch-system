@@ -23,8 +23,8 @@ describe('outbox Postgres', () => {
       [beta, 'beta-mobile'],
     ]) {
       await ds.query(
-        `INSERT INTO participants (id, code, name, type, keycloak_client_id, status, webhook_url, jwks_url, exposure_limit)
-         VALUES ($1, $2, $2, 'FINTECH', $2, 'ACTIVE', $3, 'http://x', 1000000)`,
+        `INSERT INTO participants (id, code, name, type, keycloak_client_id, status, webhook_url, exposure_limit)
+         VALUES ($1, $2, $2, 'FINTECH', $2, 'ACTIVE', $3, 1000000)`,
         [id, code, `http://sim/webhooks/${code}`],
       );
     }
@@ -115,8 +115,8 @@ describe('outbox replay', () => {
     const outbox = new TypeOrmOutboxRepository(ds);
     const p = randomUUID();
     await ds.query(
-      `INSERT INTO participants (id, code, name, type, keycloak_client_id, status, webhook_url, jwks_url, exposure_limit)
-       VALUES ($1, 'p', 'p', 'BANK', 'p', 'ACTIVE', 'http://x', 'http://x', 1)`,
+      `INSERT INTO participants (id, code, name, type, keycloak_client_id, status, webhook_url, exposure_limit)
+       VALUES ($1, 'p', 'p', 'BANK', 'p', 'ACTIVE', 'http://x', 1)`,
       [p],
     );
     const dead = randomUUID();

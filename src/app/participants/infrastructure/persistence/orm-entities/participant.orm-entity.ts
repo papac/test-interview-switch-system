@@ -10,7 +10,6 @@ export class ParticipantOrmEntity {
   @Column('text', { name: 'keycloak_client_id' }) keycloakClientId!: string;
   @Column('text') status!: 'ACTIVE' | 'SUSPENDED';
   @Column('text', { name: 'webhook_url' }) webhookUrl!: string;
-  @Column('text', { name: 'jwks_url' }) jwksUrl!: string;
   @Column('bigint', { name: 'exposure_limit', transformer: bigintTransformer })
   exposureLimit!: bigint;
   @Column('boolean', { name: 'onboarding_gated' }) onboardingGated!: boolean;

@@ -2,8 +2,6 @@
 export type ParticipantClientSpec = {
   clientId: string;
   name: string;
-  /** Adresse où le participant publie sa clé publique (JWKS). */
-  jwksUrl: string;
 };
 
 /**
@@ -11,11 +9,14 @@ export type ParticipantClientSpec = {
  */
 export interface IdentityProviderAdmin {
   /**
-   * Crée le client du participant, ou le met à jour s'il existe déjà, et lui
-   * donne les rôles payments:send, payments:cancel et payments:read. Peut être
-   * rejoué sans risque.
+   * Crée le client du participant (client_id + secret), avec les rôles
+   * payments:send, payments:cancel et payments:read, et renvoie son secret.
+   * Si le client existe déjà, un nouveau secret lui est donné : on peut donc
+   * rejouer l'inscription après un échec.
    */
-  upsertParticipantClient(spec: ParticipantClientSpec): Promise<void>;
+  createParticipantClient(
+    spec: ParticipantClientSpec,
+  ): Promise<{ clientSecret: string }>;
 }
 
 export const IDENTITY_PROVIDER_ADMIN = Symbol('IDENTITY_PROVIDER_ADMIN');

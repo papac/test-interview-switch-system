@@ -24,7 +24,7 @@ import {
   ReactivateParticipantService,
   UpdateParticipantService,
 } from './core/application/services/update-participant.service';
-import { KeycloakAdminClient } from './infrastructure/adapters/keycloak-admin.client';
+import { KeycloakAdapter } from './infrastructure/adapters/keycloak.adapter';
 import { TypeOrmParticipantRepository } from './infrastructure/persistence/repositories/participant.repository';
 import {
   ReactivateParticipantCommandHandler,
@@ -60,7 +60,7 @@ export const participantsProviders: Provider[] = [
   {
     provide: IDENTITY_PROVIDER_ADMIN,
     useFactory: (cfg: AppConfig, key: SwitchKey) =>
-      new KeycloakAdminClient({
+      new KeycloakAdapter({
         baseUrl: cfg.keycloakInternalUrl,
         realm: cfg.keycloakRealm,
         issuer: cfg.keycloakIssuer,
@@ -85,12 +85,10 @@ export const participantsProviders: Provider[] = [
       new RegisterParticipantService(d, idp, DEFAULT_EXPOSURE_LIMIT),
     inject: [PARTICIPANT_DIRECTORY, IDENTITY_PROVIDER_ADMIN],
   },
-  {
-    provide: UpdateParticipantService,
-    useFactory: (d: ParticipantDirectory, idp: IdentityProviderAdmin) =>
-      new UpdateParticipantService(d, idp),
-    inject: [PARTICIPANT_DIRECTORY, IDENTITY_PROVIDER_ADMIN],
-  },
+  withDirectory(
+    UpdateParticipantService,
+    (d) => new UpdateParticipantService(d),
+  ),
   SuspendParticipantCommandHandler,
   ReactivateParticipantCommandHandler,
   RegisterParticipantCommandHandler,

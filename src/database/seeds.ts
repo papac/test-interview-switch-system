@@ -64,7 +64,6 @@ export async function seedParticipants(
         keycloakClientId: s.code,
         status: 'ACTIVE',
         webhookUrl: `${simBaseUrl}/webhooks/${s.code}`,
-        jwksUrl: `${simBaseUrl}/participants/${s.code}/jwks`,
         exposureLimit: DEFAULT_EXPOSURE_LIMIT,
         onboardingGated: s.onboardingGated,
       }),

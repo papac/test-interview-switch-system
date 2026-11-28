@@ -31,7 +31,6 @@ describe('ListParticipantsService', () => {
       exposureLimit: '1000000',
       onboardingGated: false,
       webhookUrl: 'http://sim/webhooks/alpha-pay',
-      jwksUrl: 'http://sim/participants/alpha-pay/jwks',
     });
     expect(items[1]).toMatchObject({
       status: 'SUSPENDED',

@@ -112,15 +112,8 @@ services:
     image: switch-app:dev
     command: ["node", "dist/tools/participant-sim/main.js"]
     environment:
-      KEYS_DIR: /keys
-      KEYCLOAK_ISSUER: http://localhost:18080/realms/switch
-      KEYCLOAK_TOKEN_URL: http://keycloak:8080/realms/switch/protocol/openid-connect/token
       SWITCH_JWKS_URL: http://switch-api:3000/.well-known/jwks.json
     ports: ["14000:4000"]
-    volumes:
-      - keys:/keys:ro
-    depends_on:
-      keygen: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 3s
@@ -240,17 +233,6 @@ services:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
     depends_on:
       loki: { condition: service_healthy }
-
-  # Collection Bruno exécutée dans la pile : docker compose --profile tools run --rm bruno
-  bruno:
-    build: ./infra/bruno
-    image: switch-bruno:dev
-    profiles: ["tools"]
-    volumes:
-      - ./bruno:/collection
-    depends_on:
-      switch-api: { condition: service_healthy }
-      participant-sim: { condition: service_healthy }
 
 volumes:
   pgdata:

@@ -35,8 +35,8 @@
 <rect x="460" y="620" width="990" height="110" rx="10" class="group"/>
 <text x="476" y="642" class="t b s">Observabilité</text>
 <rect x="40" y="245" width="280" height="95" rx="7" class="box-ext"/><text x="180" y="273" class="t c b">Participants</text><text x="180" y="289" class="t c s">alpha-pay · beta-mobile</text><text x="180" y="305" class="t c s">gamma-bank · delta-wallet</text><text x="180" y="321" class="t c s">(simulés : participant-sim)</text>
-<rect x="40" y="440" width="280" height="70" rx="7" class="box-ext"/><text x="180" y="471.5" class="t c b">Back-office</text><text x="180" y="487.5" class="t c s">opérateurs ops-* · Bruno / Postman</text>
-<rect x="490" y="60" width="330" height="90" rx="7" class="box"/><text x="655" y="93.5" class="t c b">Keycloak (realm switch)</text><text x="655" y="109.5" class="t c s">client credentials + private_key_jwt</text><text x="655" y="125.5" class="t c s">code + PKCE · introspection</text>
+<rect x="40" y="440" width="280" height="70" rx="7" class="box-ext"/><text x="180" y="471.5" class="t c b">Back-office</text><text x="180" y="487.5" class="t c s">opérateurs ops-* · Postman</text>
+<rect x="490" y="60" width="330" height="90" rx="7" class="box"/><text x="655" y="93.5" class="t c b">Keycloak (realm switch)</text><text x="655" y="109.5" class="t c s">client credentials (clientId + secret)</text><text x="655" y="125.5" class="t c s">code + PKCE · introspection</text>
 <rect x="1030" y="70" width="190" height="80" rx="7" class="box"/><text x="1125" y="98.5" class="t c b">Unleash</text><text x="1125" y="114.5" class="t c s">feature flags</text><text x="1125" y="130.5" class="t c s">par env. et par participant</text>
 <rect x="490" y="245" width="330" height="95" rx="7" class="box-ok"/><text x="655" y="281" class="t c b">switch-api</text><text x="655" y="297" class="t c s">paiements · annulation · positions</text><text x="655" y="313" class="t c s">back-office · flux d’événements</text>
 <rect x="490" y="375" width="330" height="60" rx="7" class="box-ok"/><text x="655" y="401.5" class="t c b">switch-notifier</text><text x="655" y="417.5" class="t c s">outbox → webhooks signés</text>
@@ -47,19 +47,17 @@
 <rect x="500" y="660" width="170" height="50" rx="7" class="box"/><text x="585" y="681.5" class="t c b">Alloy</text><text x="585" y="697.5" class="t c s">collecte stdout</text>
 <path d="M830 661 A85 9 0 0 1 1000 661 V709 A85 9 0 0 1 830 709 Z" class="box"/><path d="M830 661 A85 9 0 0 0 1000 661" fill="none" stroke="#4f46e5" stroke-width="1.4"/><text x="915" y="686" class="t c b">Loki</text><text x="915" y="702" class="t c s">logs JSON, 30 j</text>
 <rect x="1160" y="660" width="200" height="50" rx="7" class="box"/><text x="1260" y="681.5" class="t c b">Grafana</text><text x="1260" y="697.5" class="t c s">tableau « exploitation »</text>
-<path d="M150 245 L150 125 L490 125" fill="none" stroke="#fff" stroke-width="6"/><path d="M150 245 L150 125 L490 125" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<text x="330" y="118" class="t halo c ">jeton (client credentials)</text>
 <path d="M40 475 L20 475 L20 90 L490 90" fill="none" stroke="#fff" stroke-width="6"/><path d="M40 475 L20 475 L20 90 L490 90" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
 <text x="330" y="83" class="t halo c ">jeton (code + PKCE)</text>
 <path d="M320 285 L490 285" fill="none" stroke="#fff" stroke-width="6"/><path d="M320 285 L490 285" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#ah-blue)"/>
-<text x="405" y="258" class="t halo c " style="fill:#4f46e5">requêtes signées</text><text x="405" y="273" class="t halo c s" style="fill:#4f46e5">ES256 + Bearer</text>
+<text x="405" y="258" class="t halo c " style="fill:#4f46e5">POST /v1/auth/token</text><text x="405" y="273" class="t halo c s" style="fill:#4f46e5">puis Bearer</text>
 <path d="M320 485 L440 485 L440 325 L490 325" fill="none" stroke="#fff" stroke-width="6"/><path d="M320 485 L440 485 L440 325 L490 325" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
 <text x="380" y="478" class="t halo c ">Bearer</text>
 <path d="M490 405 L190 405 L190 340" fill="none" stroke="#fff" stroke-width="6"/><path d="M490 405 L190 405 L190 340" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah-ok)"/>
 <text x="300" y="398" class="t halo c " style="fill:#15803d">webhooks signés</text>
 <text x="300" y="422" class="t halo c " style="fill:#15803d">au moins une fois</text>
 <path d="M655 245 L655 150" fill="none" stroke="#fff" stroke-width="6"/><path d="M655 245 L655 150" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>
-<text x="663" y="172" class="t halo  ">JWKS + introspection</text><text x="663" y="187" class="t halo  s">(cache 5 s, refus fermé)</text>
+<text x="663" y="172" class="t halo  ">jeton · JWKS · introspection</text><text x="663" y="187" class="t halo  s">(cache 5 s, refus fermé)</text>
 <path d="M820 270 L1030 270" fill="none" stroke="#fff" stroke-width="6"/><path d="M820 270 L1030 270" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#ah-blue)"/>
 <text x="925" y="243" class="t halo c " style="fill:#4f46e5">transactions synchrones</text><text x="925" y="258" class="t halo c s" style="fill:#4f46e5">skip_queue · sans découvert</text>
 <path d="M820 320 L900 320 L900 395 L1030 395" fill="none" stroke="#fff" stroke-width="6"/><path d="M820 320 L900 320 L900 395 L1030 395" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ah-base)"/>

@@ -24,7 +24,6 @@ import {
   Principal,
 } from '../../core/domain/entities/principal';
 import {
-  RequestSignatureVerifier,
   TokenClaims,
   TokenIntrospector,
   TokenVerifier,
@@ -33,18 +32,16 @@ import {
   AUDIT_ACTION,
   AUTH_REQUIREMENT,
   AuthRequirement,
-  SIGNED_REQUEST,
 } from '../decorators/auth-metadata';
 
 export const TOKEN_VERIFIER = Symbol('TOKEN_VERIFIER');
 export const TOKEN_INTROSPECTOR = Symbol('TOKEN_INTROSPECTOR');
-export const SIGNATURE_VERIFIER = Symbol('SIGNATURE_VERIFIER');
 export const AUTH_AUDIENCE = Symbol('AUTH_AUDIENCE');
 
 /**
  * Contrôles d'accès, dans l'ordre : jeton valide, toujours actif dans Keycloak,
- * identité (participant ou opérateur), rôles, puis signature de la requête.
- * Chaque refus est noté dans le journal d'audit.
+ * identité (participant ou opérateur), puis rôles. Chaque refus est noté dans
+ * le journal d'audit.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -55,8 +52,6 @@ export class AuthGuard implements CanActivate {
     @Inject(TOKEN_VERIFIER) private readonly tokens: TokenVerifier,
     @Inject(TOKEN_INTROSPECTOR)
     private readonly introspector: TokenIntrospector,
-    @Inject(SIGNATURE_VERIFIER)
-    private readonly signatures: RequestSignatureVerifier,
     @Inject(PARTICIPANT_LOOKUP)
     private readonly participants: ParticipantLookup,
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
@@ -87,18 +82,6 @@ export class AuthGuard implements CanActivate {
         requirement.roles,
         action,
       );
-      if (this.reflector.getAllAndOverride<boolean>(SIGNED_REQUEST, targets)) {
-        const p = await this.participants.findById(req.principal.participantId);
-        await this.signatures.verify(
-          {
-            method: req.method,
-            path: req.originalUrl,
-            rawBody: req.rawBody ?? Buffer.alloc(0),
-            headers: req.headers,
-          },
-          p!.jwksUrl,
-        );
-      }
     } else {
       req.principal = await this.operatorPrincipal(
         claims,

@@ -12,9 +12,10 @@ import { RegisterParticipantService } from './register-participant.service';
 class RecordingIdentityProvider implements IdentityProviderAdmin {
   readonly clients: ParticipantClientSpec[] = [];
   failWith?: Error;
-  async upsertParticipantClient(spec: ParticipantClientSpec) {
+  async createParticipantClient(spec: ParticipantClientSpec) {
     if (this.failWith) throw this.failWith;
     this.clients.push(spec);
+    return { clientSecret: `secret-of-${spec.clientId}` };
   }
 }
 
@@ -22,7 +23,6 @@ const input = {
   code: 'epsilon-pay',
   name: 'Epsilon Pay (simulé)',
   type: 'FINTECH',
-  jwksUrl: 'http://participant-sim:4000/participants/epsilon-pay/jwks',
   webhookUrl: 'http://participant-sim:4000/webhooks/epsilon-pay',
 };
 
@@ -37,18 +37,15 @@ function setup() {
 }
 
 describe('RegisterParticipantService', () => {
-  it('crée le client Keycloak puis le participant, soumis par défaut au flag d’onboarding', async () => {
+  it('crée le client Keycloak puis le participant, et renvoie son secret ; soumis par défaut au flag d’onboarding', async () => {
     const { directory, idp, service } = setup();
 
-    const p = await service.execute(input);
+    const { participant: p, clientSecret } = await service.execute(input);
 
     expect(idp.clients).toEqual([
-      {
-        clientId: 'epsilon-pay',
-        name: 'Epsilon Pay (simulé)',
-        jwksUrl: input.jwksUrl,
-      },
+      { clientId: 'epsilon-pay', name: 'Epsilon Pay (simulé)' },
     ]);
+    expect(clientSecret).toBe('secret-of-epsilon-pay');
     expect(p.toProps()).toMatchObject({
       code: 'epsilon-pay',
       keycloakClientId: 'epsilon-pay',
@@ -63,7 +60,7 @@ describe('RegisterParticipantService', () => {
 
   it('accepte une limite et onboardingGated=false', async () => {
     const { service } = setup();
-    const p = await service.execute({
+    const { participant: p } = await service.execute({
       ...input,
       exposureLimit: 250_000,
       onboardingGated: false,
@@ -85,7 +82,6 @@ describe('RegisterParticipantService', () => {
     [{ code: 'positions' }, 'code'],
     [{ name: ' ' }, 'name'],
     [{ type: 'CRYPTO' }, 'type'],
-    [{ jwksUrl: 'ftp://x/jwks' }, 'jwksUrl'],
     [{ webhookUrl: 'pas une url' }, 'webhookUrl'],
     [{ exposureLimit: 0 }, 'exposureLimit'],
     [{ exposureLimit: 1.5 }, 'exposureLimit'],

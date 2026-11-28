@@ -11,10 +11,10 @@ flowchart LR
         PA[alpha-pay · beta-mobile · gamma-bank · delta-wallet]
     end
     subgraph Ops["Back-office"]
-        OP[Opérateurs ops-*<br/>Bruno / API]
+        OP[Opérateurs ops-*<br/>Postman / API]
     end
     subgraph IdP["Keycloak (realm switch)"]
-        KC[client credentials + private_key_jwt<br/>authorization code + PKCE<br/>introspection]
+        KC[client credentials clientId + secret<br/>authorization code + PKCE<br/>introspection]
     end
     subgraph Switch["Switch (NestJS, une image, trois processus)"]
         API[switch-api<br/>paiements · annulation · positions<br/>back-office · flux d'événements]
@@ -31,11 +31,10 @@ flowchart LR
         AL[Alloy] --> LO[(Loki 30 j)] --> GR[Grafana]
     end
 
-    PA -- jeton --> KC
     OP -- jeton --> KC
-    PA -- "requêtes signées ES256" --> API
+    PA -- "POST /v1/auth/token, puis Bearer" --> API
     OP --> API
-    API -- "JWKS + introspection (5 s)" --> KC
+    API -- "jeton client credentials · JWKS · introspection (5 s)" --> KC
     API --> PG
     API -- "transactions synchrones skip_queue" --> BL
     CYC --> PG
@@ -52,12 +51,12 @@ flowchart LR
 
 | Bloc | Rôle |
 |---|---|
-| **switch-api** | Reçoit les paiements signés, décide en temps réel (via Blnk), annule, expose positions, événements et back-office. |
+| **switch-api** | Donne leur jeton aux participants, reçoit les paiements, décide en temps réel (via Blnk), annule, expose positions, événements et back-office. |
 | **switch-notifier** | Livre l'outbox par webhooks signés, au moins une fois, avec relances ; reprend tout après un arrêt brutal. |
 | **switch-cycles** | Résout les paiements restés en attente, clôture deux fois par jour, reprend une clôture interrompue. |
 | **Blnk** | Seul détenteur des soldes : une position par participant et par cycle, crédit = limite, découvert interdit. |
 | **Postgres (switch)** | Faits métier sans solde : paiements, cycles, outbox, fichiers de règlement, journal d'audit en ajout seul. |
-| **Keycloak** | Identité des participants (client credentials + `private_key_jwt`) et des opérateurs (code + PKCE) ; introspection pour la révocation. |
+| **Keycloak** | Identité des participants (client `clientId` + secret, jeton demandé via le switch) et des opérateurs (code + PKCE) ; introspection pour la révocation. |
 | **Unleash** | Feature flags par environnement et par participant, relus toutes les 5 s. |
 | **Alloy → Loki → Grafana** | Logs JSON de tous les services, 30 jours, recherche par référence de paiement ou par trace. |
 

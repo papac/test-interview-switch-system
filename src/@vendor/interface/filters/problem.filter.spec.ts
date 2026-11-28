@@ -34,7 +34,7 @@ describe('ProblemFilter', () => {
   it.each([
     ['EXPOSURE_LIMIT_EXCEEDED', 422],
     ['VALIDATION_FAILED', 400],
-    ['INVALID_SIGNATURE', 401],
+    ['UNAUTHENTICATED', 401],
     ['FEATURE_DISABLED', 403],
     ['NOT_FOUND', 404],
     ['IDEMPOTENCY_CONFLICT', 409],

@@ -2,7 +2,7 @@ import { DynamicModule, Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AuditController, AuditModule } from '@app/audit';
-import { AuthModule } from '@app/auth';
+import { AuthController, AuthModule } from '@app/auth';
 import {
   AdminCyclesController,
   AdminLimitsController,
@@ -49,6 +49,7 @@ export class AppModule {
         ? [
             HealthController,
             JwksController,
+            AuthController,
             AuditController,
             AdminCyclesController,
             EventsController,

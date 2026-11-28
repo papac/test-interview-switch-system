@@ -15,7 +15,6 @@ import {
   AUDIT_ACTION,
   AUTH_REQUIREMENT,
   AuthRequirement,
-  SIGNED_REQUEST,
 } from './auth-metadata';
 
 /**
@@ -43,12 +42,6 @@ export const OperatorAuth = (...roles: OperatorRole[]) =>
     } satisfies AuthRequirement),
     UseGuards(AuthGuard),
   );
-
-/**
- * Exige une requête signée avec la clé du participant (contenu non modifié, pas
- * de rejeu).
- */
-export const SignedRequest = () => SetMetadata(SIGNED_REQUEST, true);
 
 /** Nom de l'action écrit dans le journal d'audit. */
 export const AuditAction = (action: string) =>

@@ -2,14 +2,16 @@
 
 ## Ce qui est mesuré
 
-Le chemin complet d'un paiement, tel qu'un participant le vit : `POST /v1/payments` avec un jeton Keycloak
-(`private_key_jwt`) et une requête signée ES256 générée à la volée. Chaque requête porte un horodatage courant et une
-clé d'idempotence unique. Le switch exécute alors toute sa chaîne :
+Le chemin complet d'un paiement, tel qu'un participant le vit : `POST /v1/payments` avec un jeton (obtenu par
+`POST /v1/auth/token`) et une clé d'idempotence unique. Le switch exécute alors toute sa chaîne :
 
 1. vérification du JWT et introspection (avec cache) ;
-2. vérification de la signature ;
-3. Tx1 : enregistrement du paiement ;
-4. Tx2 : verrou de cycle, écriture synchrone dans Blnk, outbox, puis commit.
+2. Tx1 : enregistrement du paiement ;
+3. Tx2 : verrou de cycle, écriture synchrone dans Blnk, outbox, puis commit.
+
+Les mesures publiées plus bas ont été prises quand chaque requête était aussi signée (ES256, vérifiée par le switch).
+Cette vérification a été retirée depuis ; elle ne coûtait qu'une fraction de milliseconde, alors que le goulot est
+Blnk : les chiffres restent représentatifs, mais n'ont pas été remesurés.
 
 La livraison des webhooks se fait en parallèle, par `switch-notifier`.
 

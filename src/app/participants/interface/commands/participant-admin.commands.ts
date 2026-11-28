@@ -4,6 +4,7 @@ import { Command } from '@vendor/interface/base-classes/command.base';
 import { CommandHandlerBase } from '@vendor/interface/base-classes/command-handler.base';
 import {
   RegisterParticipantInput,
+  RegisterParticipantResult,
   RegisterParticipantService,
 } from '../../core/application/services/register-participant.service';
 import {
@@ -48,7 +49,7 @@ export class JoinOpenCycleCommand extends Command {
 @CommandHandler(RegisterParticipantCommand)
 export class RegisterParticipantCommandHandler extends CommandHandlerBase<
   RegisterParticipantCommand,
-  Participant
+  RegisterParticipantResult
 > {
   constructor(
     @Inject(RegisterParticipantService)

@@ -14,11 +14,10 @@ import {
   AuditAction,
   OperatorAuth,
   ParticipantAuth,
-  SignedRequest,
 } from '../decorators/auth.decorators';
 
 class Routes {
-  @ParticipantAuth('payments:send') @SignedRequest() send() {}
+  @ParticipantAuth('payments:send') send() {}
   @ParticipantAuth('payments:read') read() {}
   @OperatorAuth('ops-settlement') @AuditAction('cycles.close') close() {}
 }
@@ -65,7 +64,6 @@ function guard(
   opts: {
     claims?: Record<string, unknown>;
     active?: boolean | Error;
-    signatureError?: DomainError;
     suspended?: boolean;
   } = {},
 ) {
@@ -79,11 +77,6 @@ function guard(
       isActive: async () => {
         if (opts.active instanceof Error) throw opts.active;
         return opts.active ?? true;
-      },
-    },
-    {
-      verify: async () => {
-        if (opts.signatureError) throw opts.signatureError;
       },
     },
     new InMemoryParticipants([alpha]),
@@ -141,15 +134,6 @@ describe('AuthGuard', () => {
       outcome: 'DENIED',
       actorType: 'participant',
     });
-  });
-
-  it('propagates signature failures', async () => {
-    const { g } = guard({
-      signatureError: new DomainError('INVALID_SIGNATURE'),
-    });
-    expect(await codeOf(g.canActivate(context('send').ctx))).toBe(
-      'INVALID_SIGNATURE',
-    );
   });
 
   it('refuses and audits an operator without the required role', async () => {

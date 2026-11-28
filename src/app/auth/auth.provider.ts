@@ -5,20 +5,20 @@ import {
   SWITCH_KEY,
   SwitchKey,
 } from '@vendor/infrastructure/crypto/switch-keys';
-import { Clock, CLOCK } from '@vendor/domain';
 import {
   AUTH_AUDIENCE,
   AuthGuard,
-  SIGNATURE_VERIFIER,
   TOKEN_INTROSPECTOR,
   TOKEN_VERIFIER,
 } from './interface/guards/auth.guard';
 import { IntrospectionClient } from './infrastructure/adapters/introspection.client';
 import { JwtVerifier } from './infrastructure/adapters/jwt-verifier';
+import { KeycloakTokenClient } from './infrastructure/adapters/keycloak-token.client';
+import { IssueTokenService } from './core/application/services/issue-token.service';
 import {
-  cachedJwksFetcher,
-  SignatureVerifier,
-} from './infrastructure/adapters/signature-verifier';
+  PARTICIPANT_LOOKUP,
+  ParticipantLookup,
+} from './core/application/ports/participant-lookup.port';
 
 export const authProviders: Provider[] = [
   {
@@ -48,10 +48,15 @@ export const authProviders: Provider[] = [
     inject: [APP_CONFIG, SWITCH_KEY],
   },
   {
-    provide: SIGNATURE_VERIFIER,
-    useFactory: (cfg: AppConfig, clock: Clock) =>
-      new SignatureVerifier(cachedJwksFetcher(), clock, cfg.signatureWindowSec),
-    inject: [APP_CONFIG, CLOCK],
+    provide: IssueTokenService,
+    useFactory: (cfg: AppConfig, participants: ParticipantLookup) =>
+      new IssueTokenService(
+        participants,
+        new KeycloakTokenClient(
+          `${cfg.keycloakInternalUrl}/realms/${cfg.keycloakRealm}/protocol/openid-connect/token`,
+        ),
+      ),
+    inject: [APP_CONFIG, PARTICIPANT_LOOKUP],
   },
   {
     provide: AUTH_AUDIENCE,

@@ -1,7 +1,11 @@
 import { DataSource } from 'typeorm';
 import { Initial1764230400000 } from '@src/database/migrations/1764230400000-initial';
+import { DropParticipantJwksUrl1764316800000 } from '@src/database/migrations/1764316800000-drop-participant-jwks-url';
 
-export const MIGRATIONS = [Initial1764230400000];
+export const MIGRATIONS = [
+  Initial1764230400000,
+  DropParticipantJwksUrl1764316800000,
+];
 
 /**
  * Le schéma de la base ne change que par des migrations SQL écrites à la main

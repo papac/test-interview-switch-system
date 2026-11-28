@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { DomainError } from '@vendor/domain';
 import { Jwk, signCompactJwt } from '@vendor/infrastructure/crypto/jws';
 import {
@@ -23,24 +23,25 @@ const PARTICIPANT_ROLES = ['payments:send', 'payments:cancel', 'payments:read'];
 type ClientRep = { id: string; clientId: string };
 
 /**
- * Crée et met à jour les clients Keycloak des participants par l'API
- * d'administration. Le switch s'authentifie avec son client `switch-api` et sa
- * clé (private_key_jwt, sans secret partagé). Son compte de service a les
- * rôles realm-management manage-clients, view-clients et manage-users (voir
- * infra/keycloak/realm-switch.json). Keycloak injoignable → AUTH_UNAVAILABLE.
+ * Crée les clients Keycloak des participants par l'API d'administration : un
+ * client confidentiel (client_id + secret) avec les rôles payments:*. Le
+ * secret est tiré au hasard ici (32 octets) et renvoyé une seule fois. Le
+ * switch s'authentifie auprès de Keycloak avec son propre client `switch-api`,
+ * dont le compte de service a les rôles realm-management manage-clients,
+ * view-clients et manage-users (voir infra/keycloak/realm-switch.json).
+ * Keycloak injoignable → AUTH_UNAVAILABLE.
  */
-export class KeycloakAdminClient implements IdentityProviderAdmin {
+export class KeycloakAdapter implements IdentityProviderAdmin {
   constructor(private readonly opts: KeycloakAdminOptions) {}
 
-  async upsertParticipantClient(spec: ParticipantClientSpec): Promise<void> {
+  async createParticipantClient(
+    spec: ParticipantClientSpec,
+  ): Promise<{ clientSecret: string }> {
     const token = await this.token();
-    const attributes = {
-      'use.jwks.url': 'true',
-      'jwks.url': spec.jwksUrl,
-      'token.endpoint.auth.signing.alg': 'ES256',
-    };
+    const clientSecret = randomBytes(32).toString('base64url');
     let client = await this.findClient(token, spec.clientId);
     if (client) {
+      // Inscription rejouée après un échec : nouveau secret.
       await this.call(token, 'PUT', `/clients/${client.id}`, {
         ...(await this.call<Record<string, unknown>>(
           token,
@@ -48,7 +49,8 @@ export class KeycloakAdminClient implements IdentityProviderAdmin {
           `/clients/${client.id}`,
         )),
         name: spec.name,
-        attributes,
+        clientAuthenticatorType: 'client-secret',
+        secret: clientSecret,
       });
     } else {
       await this.call(token, 'POST', '/clients', {
@@ -59,8 +61,8 @@ export class KeycloakAdminClient implements IdentityProviderAdmin {
         standardFlowEnabled: false,
         directAccessGrantsEnabled: false,
         serviceAccountsEnabled: true,
-        clientAuthenticatorType: 'client-jwt',
-        attributes,
+        clientAuthenticatorType: 'client-secret',
+        secret: clientSecret,
         protocolMappers: [
           {
             name: 'audience-switch-api',
@@ -99,6 +101,7 @@ export class KeycloakAdminClient implements IdentityProviderAdmin {
       `/users/${serviceAccount.id}/role-mappings/clients/${api.id}`,
       roles,
     );
+    return { clientSecret };
   }
 
   private async findClient(
