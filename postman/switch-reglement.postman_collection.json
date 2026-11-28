@@ -505,6 +505,28 @@
           ]
         },
         {
+          "name": "Solde d’un participant (cycle ouvert)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/participants/{{receiver}}/position",
+            "description": "Changer la variable `receiver` pour un autre participant. available = solde Blnk du cycle ; net = available − limit."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 404', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Détail d’un participant",
           "request": {
             "method": "GET",

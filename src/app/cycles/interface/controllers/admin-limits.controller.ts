@@ -7,13 +7,19 @@ import {
   Principal,
 } from '@app/auth';
 import { DomainError } from '@vendor/domain';
-import { AllPositionsView } from '../../core/application/services/get-position.service';
+import {
+  AllPositionsView,
+  PositionView,
+} from '../../core/application/services/get-position.service';
 import { AdjustLimitCommand } from '../commands/adjust-limit.command';
-import { ListPositionsQuery } from '../queries/get-position.query';
+import {
+  GetParticipantPositionQuery,
+  ListPositionsQuery,
+} from '../queries/get-position.query';
 
 /**
  * La partie des routes /v1/admin/participants qui passe par Blnk : les soldes
- * du cycle ouvert (tous les opérateurs) et le changement de limite (ops-risk,
+ * du cycle ouvert, de tous ou d'un seul participant (tous les opérateurs) et le changement de limite (ops-risk,
  * pris en compte tout de suite dans le cycle ouvert). Le reste (liste, détail,
  * inscription, suspension…) est dans le module participants.
  * Ce contrôleur doit être enregistré avant AdminParticipantsController, pour
@@ -33,6 +39,16 @@ export class AdminLimitsController {
     return this.queryBus.execute<ListPositionsQuery, AllPositionsView>(
       new ListPositionsQuery(),
     );
+  }
+
+  /** Solde d'un participant dans le cycle ouvert, lu dans Blnk. */
+  @Get(':code/position')
+  @OperatorAuth('ops-viewer', 'ops-settlement', 'ops-risk', 'ops-auditor')
+  position(@Param('code') code: string) {
+    return this.queryBus.execute<
+      GetParticipantPositionQuery,
+      { participant: string } & PositionView
+    >(new GetParticipantPositionQuery(code));
   }
 
   @Put(':code/limit')

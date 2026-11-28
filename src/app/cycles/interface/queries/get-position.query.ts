@@ -4,6 +4,7 @@ import { Query } from '@vendor/interface/base-classes/query.base';
 import { QueryHandlerBase } from '@vendor/interface/base-classes/query-handler.base';
 import {
   AllPositionsView,
+  GetParticipantPositionService,
   GetPositionService,
   PositionView,
 } from '../../core/application/services/get-position.service';
@@ -44,5 +45,28 @@ export class ListPositionsQueryHandler extends QueryHandlerBase<
   }
   handle() {
     return this.service.all();
+  }
+}
+
+/** Solde d'un participant désigné par son code (back-office). */
+export class GetParticipantPositionQuery extends Query {
+  constructor(readonly code: string) {
+    super();
+  }
+}
+
+@QueryHandler(GetParticipantPositionQuery)
+export class GetParticipantPositionQueryHandler extends QueryHandlerBase<
+  GetParticipantPositionQuery,
+  { participant: string } & PositionView
+> {
+  constructor(
+    @Inject(GetParticipantPositionService)
+    private readonly service: GetParticipantPositionService,
+  ) {
+    super();
+  }
+  handle(q: GetParticipantPositionQuery) {
+    return this.service.execute(q.code);
   }
 }

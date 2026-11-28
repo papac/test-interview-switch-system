@@ -38,6 +38,17 @@ describe('11 — positions et limites', () => {
       net: '-300000',
       available: '700000',
     });
+    const seenByOperator = await risk.get(
+      '/v1/admin/participants/alpha-pay/position',
+    );
+    expect(seenByOperator.status).toBe(200);
+    expect(seenByOperator.body).toMatchObject({
+      participant: 'alpha-pay',
+      cycle: position.body.cycle,
+      limit: '1000000',
+      net: '-300000',
+      available: '700000',
+    });
 
     const lowered = await risk.put('/v1/admin/participants/alpha-pay/limit', {
       limit: 200_000,

@@ -141,7 +141,8 @@ La collection Bruno s'exécute aussi dans la pile, sans rien installer : `make b
 Par défaut `onboardingGated` vaut `true` : il reçoit, mais n'envoie qu'une fois le flag `participant.onboarding` activé
 pour lui dans Unleash. Les autres routes : `GET /v1/admin/participants` et `GET …/{code}` (consultation),
 `PATCH …/{code}` (nom, webhook, clé publique ; `ops-admin`), `POST …/{code}/suspend` et `…/reactivate` (`ops-risk`),
-`PUT …/{code}/limit` (`ops-risk`), `GET …/positions` (soldes du cycle ouvert).
+`PUT …/{code}/limit` (`ops-risk`), `GET …/positions` et `GET …/{code}/position` (soldes du cycle ouvert, de tous ou
+d'un seul).
 
 Dans la démo, le simulateur crée la clé d'un nouveau code à la première demande : il suffit de donner
 `jwksUrl = http://participant-sim:4000/participants/<code>/jwks`. Sur une pile démarrée avant cet ajout, lancer une
@@ -208,8 +209,8 @@ complète passent. Le test dépend de la charge de la machine.
   de statut) ont été rejoués contre la pile locale avec un objet `pm` simulé : paiement signé accepté (201),
   consultation, position, liste des cycles, liste des participants et soldes en 200 ; détail d'un cycle et routes
   publiques en 200, rejeu outbox en 403 sans `op-admin` et 404 pour un événement inconnu ; inscription en 403 sans
-  `op-admin`, 201, puis 409 pour le même code ; modification et réactivation en 200. Elle couvre les 25 routes de
-  `docs/openapi.yaml` (26 requêtes : deux variantes d'envoi de paiement).
+  `op-admin`, 201, puis 409 pour le même code ; modification et réactivation en 200. Elle couvre les 26 routes de
+  `docs/openapi.yaml` (27 requêtes : deux variantes d'envoi de paiement).
 
 ## Limites et écarts assumés
 

@@ -1,6 +1,9 @@
 import { DomainError } from '@vendor/domain';
 import { paymentsWorld } from '@tests/fakes/payments-world';
-import { GetPositionService } from './get-position.service';
+import {
+  GetParticipantPositionService,
+  GetPositionService,
+} from './get-position.service';
 
 describe('GetPositionService.all', () => {
   it('donne le solde de chaque participant dans le cycle ouvert, et la somme des positions nettes vaut zéro', async () => {
@@ -46,5 +49,44 @@ describe('GetPositionService.all', () => {
     await expect(
       new GetPositionService(w.cycles, w.ledger).all(),
     ).rejects.toMatchObject(new DomainError('CYCLE_CLOSED', 'no open cycle'));
+  });
+});
+
+describe('GetParticipantPositionService', () => {
+  it('donne le solde d’un participant désigné par son code', async () => {
+    const w = await paymentsWorld();
+    const alpha = (await w.cycles.balanceOf(w.cycle.id, 'id-alpha-pay'))!;
+    const beta = (await w.cycles.balanceOf(w.cycle.id, 'id-beta-mobile'))!;
+    await w.ledger.transfer({
+      reference: 'p1',
+      amount: 120_000n,
+      source: alpha.blnkBalanceId,
+      destination: beta.blnkBalanceId,
+      allowOverdraft: false,
+      metadata: {},
+    });
+    const service = new GetParticipantPositionService(
+      w.participants,
+      new GetPositionService(w.cycles, w.ledger),
+    );
+
+    expect(await service.execute('beta-mobile')).toEqual({
+      participant: 'beta-mobile',
+      cycle: 1,
+      limit: '1000000',
+      net: '120000',
+      available: '1120000',
+    });
+  });
+
+  it('refuse un code inconnu avec NOT_FOUND', async () => {
+    const w = await paymentsWorld();
+    const service = new GetParticipantPositionService(
+      w.participants,
+      new GetPositionService(w.cycles, w.ledger),
+    );
+    await expect(service.execute('inconnu')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 });

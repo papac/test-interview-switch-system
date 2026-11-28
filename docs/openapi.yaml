@@ -314,6 +314,30 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '503': { $ref: '#/components/responses/Problem' }
 
+  /v1/admin/participants/{code}/position:
+    get:
+      tags: [Back-office]
+      summary: Solde d'un participant dans le cycle ouvert (lu dans Blnk)
+      description: available = solde Blnk du cycle ; net = available − limit.
+      security: [{ operator: [ops-viewer, ops-settlement, ops-risk, ops-auditor] }]
+      parameters: [{ $ref: '#/components/parameters/ParticipantCode' }]
+      responses:
+        '200':
+          description: Position du participant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  participant: { type: string, example: beta-mobile }
+                  cycle: { type: integer }
+                  limit: { type: string, example: '1000000' }
+                  net: { type: string, example: '120000' }
+                  available: { type: string, example: '1120000' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+
   /v1/admin/participants/{code}/limit:
     put:
       tags: [Back-office]

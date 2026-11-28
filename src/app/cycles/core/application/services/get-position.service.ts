@@ -1,5 +1,6 @@
 import { DomainError } from '@vendor/domain';
 import { LedgerPort } from '@vendor/domain/ports';
+import type { ParticipantDirectory } from '@app/participants';
 import { CycleRepository } from '../ports/cycle-repository.port';
 
 export type PositionView = {
@@ -72,5 +73,19 @@ export class GetPositionService {
       })),
       totalNet: items.reduce((sum, i) => sum + i.net, 0n).toString(),
     };
+  }
+}
+
+/** Solde d'un participant désigné par son code (back-office). */
+export class GetParticipantPositionService {
+  constructor(
+    private readonly participants: ParticipantDirectory,
+    private readonly positions: GetPositionService,
+  ) {}
+
+  async execute(code: string): Promise<{ participant: string } & PositionView> {
+    const p = await this.participants.findByCode(code);
+    if (!p) throw new DomainError('NOT_FOUND', `participant ${code} not found`);
+    return { participant: p.code, ...(await this.positions.execute(p.id)) };
   }
 }

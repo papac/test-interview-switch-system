@@ -12,11 +12,15 @@ import {
   TransactionRunner,
 } from '@vendor/domain/ports';
 import { AdjustLimitService } from './core/application/services/adjust-limit.service';
-import { GetPositionService } from './core/application/services/get-position.service';
+import {
+  GetParticipantPositionService,
+  GetPositionService,
+} from './core/application/services/get-position.service';
 import { AdjustLimitCommandHandler } from './interface/commands/adjust-limit.command';
 import { JoinOpenCycleService } from './core/application/services/join-open-cycle.service';
 import { JoinOpenCycleCommandHandler } from './interface/commands/join-open-cycle.handler';
 import {
+  GetParticipantPositionQueryHandler,
   GetPositionQueryHandler,
   ListPositionsQueryHandler,
 } from './interface/queries/get-position.query';
@@ -124,6 +128,13 @@ export const cyclesProviders: Provider[] = [
     inject: [CYCLE_REPOSITORY, LEDGER],
   },
   AdjustLimitCommandHandler,
+  {
+    provide: GetParticipantPositionService,
+    useFactory: (p: ParticipantDirectory, positions: GetPositionService) =>
+      new GetParticipantPositionService(p, positions),
+    inject: [PARTICIPANT_DIRECTORY, GetPositionService],
+  },
   GetPositionQueryHandler,
   ListPositionsQueryHandler,
+  GetParticipantPositionQueryHandler,
 ];
