@@ -8,7 +8,10 @@ import {
 import { Reflector } from '@nestjs/core';
 import { setLogField } from '@vendor/infrastructure/adapters/logger/context';
 import { DomainError } from '@vendor/domain';
-import { PARTICIPANT_DIRECTORY, ParticipantDirectory } from '@app/participants';
+import {
+  PARTICIPANT_LOOKUP,
+  ParticipantLookup,
+} from '../../core/application/ports/participant-lookup.port';
 import {
   AUDIT_RECORDER,
   AuditRecorder,
@@ -54,8 +57,8 @@ export class AuthGuard implements CanActivate {
     private readonly introspector: TokenIntrospector,
     @Inject(SIGNATURE_VERIFIER)
     private readonly signatures: RequestSignatureVerifier,
-    @Inject(PARTICIPANT_DIRECTORY)
-    private readonly participants: ParticipantDirectory,
+    @Inject(PARTICIPANT_LOOKUP)
+    private readonly participants: ParticipantLookup,
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
     @Inject(AUTH_AUDIENCE) private readonly audience: string,
   ) {}

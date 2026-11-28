@@ -230,6 +230,21 @@
   ],
   "users": [
     {
+      "username": "service-account-switch-api",
+      "enabled": true,
+      "serviceAccountClientId": "switch-api",
+      "clientRoles": {
+        "realm-management": [
+          "manage-clients",
+          "view-clients",
+          "query-clients",
+          "manage-users",
+          "view-users",
+          "query-users"
+        ]
+      }
+    },
+    {
       "username": "service-account-alpha-pay",
       "enabled": true,
       "serviceAccountClientId": "alpha-pay",

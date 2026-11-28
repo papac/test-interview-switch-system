@@ -505,6 +505,121 @@
           ]
         },
         {
+          "name": "Détail d’un participant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api}}/v1/admin/participants/{{participant}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 404', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire un participant (ops-admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{api}}/v1/admin/participants",
+            "description": "Changer la variable `operator` en op-admin. Crée le client Keycloak, la fiche et le solde dans le cycle ouvert (`openCycle`). Le simulateur crée la clé du participant à la première demande : on peut ensuite mettre `participant` = le nouveau code. Avec onboardingGated=true, il n’envoie qu’une fois le flag `participant.onboarding` activé pour lui dans Unleash. 409 ALREADY_EXISTS si le code est pris.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{newParticipant}}\",\n  \"name\": \"Nouveau participant (simulé)\",\n  \"type\": \"FINTECH\",\n  \"jwksUrl\": \"http://participant-sim:4000/participants/{{newParticipant}}/jwks\",\n  \"webhookUrl\": \"http://participant-sim:4000/webhooks/{{newParticipant}}\",\n  \"exposureLimit\": 500000,\n  \"onboardingGated\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 201 / 403 / 409', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201, 403, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier un participant (ops-admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{api}}/v1/admin/participants/{{newParticipant}}",
+            "description": "Champs possibles : name, webhookUrl, jwksUrl (le nom et jwksUrl sont reportés dans Keycloak).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nouveau participant renommé\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 403 / 404', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403, 404]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Réactiver un participant (ops-risk)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{api}}/v1/admin/participants/delta-wallet/reactivate",
+            "description": "Lève une suspension et redonne un solde dans le cycle ouvert si besoin. Changer la variable `operator` en op-risk."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('statut attendu : 200 / 403', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Détail d’un cycle",
           "request": {
             "method": "GET",
@@ -663,6 +778,10 @@
     {
       "key": "outboxEventId",
       "value": ""
+    },
+    {
+      "key": "newParticipant",
+      "value": "epsilon-pay"
     }
   ]
 }

@@ -70,6 +70,18 @@ export class Participant {
     this.props.status = 'SUSPENDED';
   }
 
+  reactivate(): void {
+    this.props.status = 'ACTIVE';
+  }
+
+  /** Nom, adresse des webhooks, adresse de la clé publique. */
+  update(changes: { name?: string; webhookUrl?: string; jwksUrl?: string }) {
+    if (changes.name !== undefined) this.props.name = changes.name;
+    if (changes.webhookUrl !== undefined)
+      this.props.webhookUrl = changes.webhookUrl;
+    if (changes.jwksUrl !== undefined) this.props.jwksUrl = changes.jwksUrl;
+  }
+
   changeLimit(limit: bigint): void {
     if (limit <= 0n)
       throw new DomainError(

@@ -20,7 +20,11 @@ import {
   PaymentsModule,
   RecoveryWorker,
 } from '@app/payments';
-import { ParticipantOrmEntity, ParticipantsModule } from '@app/participants';
+import {
+  AdminParticipantsController,
+  ParticipantOrmEntity,
+  ParticipantsModule,
+} from '@app/participants';
 import { AppConfig } from '@vendor/infrastructure/config/config';
 import { DatabaseModule } from '@vendor/infrastructure/database/database.module';
 import { HealthController } from '@vendor/interface/controllers/health.controller';
@@ -52,7 +56,10 @@ export class AppModule {
             PaymentsController,
             AdminPaymentsController,
             PositionsController,
+            // Avant AdminParticipantsController : GET positions doit passer
+            // avant GET :code.
             AdminLimitsController,
+            AdminParticipantsController,
           ]
         : [HealthController];
     return {

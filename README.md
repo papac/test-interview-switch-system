@@ -123,6 +123,30 @@ La collection Bruno s'exécute aussi dans la pile, sans rien installer : `make b
     `DELETE`).
 - **Webhooks** : signés avec la clé du switch (en-tête `X-Switch-Signature`), vérifiables via
   `/.well-known/jwks.json`.
+- **Administration de Keycloak** : pour inscrire un participant, le switch crée son client par l'API
+  d'administration, avec son propre client `switch-api` et sa clé (pas de secret). Son compte de service a donc les
+  rôles `manage-clients` et `manage-users` du realm `switch`. C'est un droit large : en production, on le limiterait
+  aux clients des participants (permissions fines de Keycloak) ou on le confierait à un service d'onboarding séparé.
+
+## Inscrire un participant
+
+`POST /v1/admin/participants` (rôle `ops-admin`) fait tout en une requête :
+
+1. crée le client Keycloak du participant (`private_key_jwt` ES256, clé publique lue à `jwksUrl`, rôles
+   `payments:send`, `payments:cancel`, `payments:read`) ;
+2. enregistre sa fiche (limite par défaut 1 000 000 XOF) ;
+3. lui crée un solde dans le cycle ouvert (et dans le suivant s'il est déjà préparé) : il peut payer et recevoir tout
+   de suite, sans attendre la clôture.
+
+Par défaut `onboardingGated` vaut `true` : il reçoit, mais n'envoie qu'une fois le flag `participant.onboarding` activé
+pour lui dans Unleash. Les autres routes : `GET /v1/admin/participants` et `GET …/{code}` (consultation),
+`PATCH …/{code}` (nom, webhook, clé publique ; `ops-admin`), `POST …/{code}/suspend` et `…/reactivate` (`ops-risk`),
+`PUT …/{code}/limit` (`ops-risk`), `GET …/positions` (soldes du cycle ouvert).
+
+Dans la démo, le simulateur crée la clé d'un nouveau code à la première demande : il suffit de donner
+`jwksUrl = http://participant-sim:4000/participants/<code>/jwks`. Sur une pile démarrée avant cet ajout, lancer une
+fois `sh infra/keycloak/grant-switch-admin.sh` (Keycloak n'importe `realm-switch.json` qu'à la création du realm).
+Vérifié par `tests/e2e/14-register-participant`.
 
 ## Feature flags
 
@@ -161,6 +185,10 @@ Dernière exécution complète, le 27/11/2026, sur une pile neuve (`docker compo
 | `npm run test:int` | 6 suites, 22 tests |
 | `npm run test:e2e` | 13 suites, 18 tests, environ 2 min |
 
+Le 28/11/2026, après l'ajout des routes participants, sur la pile de dev déjà démarrée (pas une pile neuve) :
+`npm test` donne 38 suites, 165 tests, 0 violation de dépendance ; `npm run test:e2e` donne 14 suites, 19 tests, en
+99 s. Les suites d'intégration et le spike n'ont pas été relancés.
+
 Une exécution isolée du test de fumée de performance (09) a échoué une fois sur quatre juste après la remise à zéro de
 la pile. Le message n'a pas été conservé, donc la cause n'est pas établie. Les exécutions suivantes et la suite
 complète passent. Le test dépend de la charge de la machine.
@@ -174,18 +202,21 @@ complète passent. Le test dépend de la charge de la machine.
   traçabilité dans Loki et la récupération après une panne de Blnk.
 - **Collection Bruno** : exécutée dans la pile par `make bruno` (CLI officielle `@usebruno/cli` dans un conteneur).
   Les 15 requêtes passent ; avec l'opérateur par défaut (`op-settlement`), les trois actions réservées à `op-risk`
-  et `op-auditor` renvoient 403, comme attendu. Les deux requêtes ajoutées ensuite (liste des participants, solde
-  de chaque participant) ont été lancées seules et renvoient 200.
+  et `op-auditor` renvoient 403, comme attendu. Les requêtes ajoutées ensuite ont été lancées seules, avec
+  l'opérateur qui convient : liste, soldes, détail, modification et réactivation en 200, inscription en 201.
 - **Collection Postman** : non lancée dans Postman. Ses scripts (signature des participants, jeton opérateur, tests
   de statut) ont été rejoués contre la pile locale avec un objet `pm` simulé : paiement signé accepté (201),
   consultation, position, liste des cycles, liste des participants et soldes en 200 ; détail d'un cycle et routes
-  publiques en 200, rejeu outbox en 403 sans `op-admin` et 404 pour un événement inconnu. Elle couvre les 21 routes
-  de `docs/openapi.yaml` (22 requêtes : deux variantes d'envoi de paiement).
+  publiques en 200, rejeu outbox en 403 sans `op-admin` et 404 pour un événement inconnu ; inscription en 403 sans
+  `op-admin`, 201, puis 409 pour le même code ; modification et réactivation en 200. Elle couvre les 25 routes de
+  `docs/openapi.yaml` (26 requêtes : deux variantes d'envoi de paiement).
 
 ## Limites et écarts assumés
 
-- **Débit** : environ 48 paiements/s avant saturation avec 3 participants, pour 20/s demandés aujourd'hui. Le p99
-  varie de 0,4 à 4 s selon l'exécution, parce que les écritures dans Blnk sont sérialisées sur des positions chaudes.
+- **Débit** : entre 48 et 97 paiements/s avant saturation avec 3 participants, selon la charge de la machine
+  (mesures du 27 et du 28/11), pour 20/s demandés aujourd'hui. Aucune erreur même au-delà : les requêtes attendent.
+  Le p99 varie de 0,2 à 4 s selon l'exécution, parce que les écritures dans Blnk sont sérialisées sur des positions
+  chaudes.
   Analyse et remède : `docs/performance.md` et `docs/architecture.md`.
 - **Annulation au-delà de la limite** : elle peut pousser le récepteur au-delà de sa limite. Le droit d'annuler prime ;
   c'est tracé.
@@ -198,9 +229,12 @@ complète passent. Le test dépend de la charge de la machine.
 - **Clôture opérateur synchrone** : la requête renvoie le cycle clos, et attend au plus 60 s les paiements encore en
   cours.
 - **Règlement** : la confirmation est simulée par un opérateur, et l'USDC n'est qu'une instruction simulée.
-- **Ajout d'un participant en cours de cycle** : non construit. Les participants sont amorcés au démarrage, et
-  `delta-wallet` illustre l'onboarding piloté par flag.
-- **Pas de réactivation** d'un participant suspendu côté switch : il faut la base ou Keycloak.
+- **Inscription d'un participant** : son client Keycloak est créé avant sa fiche. Si l'enregistrement de la fiche
+  échoue ensuite, il reste un client Keycloak sans fiche ; réessayer la même inscription le met à jour et termine le
+  travail. Si la création du solde dans le cycle ouvert échoue (Blnk indisponible), l'inscription reste valable
+  (`openCycle: null`) et le solde est créé à la clôture suivante.
+- **Suspension** : elle ne touche que le switch (le participant ne peut plus envoyer ni annuler, mais peut encore
+  lire). Couper aussi le client Keycloak reste une action manuelle.
 - **Postman** : la collection n'a pas été exécutée dans Postman lui-même (voir plus haut).
 
 ## Ce qui manque, et comment le faire
@@ -209,7 +243,6 @@ complète passent. Le test dépend de la charge de la machine.
 |---|---|
 | Sous-soldes de position (débit d'un gros participant) | N soldes Blnk par participant et par cycle, avec des tranches de limite et un routage par hachage de la référence |
 | Filtrage LBC/FT et listes de sanctions | port `ScreeningPort` appelé avant Tx1 ; refus `SCREENING_REJECTED` ; file de revue manuelle |
-| Ajout ou réactivation de participant à chaud | commande back-office qui provisionne son solde dans le cycle ouvert, liée au flag d'onboarding |
 | Réconciliation avec l'agent de règlement | import du relevé de règlement, rapprochement Blnk (`/reconciliation`), écarts signalés |
 | Clés en KMS et rotation | `SwitchKey` derrière un port de signature ; JWKS multi-`kid` ; rotation planifiée |
 | Haute disponibilité | Postgres managé ou Patroni, Blnk ×2, plusieurs réplicas de l'API et du notifier |

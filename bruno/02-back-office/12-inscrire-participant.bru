@@ -1,0 +1,28 @@
+meta {
+  name: Inscrire un participant (ops-admin)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{api}}/v1/admin/participants
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "{{newParticipant}}",
+    "name": "Nouveau participant (simulé)",
+    "type": "FINTECH",
+    "jwksUrl": "http://participant-sim:4000/participants/{{newParticipant}}/jwks",
+    "webhookUrl": "http://participant-sim:4000/webhooks/{{newParticipant}}",
+    "exposureLimit": 500000,
+    "onboardingGated": true
+  }
+}
+
+docs {
+  Changer la variable `operator` en op-admin. Crée le client Keycloak, la fiche et le solde dans le cycle ouvert.
+  409 ALREADY_EXISTS si le code est déjà pris.
+}

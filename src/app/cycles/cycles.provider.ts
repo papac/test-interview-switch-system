@@ -14,6 +14,8 @@ import {
 import { AdjustLimitService } from './core/application/services/adjust-limit.service';
 import { GetPositionService } from './core/application/services/get-position.service';
 import { AdjustLimitCommandHandler } from './interface/commands/adjust-limit.command';
+import { JoinOpenCycleService } from './core/application/services/join-open-cycle.service';
+import { JoinOpenCycleCommandHandler } from './interface/commands/join-open-cycle.handler';
 import {
   GetPositionQueryHandler,
   ListPositionsQueryHandler,
@@ -68,6 +70,22 @@ export const cyclesProviders: Provider[] = [
       APP_CONFIG,
     ],
   },
+  {
+    provide: JoinOpenCycleService,
+    useFactory: (
+      c: CycleRepository,
+      g: CycleGate,
+      p: ParticipantDirectory,
+      provision: ProvisionCycleService,
+    ) => new JoinOpenCycleService(c, g, p, provision),
+    inject: [
+      CYCLE_REPOSITORY,
+      CYCLE_GATE,
+      PARTICIPANT_DIRECTORY,
+      ProvisionCycleService,
+    ],
+  },
+  JoinOpenCycleCommandHandler,
   {
     provide: EnsureOpenCycleService,
     useFactory: (c: CycleRepository, p: ProvisionCycleService, clock: Clock) =>

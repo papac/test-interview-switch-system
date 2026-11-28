@@ -55,4 +55,7 @@ export class OperatorClient {
   put(path: string, body: unknown) {
     return this.call('PUT', path, body);
   }
+  patch(path: string, body: unknown) {
+    return this.call('PATCH', path, body);
+  }
 }

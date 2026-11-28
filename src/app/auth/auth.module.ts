@@ -1,5 +1,4 @@
 import { Global, Module } from '@nestjs/common';
-import { ParticipantsModule } from '@app/participants';
 import { authProviders } from './auth.provider';
 import {
   AUTH_AUDIENCE,
@@ -11,11 +10,11 @@ import {
 
 /**
  * Module global : toute route marquée @ParticipantAuth ou @OperatorAuth peut
- * utiliser le guard.
+ * utiliser le guard. Le guard retrouve les participants par PARTICIPANT_LOOKUP,
+ * fourni par le module participants (lui aussi global).
  */
 @Global()
 @Module({
-  imports: [ParticipantsModule],
   providers: authProviders,
   exports: [
     TOKEN_VERIFIER,
@@ -23,7 +22,6 @@ import {
     SIGNATURE_VERIFIER,
     AUTH_AUDIENCE,
     AuthGuard,
-    ParticipantsModule,
   ],
 })
 export class AuthModule {}

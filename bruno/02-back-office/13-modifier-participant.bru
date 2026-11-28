@@ -1,0 +1,17 @@
+meta {
+  name: Modifier un participant (ops-admin)
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{api}}/v1/admin/participants/{{newParticipant}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Nouveau participant renommé"
+  }
+}

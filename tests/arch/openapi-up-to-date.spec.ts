@@ -11,6 +11,7 @@ import {
 } from '@app/cycles';
 import { AdminOutboxController, EventsController } from '@app/notifications';
 import { AdminPaymentsController, PaymentsController } from '@app/payments';
+import { AdminParticipantsController } from '@app/participants';
 import { HealthController } from '@vendor/interface/controllers/health.controller';
 import { JwksController } from '@vendor/interface/controllers/jwks.controller';
 
@@ -22,6 +23,7 @@ const CONTROLLERS = [
   AuditController,
   AdminCyclesController,
   AdminLimitsController,
+  AdminParticipantsController,
   PositionsController,
   HealthController,
   JwksController,

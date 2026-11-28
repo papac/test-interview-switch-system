@@ -25,9 +25,26 @@ import {
   signRequestHeaders,
 } from './signing';
 import { WebhookInbox } from './webhook-inbox';
+import { generateKeys } from '../keygen/keygen';
 
 const PARTICIPANTS = ['alpha-pay', 'beta-mobile', 'gamma-bank', 'delta-wallet'];
 const KEYS_DIR = process.env.KEYS_DIR ?? '/keys';
+/**
+ * Participants inscrits après coup (POST /v1/admin/participants) : le
+ * simulateur leur crée une clé à la première demande, dans ce dossier (perdu
+ * au redémarrage du conteneur ; une nouvelle clé est alors créée, et Keycloak
+ * la relit à l'adresse JWKS).
+ */
+const EXTRA_KEYS_DIR = process.env.EXTRA_KEYS_DIR ?? '/tmp/sim-keys';
+const CODE = /^[a-z0-9][a-z0-9-]{2,39}$/;
+
+/** Dossier des clés du participant, ou null si le code n'est pas valable. */
+function keysDirFor(code: string): string | null {
+  if (PARTICIPANTS.includes(code)) return KEYS_DIR;
+  if (!CODE.test(code)) return null;
+  generateKeys(EXTRA_KEYS_DIR, undefined, [code]);
+  return EXTRA_KEYS_DIR;
+}
 const ISSUER =
   process.env.KEYCLOAK_ISSUER ?? 'http://localhost:18080/realms/switch';
 const TOKEN_URL =
@@ -60,9 +77,10 @@ const app = express();
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.get('/participants/:code/jwks', (req, res) => {
-  if (!PARTICIPANTS.includes(req.params.code)) return res.status(404).end();
+  const dir = keysDirFor(req.params.code);
+  if (!dir) return res.status(404).end();
   const publicJwk = JSON.parse(
-    readFileSync(join(KEYS_DIR, `${req.params.code}.public.jwk.json`), 'utf8'),
+    readFileSync(join(dir, `${req.params.code}.public.jwk.json`), 'utf8'),
   );
   return res.json({ keys: [publicJwk] });
 });
@@ -73,7 +91,8 @@ app.get('/participants/:code/jwks', (req, res) => {
  */
 app.post('/participants/:code/prepare', express.json(), async (req, res) => {
   const code = req.params.code;
-  if (!PARTICIPANTS.includes(code)) return res.status(404).end();
+  const keysDir = keysDirFor(code);
+  if (!keysDir) return res.status(404).end();
   const {
     method = 'POST',
     path,
@@ -88,9 +107,9 @@ app.post('/participants/:code/prepare', express.json(), async (req, res) => {
     const token = await fetchParticipantToken(code, {
       tokenUrl: TOKEN_URL,
       issuer: ISSUER,
-      keysDir: KEYS_DIR,
+      keysDir,
     });
-    const headers = signRequestHeaders(code, KEYS_DIR, {
+    const headers = signRequestHeaders(code, keysDir, {
       method,
       path,
       body: rawBody,

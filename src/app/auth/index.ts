@@ -9,6 +9,11 @@ export {
   assertCanView,
   assertCanCancel,
 } from './core/domain/policies/payment-access.policy';
+export { PARTICIPANT_LOOKUP } from './core/application/ports/participant-lookup.port';
+export type {
+  ParticipantLookup,
+  ParticipantIdentity,
+} from './core/application/ports/participant-lookup.port';
 export { AUDIT_RECORDER } from './core/application/ports/audit-recorder.port';
 export type {
   AuditRecorder,

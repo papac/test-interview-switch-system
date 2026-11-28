@@ -16,10 +16,14 @@ export const KEY_OWNERS = [
   'delta-wallet',
 ] as const;
 
-export function generateKeys(keysDir: string, mirrorDir?: string): string[] {
+export function generateKeys(
+  keysDir: string,
+  mirrorDir?: string,
+  owners: readonly string[] = KEY_OWNERS,
+): string[] {
   mkdirSync(keysDir, { recursive: true });
   const created: string[] = [];
-  for (const owner of KEY_OWNERS) {
+  for (const owner of owners) {
     const privPath = join(keysDir, `${owner}.private.jwk.json`);
     const pubPath = join(keysDir, `${owner}.public.jwk.json`);
     if (!existsSync(privPath)) {
